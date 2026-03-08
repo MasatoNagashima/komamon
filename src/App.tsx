@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { LobbyPage } from './components/LobbyPage'
+import { WaitingRoom } from './components/WaitingRoom'
+import { GamePage } from './components/GamePage'
+import { useRoom } from './hooks/useRoom'
+import { createInitialGameState } from './game/reducer'
+import type { PlayerNum, Room } from './game/types'
+
+type AppView = 'lobby' | 'waiting' | 'game'
+
+export function App() {
+  const [view, setView] = useState<AppView>('lobby')
+  const [activeRoom, setActiveRoom] = useState<Room | null>(null)
+  const [myPlayer, setMyPlayer] = useState<PlayerNum>(1)
+
+  const { loading, error, createRoom, joinRoom, persistGameState } = useRoom()
+
+  function handleRoomReady(room: Room, asPlayer: PlayerNum) {
+    setActiveRoom(room)
+    setMyPlayer(asPlayer)
+    setView(room.status === 'waiting' ? 'waiting' : 'game')
+  }
+
+  async function handleJoin(code: string): Promise<Room | null> {
+    const room = await joinRoom(code)
+    if (room) handleRoomReady(room, 2)
+    return room
+  }
+
+  async function handleRematch() {
+    if (!activeRoom) return
+    const newState = createInitialGameState()
+    await persistGameState(activeRoom.id, newState)
+    // Reset to lobby
+    setActiveRoom(null)
+    setView('lobby')
+  }
+
+  if (view === 'waiting' && activeRoom) {
+    return (
+      <WaitingRoom
+        room={activeRoom}
+        onOpponentJoined={(updated) => {
+          setActiveRoom(updated)
+          setView('game')
+        }}
+        onLeave={() => {
+          setActiveRoom(null)
+          setView('lobby')
+        }}
+      />
+    )
+  }
+
+  if (view === 'game' && activeRoom) {
+    return (
+      <GamePage
+        room={activeRoom}
+        myPlayer={myPlayer}
+        onRematch={handleRematch}
+        persistGameState={persistGameState}
+        onRoomUpdate={(updated) => setActiveRoom(updated)}
+      />
+    )
+  }
+
+  return (
+    <LobbyPage
+      onRoomReady={(room) => {
+        // Determine player number based on token match
+        const token = localStorage.getItem('komamon_player_token') ?? ''
+        const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
+        handleRoomReady(room, asPlayer)
+      }}
+      createRoom={async () => {
+        const room = await createRoom()
+        return room
+      }}
+      joinRoom={handleJoin}
+      loading={loading}
+      error={error}
+    />
+  )
+}
