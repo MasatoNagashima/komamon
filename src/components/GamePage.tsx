@@ -4,7 +4,7 @@ import { StatusBar } from './StatusBar'
 import { ActionPanel } from './ActionPanel'
 import { CapturedArea } from './CapturedArea'
 import { GameOverOverlay } from './GameOverOverlay'
-import { gameReducer, deriveUIState, createInitialGameState } from '../game/reducer'
+import { gameReducer, deriveUIState } from '../game/reducer'
 import { useGameSync } from '../hooks/useGameSync'
 import type { GameAction, GameState, PlayerNum, Room } from '../game/types'
 
@@ -86,9 +86,4 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
       )}
     </div>
   )
-}
-
-// Used by rematch: reset game state
-export function createRematchState(): GameState {
-  return createInitialGameState()
 }

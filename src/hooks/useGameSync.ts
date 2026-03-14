@@ -37,7 +37,11 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [room.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Only re-subscribe when room.id changes (i.e. joining a different room).
+  // dispatch (from useReducer) and onRoomUpdate are intentionally excluded:
+  // including them would cause unnecessary re-subscriptions on every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.id])
 
   // Update lastUpdatedAt when we persist (called externally)
   function markPersisted(updatedAt: string) {

@@ -21,7 +21,7 @@ function getPhaseMessage(gameState: GameState, myPlayer: PlayerNum): string {
         : '相手がパルキアの交換先を選択中…'
     default:
       if (!isMyTurn) return '相手のターン…'
-      return gameState.dialgaPos ? '移動先を選んでください' : '動かす駒を選んでください'
+      return gameState.selectedPos ? '移動先を選んでください' : '動かす駒を選んでください'
   }
 }
 

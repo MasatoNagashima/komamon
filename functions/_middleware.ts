@@ -1,14 +1,13 @@
-const CREDENTIALS = 'komamon:komamon'
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequest = async (context: any): Promise<Response> => {
+  const credentials: string = context.env.BASIC_AUTH_CREDENTIALS
   const auth = context.request.headers.get('Authorization') ?? ''
   const [scheme, encoded] = auth.split(' ')
 
   if (scheme === 'Basic' && encoded) {
     try {
       const decoded = atob(encoded)
-      if (decoded === CREDENTIALS) {
+      if (decoded === credentials) {
         return context.next()
       }
     } catch {
