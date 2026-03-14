@@ -39,7 +39,7 @@ export interface GameState {
   turn: PlayerNum
   phase: GamePhase
   specialMode: boolean // hooh/lugia toggle
-  dialgaPos: Position | null // dialga's position after first move
+  selectedPos: Position | null // selected or active piece position (select / dialga2 / palkia-swap)
   captured: { 1: Piece[]; 2: Piece[] }
   over: boolean
   winner: PlayerNum | null

@@ -25,7 +25,7 @@ export function createInitialGameState(): GameState {
     turn: 1,
     phase: 'select',
     specialMode: false,
-    dialgaPos: null,
+    selectedPos: null,
     captured: { 1: [], 2: [] },
     over: false,
     winner: null,
@@ -48,7 +48,7 @@ function endTurn(state: GameState): GameState {
     turn: state.turn === 1 ? 2 : 1,
     phase: 'select',
     specialMode: false,
-    dialgaPos: null,
+    selectedPos: null,
   }
 }
 
@@ -100,25 +100,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const { row, col } = action
 
       // ── dialga2 phase ──────────────────────────────────────────────────────
-      if (state.phase === 'dialga2' && state.dialgaPos) {
+      if (state.phase === 'dialga2' && state.selectedPos) {
         // Second move: noCapture moves only
-        const moves = getValidMoves(state.board, state.dialgaPos, { noCapture: true })
+        const moves = getValidMoves(state.board, state.selectedPos, { noCapture: true })
         const move = moves.find(m => m.row === row && m.col === col)
         if (move) {
-          const next = applyMove(state, state.dialgaPos, { row, col })
+          const next = applyMove(state, state.selectedPos, { row, col })
           return endTurn(next)
         }
         // Click Dialga itself = skip second move
-        if (row === state.dialgaPos.row && col === state.dialgaPos.col) {
+        if (row === state.selectedPos.row && col === state.selectedPos.col) {
           return endTurn(state)
         }
         return state
       }
 
       // ── palkia-swap phase ──────────────────────────────────────────────────
-      if (state.phase === 'palkia-swap' && state.dialgaPos) {
-        // dialgaPos reused to store palkia's position during swap phase
-        const palkiaPos = state.dialgaPos
+      if (state.phase === 'palkia-swap' && state.selectedPos) {
+        const palkiaPos = state.selectedPos
         const targets = getFriendlyPositions(state.board, state.turn, palkiaPos)
         const isTarget = targets.some(t => t.row === row && t.col === col)
         if (isTarget) {
@@ -130,16 +129,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           return endTurn({ ...state, board })
         }
         // Cancel swap on any other click
-        return { ...state, phase: 'select', dialgaPos: null }
+        return { ...state, phase: 'select', selectedPos: null }
       }
 
       // ── select phase ───────────────────────────────────────────────────────
       const piece = state.board[row]?.[col]
 
-      if (state.dialgaPos) {
+      if (state.selectedPos) {
         // Something is selected — check for move
         // Recalculate moves from selected position with current specialMode
-        const sel = state.dialgaPos // reusing dialgaPos field as "selected" in select phase
+        const sel = state.selectedPos
         const moves = getValidMoves(state.board, sel, { useSpecial: state.specialMode })
         const move = moves.find(m => m.row === row && m.col === col)
 
@@ -153,7 +152,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             return {
               ...next,
               phase: 'dialga2',
-              dialgaPos: { row, col },
+              selectedPos: { row, col },
               specialMode: false,
             }
           }
@@ -162,31 +161,30 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
         // Click another friendly piece → re-select
         if (piece?.player === state.turn) {
-          return { ...state, dialgaPos: { row, col }, specialMode: false }
+          return { ...state, selectedPos: { row, col }, specialMode: false }
         }
         // Click elsewhere → deselect
-        return { ...state, dialgaPos: null, specialMode: false }
+        return { ...state, selectedPos: null, specialMode: false }
       }
 
       // Nothing selected — try to select
       if (piece?.player === state.turn) {
-        return { ...state, dialgaPos: { row, col }, specialMode: false }
+        return { ...state, selectedPos: { row, col }, specialMode: false }
       }
       return state
     }
 
     case 'TOGGLE_SPECIAL':
-      if (!state.dialgaPos) return state
+      if (!state.selectedPos) return state
       return { ...state, specialMode: !state.specialMode }
 
     case 'ENTER_PALKIA_SWAP':
-      if (!state.dialgaPos) return state
-      // Reuse dialgaPos to store palkia's position, change phase
+      if (!state.selectedPos) return state
       return { ...state, phase: 'palkia-swap' }
 
     case 'GYARADOS_FRONT_ROW': {
-      if (!state.dialgaPos) return state
-      const { row } = state.dialgaPos
+      if (!state.selectedPos) return state
+      const { row } = state.selectedPos
       const player = state.turn
       const frontRow = player === 1 ? row - 1 : row + 1
       if (!inBounds(frontRow, 0)) return state
@@ -214,7 +212,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return endTurn(state)
 
     case 'CANCEL':
-      return { ...state, phase: 'select', dialgaPos: null, specialMode: false }
+      return { ...state, phase: 'select', selectedPos: null, specialMode: false }
 
     default:
       return state
@@ -224,9 +222,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 // ─── Derived UI state ─────────────────────────────────────────────────────────
 
 export function deriveUIState(state: GameState): UIState {
-  if (!state.dialgaPos) return { selected: null, moves: [] }
+  if (!state.selectedPos) return { selected: null, moves: [] }
 
-  const selected = state.dialgaPos
+  const selected = state.selectedPos
 
   if (state.phase === 'dialga2') {
     const moves = getValidMoves(state.board, selected, { noCapture: true })

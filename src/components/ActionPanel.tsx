@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
-  const { phase, dialgaPos, turn, board, specialMode, over } = gameState
+  const { phase, selectedPos, turn, board, specialMode, over } = gameState
   const isMyTurn = turn === myPlayer
 
   if (over || !isMyTurn) return null
@@ -36,9 +36,9 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
   }
 
   // ── no piece selected ──────────────────────────────────────────────────────
-  if (!dialgaPos) return null
+  if (!selectedPos) return null
 
-  const piece = board[dialgaPos.row][dialgaPos.col]
+  const piece = board[selectedPos.row][selectedPos.col]
   if (!piece || piece.player !== myPlayer) return null
 
   const buttons: React.ReactNode[] = []
@@ -80,7 +80,7 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
 
   // Gyarados: front row capture
   if (piece.type === 'gyarados') {
-    const targets = getFrontRowTargets(board, dialgaPos, myPlayer)
+    const targets = getFrontRowTargets(board, selectedPos, myPlayer)
     if (targets.length > 0) {
       buttons.push(
         <button key="gyarados" className="btn-special" onClick={() => dispatch({ type: 'GYARADOS_FRONT_ROW' })}>
