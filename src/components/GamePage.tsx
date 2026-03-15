@@ -65,11 +65,15 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
         disabled={!isMyTurn || gameState.over}
       />
 
-      {/* My captured pieces (bottom) */}
+      {/* My captured pieces (bottom) — clickable to drop */}
       <CapturedArea
         pieces={gameState.captured[myPlayer]}
         label={`自分(${myPlayer === 1 ? 'サトシ' : 'シゲル'})の取得駒:`}
         playerNum={myPlayer}
+        selectedDropPiece={gameState.dropPiece}
+        onPieceClick={isMyTurn && !gameState.over
+          ? (piece) => handleAction({ type: 'SELECT_DROP', piece })
+          : undefined}
       />
 
       <ActionPanel

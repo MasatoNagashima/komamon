@@ -1,6 +1,6 @@
 import { ROWS, COLS, P1_BACK_ROW, P2_BACK_ROW } from './constants'
 import { getValidMoves, getFriendlyPositions, inBounds } from './moves'
-import type { Board, BoardCell, GameAction, GameState, Piece, PlayerNum, Position, UIState } from './types'
+import type { Board, BoardCell, GameAction, GameState, MoveOption, Piece, PlayerNum, Position, UIState } from './types'
 
 // ─── Board init ──────────────────────────────────────────────────────────────
 
@@ -27,6 +27,7 @@ export function createInitialGameState(): GameState {
     specialMode: false,
     selectedPos: null,
     captured: { 1: [], 2: [] },
+    dropPiece: null,
     over: false,
     winner: null,
   }
@@ -49,6 +50,7 @@ function endTurn(state: GameState): GameState {
     phase: 'select',
     specialMode: false,
     selectedPos: null,
+    dropPiece: null,
   }
 }
 
@@ -57,17 +59,21 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   const piece = board[from.row][from.col]!
   const captured: BoardCell = board[to.row][to.col]
 
+  // Gyarados reverts to koiking when captured (like shogi promotion revert)
+  const capturedPiece = captured
+    ? (captured.type === 'gyarados' ? { ...captured, type: 'koiking' as const } : captured)
+    : null
   const newCaptured = {
     ...state.captured,
     [state.turn]: [
       ...state.captured[state.turn],
-      ...(captured ? [captured] : []),
+      ...(capturedPiece ? [capturedPiece] : []),
     ],
   } as GameState['captured']
 
   let over = state.over
   let winner = state.winner
-  if (captured?.type === 'king') {
+  if (capturedPiece?.type === 'king') {
     over = true
     winner = state.turn
   }
@@ -130,6 +136,28 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         }
         // Cancel swap on any other click
         return { ...state, phase: 'select', selectedPos: null }
+      }
+
+      // ── drop phase ─────────────────────────────────────────────────────────
+      if (state.phase === 'drop' && state.dropPiece) {
+        const cell = state.board[row]?.[col]
+        if (cell) {
+          // Occupied cell — cancel drop
+          return { ...state, phase: 'select', selectedPos: null, dropPiece: null }
+        }
+        const board = cloneBoard(state.board)
+        let dropping: Piece = { ...state.dropPiece, player: state.turn, specialUsed: false }
+        // Koiking evolves immediately if dropped into promotion zone
+        if (dropping.type === 'koiking') {
+          const evolves = dropping.player === 1 ? row <= 1 : row >= 4
+          if (evolves) dropping = { ...dropping, type: 'gyarados' }
+        }
+        board[row][col] = dropping
+        const capturedList = [...state.captured[state.turn]]
+        const idx = capturedList.findIndex(p => p.type === state.dropPiece!.type)
+        if (idx !== -1) capturedList.splice(idx, 1)
+        const newCaptured = { ...state.captured, [state.turn]: capturedList } as GameState['captured']
+        return endTurn({ ...state, board, captured: newCaptured })
       }
 
       // ── select phase ───────────────────────────────────────────────────────
@@ -200,7 +228,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       for (let c = 0; c < COLS; c++) {
         const target = board[frontRow][c]
         if (target && target.player !== player) {
-          newCaptured[player].push(target)
+          const stored = target.type === 'gyarados' ? { ...target, type: 'koiking' as const } : target
+          newCaptured[player].push(stored)
           if (target.type === 'king') { over = true; winner = player }
           board[frontRow][c] = null
         }
@@ -211,8 +240,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SKIP_DIALGA2':
       return endTurn(state)
 
+    case 'SELECT_DROP':
+      return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
+
     case 'CANCEL':
-      return { ...state, phase: 'select', selectedPos: null, specialMode: false }
+      return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null }
 
     default:
       return state
@@ -222,6 +254,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 // ─── Derived UI state ─────────────────────────────────────────────────────────
 
 export function deriveUIState(state: GameState): UIState {
+  // Drop phase: highlight all empty cells as valid drop targets
+  if (state.phase === 'drop') {
+    const moves: MoveOption[] = []
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!state.board[r][c]) moves.push({ row: r, col: c, capture: false })
+      }
+    }
+    return { selected: null, moves }
+  }
+
   if (!state.selectedPos) return { selected: null, moves: [] }
 
   const selected = state.selectedPos

@@ -31,7 +31,8 @@ export interface MoveOption extends Position {
 // 'select'     : normal piece-selection phase
 // 'dialga2'    : dialga has moved once, awaiting 2nd move
 // 'palkia-swap': palkia swap target selection
-export type GamePhase = 'select' | 'dialga2' | 'palkia-swap'
+// 'drop'       : player selected a piece from hand, choosing where to drop it
+export type GamePhase = 'select' | 'dialga2' | 'palkia-swap' | 'drop'
 
 // Full game state — persisted to Supabase on every turn boundary
 export interface GameState {
@@ -41,6 +42,7 @@ export interface GameState {
   specialMode: boolean // hooh/lugia toggle
   selectedPos: Position | null // selected or active piece position (select / dialga2 / palkia-swap)
   captured: { 1: Piece[]; 2: Piece[] }
+  dropPiece: Piece | null // piece selected from hand to drop onto the board
   over: boolean
   winner: PlayerNum | null
 }
@@ -58,6 +60,7 @@ export type GameAction =
   | { type: 'ENTER_PALKIA_SWAP' }
   | { type: 'GYARADOS_FRONT_ROW' }
   | { type: 'SKIP_DIALGA2' }
+  | { type: 'SELECT_DROP'; piece: Piece }
   | { type: 'CANCEL' }
 
 // Supabase rooms table row
