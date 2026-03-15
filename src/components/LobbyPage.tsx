@@ -3,13 +3,14 @@ import type { Room } from '../game/types'
 
 interface Props {
   onRoomReady: (room: Room) => void
+  onCpuGame: () => void
   createRoom: () => Promise<Room | null>
   joinRoom: (code: string) => Promise<Room | null>
   loading: boolean
   error: string | null
 }
 
-export function LobbyPage({ onRoomReady, createRoom, joinRoom, loading, error }: Props) {
+export function LobbyPage({ onRoomReady, onCpuGame, createRoom, joinRoom, loading, error }: Props) {
   const [joinCode, setJoinCode] = useState('')
   const [mode, setMode] = useState<'top' | 'join'>('top')
 
@@ -31,6 +32,9 @@ export function LobbyPage({ onRoomReady, createRoom, joinRoom, loading, error }:
 
       {mode === 'top' && (
         <div className="lobby-buttons">
+          <button className="btn-primary btn-large" onClick={onCpuGame} disabled={loading}>
+            CPU対戦
+          </button>
           <button className="btn-primary btn-large" onClick={handleCreate} disabled={loading}>
             {loading ? '作成中…' : 'ルームを作成'}
           </button>

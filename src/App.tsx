@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { LobbyPage } from './components/LobbyPage'
 import { WaitingRoom } from './components/WaitingRoom'
 import { GamePage } from './components/GamePage'
+import { CpuGamePage } from './components/CpuGamePage'
 import { useRoom } from './hooks/useRoom'
 import { createInitialGameState } from './game/reducer'
 import type { PlayerNum, Room } from './game/types'
 
-type AppView = 'lobby' | 'waiting' | 'game'
+type AppView = 'lobby' | 'waiting' | 'game' | 'cpu-game'
 
 export function App() {
   const [view, setView] = useState<AppView>('lobby')
@@ -52,6 +53,10 @@ export function App() {
     )
   }
 
+  if (view === 'cpu-game') {
+    return <CpuGamePage onGoHome={() => setView('lobby')} />
+  }
+
   if (view === 'game' && activeRoom) {
     return (
       <GamePage
@@ -66,6 +71,7 @@ export function App() {
 
   return (
     <LobbyPage
+      onCpuGame={() => setView('cpu-game')}
       onRoomReady={(room) => {
         // Determine player number based on token match
         const token = localStorage.getItem('komamon_player_token') ?? ''
