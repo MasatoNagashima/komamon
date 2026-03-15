@@ -60,6 +60,7 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
       <Board
         gameState={gameState}
         uiState={uiState}
+        myPlayer={myPlayer}
         onCellClick={handleCellClick}
         disabled={!isMyTurn || gameState.over}
       />
