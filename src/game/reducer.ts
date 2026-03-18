@@ -146,12 +146,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           return { ...state, phase: 'select', selectedPos: null, dropPiece: null }
         }
         const board = cloneBoard(state.board)
-        let dropping: Piece = { ...state.dropPiece, player: state.turn, specialUsed: false }
-        // Koiking evolves immediately if dropped into promotion zone
-        if (dropping.type === 'koiking') {
-          const evolves = dropping.player === 1 ? row <= 1 : row >= 4
-          if (evolves) dropping = { ...dropping, type: 'gyarados' }
-        }
+        const dropping: Piece = { ...state.dropPiece, player: state.turn, specialUsed: false }
         board[row][col] = dropping
         const capturedList = [...state.captured[state.turn]]
         const idx = capturedList.findIndex(p => p.type === state.dropPiece!.type)
