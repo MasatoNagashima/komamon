@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { LobbyPage } from './components/LobbyPage'
 import { WaitingRoom } from './components/WaitingRoom'
 import { GamePage } from './components/GamePage'
 import { CpuGamePage } from './components/CpuGamePage'
+import { MatchmakingPage } from './components/MatchmakingPage'
 import { useRoom } from './hooks/useRoom'
+import { useMatchmaking } from './hooks/useMatchmaking'
 import { createInitialGameState } from './game/reducer'
 import type { PlayerNum, Room } from './game/types'
 
-type AppView = 'lobby' | 'waiting' | 'game' | 'cpu-game'
+type AppView = 'lobby' | 'waiting' | 'game' | 'cpu-game' | 'matchmaking'
 
 export function App() {
   const [view, setView] = useState<AppView>('lobby')
@@ -15,6 +17,7 @@ export function App() {
   const [myPlayer, setMyPlayer] = useState<PlayerNum>(1)
 
   const { loading, error, createRoom, joinRoom, persistGameState } = useRoom()
+  const { searching, matched, matchedRoom, startMatchmaking, cancelMatchmaking } = useMatchmaking()
 
   function handleRoomReady(room: Room, asPlayer: PlayerNum) {
     setActiveRoom(room)
@@ -37,6 +40,26 @@ export function App() {
     setView('lobby')
   }
 
+  async function handleOnlineBattle() {
+    setView('matchmaking')
+    await startMatchmaking()
+  }
+
+  // マッチング完了時の処理
+  useEffect(() => {
+    if (matched && matchedRoom) {
+      // マッチング成功 - ゲーム画面へ
+      const token = localStorage.getItem('komamon_player_token') ?? ''
+      const asPlayer: PlayerNum = matchedRoom.player1_token === token ? 1 : 2
+      setActiveRoom(matchedRoom)
+      setMyPlayer(asPlayer)
+      setView('game')
+    } else if (!searching && !matched && view === 'matchmaking') {
+      // タイムアウト（10秒経過）- CPU 対戦へ
+      setView('cpu-game')
+    }
+  }, [matched, matchedRoom, searching, view])
+
   if (view === 'waiting' && activeRoom) {
     return (
       <WaitingRoom
@@ -47,6 +70,17 @@ export function App() {
         }}
         onLeave={() => {
           setActiveRoom(null)
+          setView('lobby')
+        }}
+      />
+    )
+  }
+
+  if (view === 'matchmaking') {
+    return (
+      <MatchmakingPage
+        onCancel={() => {
+          cancelMatchmaking()
           setView('lobby')
         }}
       />
@@ -72,6 +106,7 @@ export function App() {
   return (
     <LobbyPage
       onCpuGame={() => setView('cpu-game')}
+      onOnlineBattle={handleOnlineBattle}
       onRoomReady={(room) => {
         // Determine player number based on token match
         const token = localStorage.getItem('komamon_player_token') ?? ''
