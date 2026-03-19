@@ -171,11 +171,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
         if (move) {
           const movedPiece = state.board[sel.row][sel.col]!
+          const targetCell = state.board[row][col]
           const next = applyMove(state, sel, { row, col })
           if (next.over) return endTurn(next)
 
-          // Dialga enters second-move phase
-          if (movedPiece.type === 'dialga') {
+          // Dialga enters second-move phase only if no capture was made
+          if (movedPiece.type === 'dialga' && !targetCell) {
             return {
               ...next,
               phase: 'dialga2',
