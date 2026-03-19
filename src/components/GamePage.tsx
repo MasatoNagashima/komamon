@@ -34,7 +34,8 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
 
     const turnEnded = nextState.turn !== prevState.turn
     const gameJustOver = !prevState.over && nextState.over
-    if (turnEnded || gameJustOver) {
+    const enteredDialga2 = prevState.phase !== 'dialga2' && nextState.phase === 'dialga2'
+    if (turnEnded || gameJustOver || enteredDialga2) {
       await persistGameState(room.id, nextState)
     }
   }
