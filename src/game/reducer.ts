@@ -10,12 +10,16 @@ function makePiece(type: Piece['type'], player: PlayerNum): Piece {
 
 export function createInitialBoard(): Board {
   const b: Board = Array.from({ length: ROWS }, () => Array(COLS).fill(null))
-  // P2 (top, rows 0-1)
-  P2_BACK_ROW.forEach((t, c) => { b[0][c] = makePiece(t, 2) })
-  for (let c = 0; c < COLS; c++) b[1][c] = makePiece('koiking', 2)
-  // P1 (bottom, rows 4-5)
-  for (let c = 0; c < COLS; c++) b[4][c] = makePiece('koiking', 1)
-  P1_BACK_ROW.forEach((t, c) => { b[5][c] = makePiece(t, 1) })
+  // P2 (top, rows 0-2)
+  b[0][0] = makePiece('koiking', 2)
+  b[0][4] = makePiece('koiking', 2)
+  b[1][2] = makePiece('koiking', 2)
+  P2_BACK_ROW.forEach((t, c) => { b[2][c] = makePiece(t, 2) })
+  // P1 (bottom, rows 3-5)
+  P1_BACK_ROW.forEach((t, c) => { b[3][c] = makePiece(t, 1) })
+  b[4][2] = makePiece('koiking', 1)
+  b[5][0] = makePiece('koiking', 1)
+  b[5][4] = makePiece('koiking', 1)
   return b
 }
 
