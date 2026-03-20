@@ -45,5 +45,5 @@ export function useCpuPlayer(
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [state.turn, state.over, state.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.turn, state.over]) // eslint-disable-line react-hooks/exhaustive-deps
 }

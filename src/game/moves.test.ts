@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect } from 'bun:test'
 import { inBounds, isFriend, isEnemy, isProtected, kingMoves } from './moves'
 import type { Board } from './types'
 
