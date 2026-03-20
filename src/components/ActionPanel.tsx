@@ -78,6 +78,15 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
+  // Giratina: protection mode
+  if (piece.type === 'giratina' && !piece.specialUsed) {
+    buttons.push(
+      <button key="giratina" className="btn-special" onClick={() => dispatch({ type: 'GIRATINA_PROTECT' })}>
+        守護（2ターン無敵）
+      </button>,
+    )
+  }
+
   // Gyarados: front row capture
   if (piece.type === 'gyarados') {
     const targets = getFrontRowTargets(board, selectedPos, myPlayer)

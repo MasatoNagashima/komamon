@@ -5,7 +5,7 @@ import type { Board, BoardCell, GameAction, GameState, MoveOption, Piece, Player
 // ─── Board init ──────────────────────────────────────────────────────────────
 
 function makePiece(type: Piece['type'], player: PlayerNum): Piece {
-  return { type, player, specialUsed: false }
+  return { type, player, specialUsed: false, protection: 0 }
 }
 
 // Shuffle array using Fisher-Yates algorithm
@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia']
+  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -75,8 +75,20 @@ function cloneBoard(board: Board): Board {
 }
 
 function endTurn(state: GameState): GameState {
+  // Decrement protection counters
+  const board = cloneBoard(state.board)
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const piece = board[r][c]
+      if (piece && piece.protection && piece.protection > 0) {
+        board[r][c] = { ...piece, protection: piece.protection - 1 }
+      }
+    }
+  }
+
   return {
     ...state,
+    board,
     turn: state.turn === 1 ? 2 : 1,
     phase: 'select',
     specialMode: false,
@@ -89,6 +101,11 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   const board = cloneBoard(state.board)
   const piece = board[from.row][from.col]!
   const captured: BoardCell = board[to.row][to.col]
+
+  // Cannot capture protected pieces
+  if (captured && captured.protection && captured.protection > 0) {
+    return state
+  }
 
   // Gyarados reverts to koiking when captured (like shogi promotion revert)
   const capturedPiece = captured
@@ -269,6 +286,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'SELECT_DROP':
       return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
+
+    case 'GIRATINA_PROTECT': {
+      if (!state.selectedPos) return state
+      const piece = state.board[state.selectedPos.row][state.selectedPos.col]
+      if (!piece || piece.type !== 'giratina' || piece.specialUsed) return state
+
+      const board = cloneBoard(state.board)
+      board[state.selectedPos.row][state.selectedPos.col] = {
+        ...piece,
+        specialUsed: true,
+        protection: 2,
+      }
+      // Don't end turn - protection activates without consuming a turn
+      return { ...state, board, selectedPos: null, specialMode: false }
+    }
 
     case 'CANCEL':
       return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null }

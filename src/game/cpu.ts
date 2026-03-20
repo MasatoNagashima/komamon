@@ -9,6 +9,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   lugia: 30,
   dialga: 30,
   palkia: 30,
+  giratina: 30,
   koiking: 10,
 }
 
@@ -150,6 +151,57 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
                 { type: 'CELL_CLICK', row: target.row, col: target.col },
               ],
             })
+          }
+        }
+      }
+
+      // Giratina: CPU doesn't use protection ability to avoid turn conflicts
+      // Instead, CPU will prioritize moving giratina to safety
+      if (piece.type === 'giratina') {
+        // Check if giratina is under threat by any enemy piece
+        let isUnderThreat = false
+        for (let er = 0; er < ROWS; er++) {
+          for (let ec = 0; ec < COLS; ec++) {
+            const enemy = board[er][ec]
+            if (!enemy || enemy.player === cpuPlayer) continue
+            const enemyMoves = getValidMoves(board, { row: er, col: ec })
+            if (enemyMoves.some(m => m.row === r && m.col === c && m.capture)) {
+              isUnderThreat = true
+              break
+            }
+          }
+          if (isUnderThreat) break
+        }
+
+        // If under threat, boost score for moving to safety
+        if (isUnderThreat) {
+          const escapeMoves = getValidMoves(board, pos)
+          for (const move of escapeMoves) {
+            // Check if this move gets out of danger
+            let isSafe = true
+            for (let er = 0; er < ROWS; er++) {
+              for (let ec = 0; ec < COLS; ec++) {
+                const enemy = board[er][ec]
+                if (!enemy || enemy.player === cpuPlayer) continue
+                const afterBoard = simulateMove(board, pos, move)
+                const enemyMovesAfter = getValidMoves(afterBoard, { row: er, col: ec })
+                if (enemyMovesAfter.some(m => m.row === move.row && m.col === move.col && m.capture)) {
+                  isSafe = false
+                  break
+                }
+              }
+              if (!isSafe) break
+            }
+            if (isSafe) {
+              // High priority to escape to safety
+              options.push({
+                score: 20 + Math.random() * 0.5,
+                actions: [
+                  { type: 'CELL_CLICK', row: r, col: c },
+                  { type: 'CELL_CLICK', row: move.row, col: move.col },
+                ],
+              })
+            }
           }
         }
       }
