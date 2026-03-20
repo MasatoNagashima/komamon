@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias']
+  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -115,13 +115,13 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     ? (captured.type === 'gyarados' ? { ...captured, type: 'koiking' as const } : captured)
     : null
 
-  // Handle Latias revival: if captured and revival not used, goes to original owner's revival pool
+  // Handle Latias/Latios revival: if captured and revival not used, goes to original owner's revival pool
   let newCaptured = { ...state.captured }
   let newRevivals = { ...state.revivals }
 
   if (capturedPiece) {
-    if (capturedPiece.type === 'latias' && !capturedPiece.revivalUsed) {
-      // Latias goes to original owner's revival pool
+    if ((capturedPiece.type === 'latias' || capturedPiece.type === 'latios') && !capturedPiece.revivalUsed) {
+      // Latias/Latios goes to original owner's revival pool
       newRevivals = {
         ...state.revivals,
         [capturedPiece.player]: [
@@ -225,7 +225,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return endTurn({ ...state, board, captured: newCaptured })
       }
 
-      // ── latias-revive phase ────────────────────────────────────────────────
+      // ── latias-revive phase (Latias/Latios revival) ───────────────────────
       if (state.phase === 'latias-revive' && state.revivePiece) {
         const cell = state.board[row]?.[col]
         if (cell) {
@@ -236,7 +236,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         const reviving: Piece = { ...state.revivePiece, specialUsed: false, protection: 0 }
         board[row][col] = reviving
         const revivalList = [...state.revivals[state.turn]]
-        const idx = revivalList.findIndex(p => p.type === 'latias')
+        const idx = revivalList.findIndex(p => p.type === state.revivePiece!.type)
         if (idx !== -1) revivalList.splice(idx, 1)
         const newRevivals = { ...state.revivals, [state.turn]: revivalList } as GameState['revivals']
         return endTurn({ ...state, board, revivals: newRevivals })
@@ -316,8 +316,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         if (target && target.player !== player) {
           let stored = target.type === 'gyarados' ? { ...target, type: 'koiking' as const } : target
 
-          // Handle Latias revival
-          if (stored.type === 'latias' && !stored.revivalUsed) {
+          // Handle Latias/Latios revival
+          if ((stored.type === 'latias' || stored.type === 'latios') && !stored.revivalUsed) {
             newRevivals[target.player] = [
               ...state.revivals[target.player],
               { ...stored, revivalUsed: true },
@@ -379,7 +379,7 @@ export function deriveUIState(state: GameState): UIState {
     return { selected: null, moves }
   }
 
-  // Latias revival phase: highlight all empty cells as valid revival targets
+  // Latias/Latios revival phase: highlight all empty cells as valid revival targets
   if (state.phase === 'latias-revive') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {
