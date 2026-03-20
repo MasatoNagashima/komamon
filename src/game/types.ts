@@ -5,6 +5,7 @@ export type PieceType =
   | 'dialga'
   | 'palkia'
   | 'giratina'
+  | 'latias'
   | 'koiking'
   | 'gyarados'
 
@@ -15,6 +16,7 @@ export interface Piece {
   player: PlayerNum
   specialUsed: boolean // hooh/lugia one-time special consumed
   protection?: number // giratina protection turns remaining (0-2)
+  revivalUsed?: boolean // latias revival consumed
 }
 
 export type BoardCell = Piece | null
@@ -30,11 +32,12 @@ export interface MoveOption extends Position {
   swap?: boolean
 }
 
-// 'select'     : normal piece-selection phase
-// 'dialga2'    : dialga has moved once, awaiting 2nd move
-// 'palkia-swap': palkia swap target selection
-// 'drop'       : player selected a piece from hand, choosing where to drop it
-export type GamePhase = 'select' | 'dialga2' | 'palkia-swap' | 'drop'
+// 'select'       : normal piece-selection phase
+// 'dialga2'      : dialga has moved once, awaiting 2nd move
+// 'palkia-swap'  : palkia swap target selection
+// 'drop'         : player selected a piece from hand, choosing where to drop it
+// 'latias-revive': latias revival placement phase
+export type GamePhase = 'select' | 'dialga2' | 'palkia-swap' | 'drop' | 'latias-revive'
 
 // Full game state — persisted to Supabase on every turn boundary
 export interface GameState {
@@ -45,6 +48,8 @@ export interface GameState {
   selectedPos: Position | null // selected or active piece position (select / dialga2 / palkia-swap)
   captured: { 1: Piece[]; 2: Piece[] }
   dropPiece: Piece | null // piece selected from hand to drop onto the board
+  revivals: { 1: Piece[]; 2: Piece[] } // latias pieces available for revival by original owner
+  revivePiece: Piece | null // latias piece selected for revival placement
   over: boolean
   winner: PlayerNum | null
 }
@@ -64,6 +69,7 @@ export type GameAction =
   | { type: 'SKIP_DIALGA2' }
   | { type: 'SELECT_DROP'; piece: Piece }
   | { type: 'GIRATINA_PROTECT' }
+  | { type: 'SELECT_REVIVE'; piece: Piece }
   | { type: 'CANCEL' }
 
 // Supabase rooms table row

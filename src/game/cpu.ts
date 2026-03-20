@@ -10,6 +10,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   dialga: 30,
   palkia: 30,
   giratina: 30,
+  latias: 30,
   koiking: 10,
 }
 
@@ -232,6 +233,30 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
           score: score + 0.5 + Math.random() * 0.5,
           actions: [
             { type: 'SELECT_DROP', piece },
+            { type: 'CELL_CLICK', row: cell.row, col: cell.col },
+          ],
+        })
+      }
+    }
+  }
+
+  // ── Revive Latias pieces ─────────────────────────────────────────────────
+  const revivalPieces = state.revivals[cpuPlayer]
+  if (revivalPieces.length > 0) {
+    const emptyCells: Position[] = []
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!board[r][c]) emptyCells.push({ row: r, col: c })
+      }
+    }
+    for (const piece of revivalPieces) {
+      for (const cell of emptyCells) {
+        let score = PIECE_VALUE[piece.type] * 0.8 // Revival is valuable (knight piece)
+        if (enemyKing) score += Math.max(0, 5 - kingDist(cell, enemyKing))
+        options.push({
+          score: score + Math.random() * 0.5,
+          actions: [
+            { type: 'SELECT_REVIVE', piece },
             { type: 'CELL_CLICK', row: cell.row, col: cell.col },
           ],
         })

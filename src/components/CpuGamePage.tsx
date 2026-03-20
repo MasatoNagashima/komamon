@@ -73,6 +73,18 @@ export function CpuGamePage({ onGoHome }: Props) {
           : undefined}
       />
 
+      {gameState.revivals[HUMAN].length > 0 && (
+        <CapturedArea
+          pieces={gameState.revivals[HUMAN]}
+          label="復活可能:"
+          playerNum={HUMAN}
+          selectedDropPiece={gameState.revivePiece}
+          onPieceClick={isMyTurn
+            ? (piece) => handleAction({ type: 'SELECT_REVIVE', piece })
+            : undefined}
+        />
+      )}
+
       <ActionPanel
         gameState={gameState}
         myPlayer={HUMAN}
