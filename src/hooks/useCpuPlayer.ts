@@ -15,10 +15,17 @@ export function useCpuPlayer(
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (state.over || state.turn !== cpuPlayer) return
-    // CPU only acts during select phase (not during special phases like dialga2, palkia-swap, etc.)
-    if (state.phase !== 'select') return
+    if (state.over || state.turn !== cpuPlayer) {
+      // Clear queue if turn ended or game over
+      queueRef.current = []
+      return
+    }
+
+    // If we're executing a queued sequence, let it continue
     if (queueRef.current.length > 0) return
+
+    // Only start new action sequences during select phase
+    if (state.phase !== 'select') return
 
     const actions = getCpuActions(state, cpuPlayer)
     if (actions.length === 0) return
@@ -37,7 +44,6 @@ export function useCpuPlayer(
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
-      queueRef.current = []
     }
   }, [state.turn, state.over, state.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 }
