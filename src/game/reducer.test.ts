@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'bun:test'
 import { createInitialBoard, createInitialGameState, gameReducer } from './reducer'
 import type { GameState, Board } from './types'
 
