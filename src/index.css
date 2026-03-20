@@ -230,6 +230,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   color: white;
   transform: rotate(180deg);
 }
+/* Counter-rotate text content so it's always readable */
+.piece.p2 .piece-icon,
+.piece.p2 .piece-name {
+  transform: rotate(180deg);
+}
 
 .piece-icon { font-size: 1.5em; line-height: 1; }
 .piece-name { font-size: 0.44em; text-align: center; line-height: 1.1; margin-top: 1px; }
