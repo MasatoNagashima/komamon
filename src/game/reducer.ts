@@ -5,7 +5,7 @@ import type { Board, BoardCell, GameAction, GameState, MoveOption, Piece, Player
 // ─── Board init ──────────────────────────────────────────────────────────────
 
 function makePiece(type: Piece['type'], player: PlayerNum): Piece {
-  return { type, player, specialUsed: false, protection: 0 }
+  return { type, player, specialUsed: false, protection: 0, revivalUsed: false }
 }
 
 // Shuffle array using Fisher-Yates algorithm
@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina']
+  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -59,6 +59,8 @@ export function createInitialGameState(): GameState {
     selectedPos: null,
     captured: { 1: [], 2: [] },
     dropPiece: null,
+    revivals: { 1: [], 2: [] },
+    revivePiece: null,
     over: false,
     winner: null,
   }
@@ -94,6 +96,7 @@ function endTurn(state: GameState): GameState {
     specialMode: false,
     selectedPos: null,
     dropPiece: null,
+    revivePiece: null,
   }
 }
 
@@ -108,16 +111,35 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   }
 
   // Gyarados reverts to koiking when captured (like shogi promotion revert)
-  const capturedPiece = captured
+  let capturedPiece = captured
     ? (captured.type === 'gyarados' ? { ...captured, type: 'koiking' as const } : captured)
     : null
-  const newCaptured = {
-    ...state.captured,
-    [state.turn]: [
-      ...state.captured[state.turn],
-      ...(capturedPiece ? [capturedPiece] : []),
-    ],
-  } as GameState['captured']
+
+  // Handle Latias revival: if captured and revival not used, goes to original owner's revival pool
+  let newCaptured = { ...state.captured }
+  let newRevivals = { ...state.revivals }
+
+  if (capturedPiece) {
+    if (capturedPiece.type === 'latias' && !capturedPiece.revivalUsed) {
+      // Latias goes to original owner's revival pool
+      newRevivals = {
+        ...state.revivals,
+        [capturedPiece.player]: [
+          ...state.revivals[capturedPiece.player],
+          { ...capturedPiece, revivalUsed: true }, // Mark as used so it can only revive once
+        ],
+      } as GameState['revivals']
+    } else {
+      // Normal capture: goes to capturing player's hand
+      newCaptured = {
+        ...state.captured,
+        [state.turn]: [
+          ...state.captured[state.turn],
+          capturedPiece,
+        ],
+      } as GameState['captured']
+    }
+  }
 
   let over = state.over
   let winner = state.winner
@@ -137,7 +159,7 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     if (evolves) board[to.row][to.col] = { ...movedPiece, type: 'gyarados' }
   }
 
-  return { ...state, board, captured: newCaptured, over, winner }
+  return { ...state, board, captured: newCaptured, revivals: newRevivals, over, winner }
 }
 
 // ─── Reducer ─────────────────────────────────────────────────────────────────
@@ -203,6 +225,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return endTurn({ ...state, board, captured: newCaptured })
       }
 
+      // ── latias-revive phase ────────────────────────────────────────────────
+      if (state.phase === 'latias-revive' && state.revivePiece) {
+        const cell = state.board[row]?.[col]
+        if (cell) {
+          // Occupied cell — cancel revival
+          return { ...state, phase: 'select', selectedPos: null, revivePiece: null }
+        }
+        const board = cloneBoard(state.board)
+        const reviving: Piece = { ...state.revivePiece, specialUsed: false, protection: 0 }
+        board[row][col] = reviving
+        const revivalList = [...state.revivals[state.turn]]
+        const idx = revivalList.findIndex(p => p.type === 'latias')
+        if (idx !== -1) revivalList.splice(idx, 1)
+        const newRevivals = { ...state.revivals, [state.turn]: revivalList } as GameState['revivals']
+        return endTurn({ ...state, board, revivals: newRevivals })
+      }
+
       // ── select phase ───────────────────────────────────────────────────────
       const piece = state.board[row]?.[col]
 
@@ -266,19 +305,32 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state.captured,
         [player]: [...state.captured[player]],
       } as GameState['captured']
+      const newRevivals = {
+        ...state.revivals,
+      } as GameState['revivals']
       let over = false
       let winner: PlayerNum | null = null
 
       for (let c = 0; c < COLS; c++) {
         const target = board[frontRow][c]
         if (target && target.player !== player) {
-          const stored = target.type === 'gyarados' ? { ...target, type: 'koiking' as const } : target
-          newCaptured[player].push(stored)
+          let stored = target.type === 'gyarados' ? { ...target, type: 'koiking' as const } : target
+
+          // Handle Latias revival
+          if (stored.type === 'latias' && !stored.revivalUsed) {
+            newRevivals[target.player] = [
+              ...state.revivals[target.player],
+              { ...stored, revivalUsed: true },
+            ]
+          } else {
+            newCaptured[player].push(stored)
+          }
+
           if (target.type === 'king') { over = true; winner = player }
           board[frontRow][c] = null
         }
       }
-      return endTurn({ ...state, board, captured: newCaptured, over, winner })
+      return endTurn({ ...state, board, captured: newCaptured, revivals: newRevivals, over, winner })
     }
 
     case 'SKIP_DIALGA2':
@@ -286,6 +338,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'SELECT_DROP':
       return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
+
+    case 'SELECT_REVIVE':
+      return { ...state, phase: 'latias-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
 
     case 'GIRATINA_PROTECT': {
       if (!state.selectedPos) return state
@@ -303,7 +358,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'CANCEL':
-      return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null }
+      return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null, revivePiece: null }
 
     default:
       return state
@@ -315,6 +370,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 export function deriveUIState(state: GameState): UIState {
   // Drop phase: highlight all empty cells as valid drop targets
   if (state.phase === 'drop') {
+    const moves: MoveOption[] = []
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!state.board[r][c]) moves.push({ row: r, col: c, capture: false })
+      }
+    }
+    return { selected: null, moves }
+  }
+
+  // Latias revival phase: highlight all empty cells as valid revival targets
+  if (state.phase === 'latias-revive') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {

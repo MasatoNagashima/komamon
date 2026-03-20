@@ -23,6 +23,7 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
   dialga:   { icon: '⏰', name: 'ディアルガ' },
   palkia:   { icon: '🌌', name: 'パルキア' },
   giratina: { icon: '👻', name: 'ギラティナ' },
+  latias:   { icon: '💗', name: 'ラティアス' },
   koiking:  { icon: '🐟', name: 'コイキング' },
   gyarados: { icon: '🐉', name: 'ギャラドス' },
 }

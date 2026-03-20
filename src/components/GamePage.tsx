@@ -77,6 +77,19 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
           : undefined}
       />
 
+      {/* My revival pieces — clickable to revive */}
+      {gameState.revivals[myPlayer].length > 0 && (
+        <CapturedArea
+          pieces={gameState.revivals[myPlayer]}
+          label="復活可能:"
+          playerNum={myPlayer}
+          selectedDropPiece={gameState.revivePiece}
+          onPieceClick={isMyTurn && !gameState.over
+            ? (piece) => handleAction({ type: 'SELECT_REVIVE', piece })
+            : undefined}
+        />
+      )}
+
       <ActionPanel
         gameState={gameState}
         myPlayer={myPlayer}

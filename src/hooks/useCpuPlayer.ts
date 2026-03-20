@@ -15,7 +15,9 @@ export function useCpuPlayer(
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (state.over || state.turn !== cpuPlayer || state.phase !== 'select') return
+    if (state.over || state.turn !== cpuPlayer) return
+    // CPU only acts during select phase (not during special phases like dialga2, palkia-swap, etc.)
+    if (state.phase !== 'select') return
     if (queueRef.current.length > 0) return
 
     const actions = getCpuActions(state, cpuPlayer)
@@ -37,5 +39,5 @@ export function useCpuPlayer(
       if (timerRef.current) clearTimeout(timerRef.current)
       queueRef.current = []
     }
-  }, [state.turn, state.over]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.turn, state.over, state.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 }
