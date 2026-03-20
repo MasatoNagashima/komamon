@@ -7,6 +7,8 @@ export type PieceType =
   | 'giratina'
   | 'latias'
   | 'latios'
+  | 'rayquaza'
+  | 'mega-rayquaza'
   | 'koiking'
   | 'gyarados'
 
@@ -71,6 +73,7 @@ export type GameAction =
   | { type: 'SELECT_DROP'; piece: Piece }
   | { type: 'GIRATINA_PROTECT' }
   | { type: 'SELECT_REVIVE'; piece: Piece }
+  | { type: 'RAYQUAZA_MEGA_EVOLVE' }
   | { type: 'CANCEL' }
 
 // Supabase rooms table row

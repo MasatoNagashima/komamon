@@ -87,6 +87,15 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
+  // Rayquaza: mega evolution
+  if (piece.type === 'rayquaza' && !piece.specialUsed) {
+    buttons.push(
+      <button key="rayquaza" className="btn-special" onClick={() => dispatch({ type: 'RAYQUAZA_MEGA_EVOLVE' })}>
+        メガ進化（1ターン消費）
+      </button>,
+    )
+  }
+
   // Gyarados: front row capture
   if (piece.type === 'gyarados') {
     const targets = getFrontRowTargets(board, selectedPos, myPlayer)

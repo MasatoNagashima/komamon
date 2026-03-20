@@ -104,6 +104,10 @@ export function getValidMoves(
       return knightMoves(board, pos.row, pos.col, p)
     case 'latios':
       return kingMoves(board, pos.row, pos.col, p)
+    case 'rayquaza':
+      return kingMoves(board, pos.row, pos.col, p)
+    case 'mega-rayquaza':
+      return queenMoves(board, pos.row, pos.col, p)
     case 'koiking':
       return koikingMoves(board, pos.row, pos.col, p)
     case 'gyarados':
