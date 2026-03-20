@@ -4,6 +4,7 @@ export type PieceType =
   | 'lugia'
   | 'dialga'
   | 'palkia'
+  | 'giratina'
   | 'koiking'
   | 'gyarados'
 
@@ -13,6 +14,7 @@ export interface Piece {
   type: PieceType
   player: PlayerNum
   specialUsed: boolean // hooh/lugia one-time special consumed
+  protection?: number // giratina protection turns remaining (0-2)
 }
 
 export type BoardCell = Piece | null
@@ -61,6 +63,7 @@ export type GameAction =
   | { type: 'GYARADOS_FRONT_ROW' }
   | { type: 'SKIP_DIALGA2' }
   | { type: 'SELECT_DROP'; piece: Piece }
+  | { type: 'GIRATINA_PROTECT' }
   | { type: 'CANCEL' }
 
 // Supabase rooms table row

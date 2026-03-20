@@ -8,11 +8,13 @@ interface Props {
 export function Piece({ piece }: Props) {
   const info = PIECE_INFO[piece.type]
   const name = piece.type === 'king' && piece.player === 2 ? info.nameP2 : info.name
+  const isProtected = piece.protection && piece.protection > 0
 
   return (
-    <div className={`piece p${piece.player}`}>
+    <div className={`piece p${piece.player} ${isProtected ? 'protected' : ''}`}>
       <span className="piece-icon">{info.icon}</span>
       <span className="piece-name">{name}</span>
+      {isProtected && <span className="protection-badge">🛡️{piece.protection}</span>}
     </div>
   )
 }
