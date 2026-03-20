@@ -17,16 +17,18 @@ export const KNIGHT_MOVES = [
 ] as const
 
 export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?: string }> = {
-  king:     { icon: '👑', name: 'サトシ', nameP2: 'シゲル' },
-  hooh:     { icon: '🦅', name: 'ホウオウ' },
-  lugia:    { icon: '🌊', name: 'ルギア' },
-  dialga:   { icon: '⏰', name: 'ディアルガ' },
-  palkia:   { icon: '🌌', name: 'パルキア' },
-  giratina: { icon: '👻', name: 'ギラティナ' },
-  latias:   { icon: '💗', name: 'ラティアス' },
-  latios:   { icon: '💙', name: 'ラティオス' },
-  koiking:  { icon: '🐟', name: 'コイキング' },
-  gyarados: { icon: '🐉', name: 'ギャラドス' },
+  king:          { icon: '👑', name: 'サトシ', nameP2: 'シゲル' },
+  hooh:          { icon: '🦅', name: 'ホウオウ' },
+  lugia:         { icon: '🌊', name: 'ルギア' },
+  dialga:        { icon: '⏰', name: 'ディアルガ' },
+  palkia:        { icon: '🌌', name: 'パルキア' },
+  giratina:      { icon: '👻', name: 'ギラティナ' },
+  latias:        { icon: '💗', name: 'ラティアス' },
+  latios:        { icon: '💙', name: 'ラティオス' },
+  rayquaza:      { icon: '🐍', name: 'レックウザ' },
+  'mega-rayquaza': { icon: '✨', name: 'メガレックウザ' },
+  koiking:       { icon: '🐟', name: 'コイキング' },
+  gyarados:      { icon: '🐉', name: 'ギャラドス' },
 }
 
 // Initial back-row layout (index = column)

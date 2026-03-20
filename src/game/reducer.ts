@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios']
+  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios', 'rayquaza']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -110,9 +110,13 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     return state
   }
 
-  // Gyarados reverts to koiking when captured (like shogi promotion revert)
+  // Gyarados reverts to koiking, Mega Rayquaza reverts to rayquaza when captured (like shogi promotion revert)
   let capturedPiece = captured
-    ? (captured.type === 'gyarados' ? { ...captured, type: 'koiking' as const } : captured)
+    ? (captured.type === 'gyarados'
+        ? { ...captured, type: 'koiking' as const }
+        : captured.type === 'mega-rayquaza'
+          ? { ...captured, type: 'rayquaza' as const }
+          : captured)
     : null
 
   // Handle Latias/Latios revival: if captured and revival not used, goes to original owner's revival pool
@@ -314,7 +318,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       for (let c = 0; c < COLS; c++) {
         const target = board[frontRow][c]
         if (target && target.player !== player) {
-          let stored = target.type === 'gyarados' ? { ...target, type: 'koiking' as const } : target
+          let stored = target.type === 'gyarados'
+            ? { ...target, type: 'koiking' as const }
+            : target.type === 'mega-rayquaza'
+              ? { ...target, type: 'rayquaza' as const }
+              : target
 
           // Handle Latias/Latios revival
           if ((stored.type === 'latias' || stored.type === 'latios') && !stored.revivalUsed) {
@@ -355,6 +363,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       // Don't end turn - protection activates without consuming a turn
       return { ...state, board, selectedPos: null, specialMode: false }
+    }
+
+    case 'RAYQUAZA_MEGA_EVOLVE': {
+      if (!state.selectedPos) return state
+      const piece = state.board[state.selectedPos.row][state.selectedPos.col]
+      if (!piece || piece.type !== 'rayquaza' || piece.specialUsed) return state
+
+      const board = cloneBoard(state.board)
+      board[state.selectedPos.row][state.selectedPos.col] = {
+        ...piece,
+        type: 'mega-rayquaza',
+        specialUsed: true, // Can only mega evolve once
+      }
+      return endTurn({ ...state, board })
     }
 
     case 'CANCEL':

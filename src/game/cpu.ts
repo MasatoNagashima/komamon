@@ -5,6 +5,7 @@ import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } fro
 const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
   gyarados: 50,
+  'mega-rayquaza': 50,
   hooh: 30,
   lugia: 30,
   dialga: 30,
@@ -12,6 +13,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   giratina: 30,
   latias: 30,
   latios: 30,
+  rayquaza: 30,
   koiking: 10,
 }
 
@@ -154,6 +156,39 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
               ],
             })
           }
+        }
+      }
+
+      // Rayquaza: mega evolution when advantageous
+      if (piece.type === 'rayquaza' && !piece.specialUsed) {
+        // Consider mega evolving when near enemy king or when there are multiple enemies in range
+        let shouldMegaEvolve = false
+
+        if (enemyKing && kingDist(pos, enemyKing) <= 3) {
+          // Close to enemy king - mega evolution gives queen movement for strong attacks
+          shouldMegaEvolve = true
+        } else {
+          // Count nearby enemies
+          let nearbyEnemies = 0
+          for (let er = 0; er < ROWS; er++) {
+            for (let ec = 0; ec < COLS; ec++) {
+              const enemy = board[er][ec]
+              if (enemy && enemy.player !== cpuPlayer) {
+                if (kingDist(pos, { row: er, col: ec }) <= 2) nearbyEnemies++
+              }
+            }
+          }
+          if (nearbyEnemies >= 2) shouldMegaEvolve = true
+        }
+
+        if (shouldMegaEvolve) {
+          options.push({
+            score: 15 + Math.random() * 0.5, // Good priority for mega evolution
+            actions: [
+              { type: 'CELL_CLICK', row: r, col: c },
+              { type: 'RAYQUAZA_MEGA_EVOLVE' },
+            ],
+          })
         }
       }
 
