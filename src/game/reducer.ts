@@ -1,4 +1,4 @@
-import { ROWS, COLS, P1_BACK_ROW, P2_BACK_ROW } from './constants'
+import { ROWS, COLS } from './constants'
 import { getValidMoves, getFriendlyPositions, inBounds } from './moves'
 import type { Board, BoardCell, GameAction, GameState, MoveOption, Piece, PlayerNum, Position, UIState } from './types'
 
@@ -8,18 +8,45 @@ function makePiece(type: Piece['type'], player: PlayerNum): Piece {
   return { type, player, specialUsed: false }
 }
 
+// Shuffle array using Fisher-Yates algorithm
+function shuffle<T>(array: T[]): T[] {
+  const shuffled = [...array]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
+
+// Create a random back row: [r1, r2, king, r3, r4]
+// r1-r4 are randomly selected from available pieces
+function createRandomBackRow(): Piece['type'][] {
+  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia']
+  const shuffled = shuffle(availablePieces)
+
+  // Position 2 is always 'king', other positions get the shuffled pieces
+  return [shuffled[0], shuffled[1], 'king', shuffled[2], shuffled[3]]
+}
+
 export function createInitialBoard(): Board {
   const b: Board = Array.from({ length: ROWS }, () => Array(COLS).fill(null))
+
+  // Generate random back rows
+  const p2BackRow = createRandomBackRow()
+  const p1BackRow = createRandomBackRow()
+
   // P2 (top, rows 0-1)
-  P2_BACK_ROW.forEach((t, c) => { b[0][c] = makePiece(t, 2) })
+  p2BackRow.forEach((t, c) => { b[0][c] = makePiece(t, 2) })
   b[1][2] = makePiece('koiking', 2)
   b[2][0] = makePiece('koiking', 2)
   b[2][4] = makePiece('koiking', 2)
+
   // P1 (bottom, rows 3-5)
   b[3][0] = makePiece('koiking', 1)
   b[3][4] = makePiece('koiking', 1)
   b[4][2] = makePiece('koiking', 1)
-  P1_BACK_ROW.forEach((t, c) => { b[5][c] = makePiece(t, 1) })
+  p1BackRow.forEach((t, c) => { b[5][c] = makePiece(t, 1) })
+
   return b
 }
 
