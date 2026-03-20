@@ -4,8 +4,8 @@ import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } fro
 
 const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
-  gyarados: 50,
   'mega-rayquaza': 50,
+  gyarados: 35,
   hooh: 30,
   lugia: 30,
   dialga: 30,

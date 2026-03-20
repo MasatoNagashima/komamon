@@ -1,4 +1,4 @@
-import { ROWS, COLS, KING_DIRS, KNIGHT_MOVES } from './constants'
+import { ROWS, COLS, KING_DIRS, KNIGHT_MOVES, GOLD_DIRS_P1, GOLD_DIRS_P2 } from './constants'
 import type { Board, MoveOption, PlayerNum, Position } from './types'
 
 export function inBounds(r: number, c: number): boolean {
@@ -33,6 +33,18 @@ export function kingMoves(
     if (!inBounds(nr, nc)) return []
     if (isFriend(board, nr, nc, player)) return []
     if (noCapture && isEnemy(board, nr, nc, player)) return []
+    if (isProtected(board, nr, nc)) return []
+    return [{ row: nr, col: nc, capture: isEnemy(board, nr, nc, player) }]
+  })
+}
+
+export function goldMoves(board: Board, r: number, c: number, player: PlayerNum): MoveOption[] {
+  const dirs = player === 1 ? GOLD_DIRS_P1 : GOLD_DIRS_P2
+  return dirs.flatMap(([dr, dc]) => {
+    const nr = r + dr
+    const nc = c + dc
+    if (!inBounds(nr, nc)) return []
+    if (isFriend(board, nr, nc, player)) return []
     if (isProtected(board, nr, nc)) return []
     return [{ row: nr, col: nc, capture: isEnemy(board, nr, nc, player) }]
   })
@@ -111,7 +123,7 @@ export function getValidMoves(
     case 'koiking':
       return koikingMoves(board, pos.row, pos.col, p)
     case 'gyarados':
-      return queenMoves(board, pos.row, pos.col, p)
+      return goldMoves(board, pos.row, pos.col, p)
     default:
       return []
   }
