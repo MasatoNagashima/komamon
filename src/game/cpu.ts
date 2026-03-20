@@ -11,6 +11,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   palkia: 30,
   giratina: 30,
   latias: 30,
+  latios: 30,
   koiking: 10,
 }
 
