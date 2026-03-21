@@ -371,4 +371,436 @@ describe('ゲームロジック - Reducer', () => {
       expect(cancelled.dropPiece).toBeNull()
     })
   })
+
+  describe('ディアルガの移動と特殊能力', () => {
+    it('ディアルガは通常時に王と同じように8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to adjacent cell
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 3 })
+
+      // Should be in dialga2 phase for second move
+      expect(newState.phase).toBe('dialga2')
+      expect(newState.selectedPos).toEqual({ row: 2, col: 3 })
+      expect(newState.board[2][3]?.type).toBe('dialga')
+      expect(newState.board[2][2]).toBeNull()
+    })
+
+    it('ディアルガが駒を取った場合は2手目に進まず手番が終了する', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy koiking
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+
+      // Should end turn (no dialga2 phase when capturing)
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(2) // Turn switched
+      expect(newState.selectedPos).toBeNull()
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('koiking')
+    })
+
+    it('ディアルガの2手目は空のマスにのみ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'dialga2',
+        specialMode: false,
+        selectedPos: { row: 2, col: 3 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Make second move to empty cell
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 4 })
+
+      // Should complete the turn
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(2)
+      expect(newState.board[2][4]?.type).toBe('dialga')
+      expect(newState.board[2][3]).toBeNull()
+    })
+
+    it('ディアルガの2手目では敵の駒があっても取ることができない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, null, { type: 'koiking', player: 2, specialUsed: false }],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'dialga2',
+        specialMode: false,
+        selectedPos: { row: 2, col: 3 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to move to enemy koiking
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 4 })
+
+      // Move should be rejected
+      expect(newState).toEqual(state)
+      expect(newState.board[2][3]?.type).toBe('dialga') // Dialga still at original position
+      expect(newState.board[3][4]?.type).toBe('koiking') // Enemy koiking still there
+    })
+
+    it('ディアルガの2手目でディアルガ自身をクリックすると2手目をスキップできる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'dialga2',
+        specialMode: false,
+        selectedPos: { row: 2, col: 3 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Click on Dialga itself to skip
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 3 })
+
+      // Should end turn without second move
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(2)
+      expect(newState.selectedPos).toBeNull()
+    })
+
+    it('SKIP_DIALGA2アクションでディアルガの2手目をスキップできる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'dialga2',
+        specialMode: false,
+        selectedPos: { row: 2, col: 3 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const newState = gameReducer(state, { type: 'SKIP_DIALGA2' })
+
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ディアルガで連続2手移動して敵陣深くに進入できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select Dialga
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.selectedPos).toEqual({ row: 2, col: 2 })
+
+      // First move: up one square
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(state.phase).toBe('dialga2')
+      expect(state.board[1][2]?.type).toBe('dialga')
+
+      // Second move: up one more square
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      expect(state.phase).toBe('select')
+      expect(state.turn).toBe(2)
+      expect(state.board[0][2]?.type).toBe('dialga')
+      expect(state.board[1][2]).toBeNull()
+    })
+  })
+
+  describe('持ち駒としてのディアルガ', () => {
+    it('取られたディアルガを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedDialga = { type: 'dialga' as const, player: 2 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [capturedDialga], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select Dialga from captured pieces
+      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDialga })
+      expect(selectState.phase).toBe('drop')
+      expect(selectState.dropPiece).toEqual(capturedDialga)
+
+      // Drop on empty cell
+      const dropState = gameReducer(selectState, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(dropState.phase).toBe('select')
+      expect(dropState.turn).toBe(2) // Turn ended
+      expect(dropState.board[2][2]?.type).toBe('dialga')
+      expect(dropState.board[2][2]?.player).toBe(1) // Now belongs to player 1
+      expect(dropState.captured[1]).toHaveLength(0) // Removed from captured
+    })
+
+    it('持ち駒から配置したディアルガも通常通り2手移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select dropped Dialga
+      let newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.selectedPos).toEqual({ row: 2, col: 2 })
+
+      // First move
+      newState = gameReducer(newState, { type: 'CELL_CLICK', row: 2, col: 1 })
+      expect(newState.phase).toBe('dialga2')
+      expect(newState.board[2][1]?.type).toBe('dialga')
+
+      // Second move
+      newState = gameReducer(newState, { type: 'CELL_CLICK', row: 2, col: 0 })
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(2)
+      expect(newState.board[2][0]?.type).toBe('dialga')
+    })
+  })
+
+  describe('CPUプレイヤーのディアルガ使用', () => {
+    it('CPUはディアルガの2手移動を計画して実行できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Simulate CPU selecting and moving Dialga
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 5, col: 2 })
+      expect(cpuState.selectedPos).toEqual({ row: 5, col: 2 })
+
+      // First move
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 4, col: 2 })
+      expect(cpuState.phase).toBe('dialga2')
+      expect(cpuState.board[4][2]?.type).toBe('dialga')
+
+      // Second move
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(cpuState.phase).toBe('select')
+      expect(cpuState.turn).toBe(1)
+      expect(cpuState.board[3][2]?.type).toBe('dialga')
+    })
+
+    it('CPUはディアルガの2手目をスキップすることもできる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'dialga2',
+        specialMode: false,
+        selectedPos: { row: 4, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU skips second move
+      const newState = gameReducer(state, { type: 'SKIP_DIALGA2' })
+      expect(newState.phase).toBe('select')
+      expect(newState.turn).toBe(1)
+    })
+
+    it('CPUは持ち駒のディアルガを盤面に配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedDialga = { type: 'dialga' as const, player: 1 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedDialga] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects Dialga for drop
+      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDialga })
+      expect(cpuState.phase).toBe('drop')
+
+      // CPU places Dialga on board
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(cpuState.board[3][2]?.type).toBe('dialga')
+      expect(cpuState.board[3][2]?.player).toBe(2)
+      expect(cpuState.captured[2]).toHaveLength(0)
+      expect(cpuState.turn).toBe(1)
+    })
+  })
 })

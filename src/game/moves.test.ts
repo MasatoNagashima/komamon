@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import { inBounds, isFriend, isEnemy, isProtected, kingMoves } from './moves'
+import { inBounds, isFriend, isEnemy, isProtected, kingMoves, getValidMoves } from './moves'
 import type { Board } from './types'
 
 describe('移動ユーティリティ関数', () => {
@@ -155,6 +155,116 @@ describe('移動ユーティリティ関数', () => {
       const moves = kingMoves(board, 2, 2, 1)
       const hasMove = moves.some(m => m.row === 1 && m.col === 1)
       expect(hasMove).toBe(false)
+    })
+  })
+
+  describe('ディアルガの移動', () => {
+    it('空の盤面中央にいるディアルガは8方向全てに移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('ディアルガは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ディアルガは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+
+    it('ディアルガは保護されている駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false, protection: 1 }, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ディアルガの2手目（noCapture指定）では取れる駒があっても取れない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      // First move options allow capture
+      const normalMoves = getValidMoves(board, { row: 2, col: 2 })
+      const normalCaptureMove = normalMoves.find(m => m.row === 1 && m.col === 1)
+      expect(normalCaptureMove?.capture).toBe(true)
+
+      // Second move options (noCapture=true) should exclude the enemy
+      const secondMoves = getValidMoves(board, { row: 2, col: 2 }, { noCapture: true })
+      const hasMove = secondMoves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ディアルガの2手目は空のマスにのみ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const secondMoves = getValidMoves(board, { row: 2, col: 2 }, { noCapture: true })
+      // All 8 directions should be available (no enemies to block)
+      expect(secondMoves).toHaveLength(8)
+      // All moves should be non-capturing
+      secondMoves.forEach(move => {
+        expect(move.capture).toBe(false)
+      })
+    })
+
+    it('ディアルガは盤面端では移動可能マスが少なくなる', () => {
+      const board: Board = [
+        [null, null, null, null, { type: 'dialga', player: 1, specialUsed: false }],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 0, col: 4 })
+      // Corner position: only 3 moves (left, down, down-left)
+      expect(moves).toHaveLength(3)
     })
   })
 })
