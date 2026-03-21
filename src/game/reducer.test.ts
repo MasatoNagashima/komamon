@@ -3047,4 +3047,27 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
   })
+
+  describe('投了（RESIGN）', () => {
+    it('プレイヤーが投了するとゲームが終了し相手が勝者になる', () => {
+      let state = createInitialGameState()
+
+      // Player 1 resigns
+      state = gameReducer(state, { type: 'RESIGN' })
+
+      expect(state.over).toBe(true)
+      expect(state.winner).toBe(2) // Player 2 wins
+    })
+
+    it('プレイヤー2が投了するとプレイヤー1が勝者になる', () => {
+      let state = createInitialGameState()
+      state.turn = 2
+
+      // Player 2 resigns
+      state = gameReducer(state, { type: 'RESIGN' })
+
+      expect(state.over).toBe(true)
+      expect(state.winner).toBe(1) // Player 1 wins
+    })
+  })
 })

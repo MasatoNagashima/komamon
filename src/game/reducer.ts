@@ -379,6 +379,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return endTurn({ ...state, board })
     }
 
+    case 'RESIGN': {
+      // Current player resigns, opponent wins
+      const winner = state.turn === 1 ? 2 : 1
+      return { ...state, over: true, winner: winner as PlayerNum }
+    }
+
     case 'CANCEL':
       return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null, revivePiece: null }
 
