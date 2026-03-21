@@ -1800,4 +1800,1251 @@ describe('ゲームロジック - Reducer', () => {
       expect(moved).toEqual(state) // State unchanged
     })
   })
+
+  describe('ホウオウの移動と特殊能力', () => {
+    it('ホウオウは通常時に王の動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Normal move (king-like)
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(newState.board[1][2]?.type).toBe('hooh')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ホウオウは特殊モードでナイトの動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Toggle special mode
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(true)
+
+      // Make knight move (2 up, 1 left)
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
+      expect(state.board[0][1]?.type).toBe('hooh')
+      expect(state.board[0][1]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(2)
+    })
+
+    it('ホウオウは特殊能力を使用後は再度使用できない', () => {
+      const board: Board = [
+        [null, { type: 'hooh', player: 1, specialUsed: true }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 0, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Toggle special mode
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(true)
+
+      // Try knight move - should use king move instead (special already used)
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      expect(state.board[0][2]?.type).toBe('hooh')
+      expect(state.turn).toBe(2)
+    })
+  })
+
+  describe('ルギアの移動と特殊能力', () => {
+    it('ルギアは通常時にナイトの動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Normal move (knight-like)
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
+      expect(newState.board[0][1]?.type).toBe('lugia')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ルギアは特殊モードで王の動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Toggle special mode
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(true)
+
+      // Make king move (adjacent)
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(state.board[1][2]?.type).toBe('lugia')
+      expect(state.board[1][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(2)
+    })
+
+    it('ルギアは特殊能力を使用後は再度使用できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'lugia', player: 1, specialUsed: true }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 1, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Toggle special mode
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(true)
+
+      // Try king move - should still use knight move (special already used)
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[3][2]?.type).toBe('lugia')
+      expect(state.turn).toBe(2)
+    })
+  })
+
+  describe('パルキアの移動とスワップ能力', () => {
+    it('パルキアは王の動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.board[1][1]?.type).toBe('palkia')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('パルキアは味方の駒と位置を入れ替えることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Enter palkia swap mode
+      state = gameReducer(state, { type: 'ENTER_PALKIA_SWAP' })
+      expect(state.phase).toBe('palkia-swap')
+
+      // Swap with koiking
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 2 })
+      expect(state.board[4][2]?.type).toBe('palkia')
+      expect(state.board[2][2]?.type).toBe('koiking')
+      expect(state.turn).toBe(2)
+    })
+
+    it('パルキアスワップ中に他のマスをクリックするとキャンセルされる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'palkia-swap',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Click empty cell (not a friendly piece)
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 3 })
+      expect(state.phase).toBe('select')
+      expect(state.selectedPos).toBeNull()
+      expect(state.turn).toBe(1) // Turn not changed
+    })
+  })
+
+  describe('ギラティナの移動と防御能力', () => {
+    it('ギラティナは王の動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.board[1][1]?.type).toBe('giratina')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ギラティナは防御シールドを発動できる（2ターン保護）', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Activate protection
+      state = gameReducer(state, { type: 'GIRATINA_PROTECT' })
+      expect(state.board[2][2]?.protection).toBe(2)
+      expect(state.board[2][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(1) // Protection doesn't consume turn
+      expect(state.selectedPos).toBeNull()
+    })
+
+    it('ギラティナは特殊能力を既に使用している場合は防御できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to activate protection (should fail)
+      const newState = gameReducer(state, { type: 'GIRATINA_PROTECT' })
+      expect(newState).toEqual(state) // State unchanged
+    })
+  })
+
+  describe('ラティアスの移動と復活能力', () => {
+    it('ラティアスはナイトの動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Knight move
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
+      expect(newState.board[0][1]?.type).toBe('latias')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ラティアスは取られると元の持ち主の復活池に入る', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latias', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture latias
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.revivals[2]).toHaveLength(1)
+      expect(newState.revivals[2][0].type).toBe('latias')
+      expect(newState.captured[1]).toHaveLength(0) // Not in captured, in revivals
+    })
+
+    it('復活池のラティアスを盤面に配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const revivalLatias = { type: 'latias' as const, player: 1 as const, specialUsed: false, revivalUsed: true }
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [revivalLatias], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select for revival
+      state = gameReducer(state, { type: 'SELECT_REVIVE', piece: revivalLatias })
+      expect(state.phase).toBe('latias-revive')
+
+      // Place on board
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[3][2]?.type).toBe('latias')
+      expect(state.revivals[1]).toHaveLength(0)
+      expect(state.turn).toBe(2)
+    })
+  })
+
+  describe('ラティオスの移動と復活能力', () => {
+    it('ラティオスは王の動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(newState.board[1][2]?.type).toBe('latios')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('ラティオスは取られると元の持ち主の復活池に入る', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latios', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'hooh', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture latios
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.revivals[2]).toHaveLength(1)
+      expect(newState.revivals[2][0].type).toBe('latios')
+      expect(newState.captured[1]).toHaveLength(0)
+    })
+
+    it('復活池のラティオスを盤面に配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const revivalLatios = { type: 'latios' as const, player: 2 as const, specialUsed: false, revivalUsed: true }
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [revivalLatios] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select for revival
+      state = gameReducer(state, { type: 'SELECT_REVIVE', piece: revivalLatios })
+      expect(state.phase).toBe('latias-revive')
+
+      // Place on board
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.board[2][2]?.type).toBe('latios')
+      expect(state.revivals[2]).toHaveLength(0)
+      expect(state.turn).toBe(1)
+    })
+  })
+
+  describe('レックウザの移動とメガシンカ能力', () => {
+    it('レックウザは王の動きで移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.board[1][1]?.type).toBe('rayquaza')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('レックウザはメガシンカしてメガレックウザになれる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Mega evolve
+      state = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
+      expect(state.board[2][2]?.type).toBe('mega-rayquaza')
+      expect(state.board[2][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(2) // Turn ends
+    })
+
+    it('レックウザは特殊能力を既に使用している場合はメガシンカできない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'rayquaza', player: 1, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to mega evolve (should fail)
+      const newState = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
+      expect(newState).toEqual(state) // State unchanged
+    })
+
+    it('メガレックウザはクイーンの動きで複数マス移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move 2 squares up
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      expect(newState.board[0][2]?.type).toBe('mega-rayquaza')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('メガレックウザは取られるとレックウザに戻る', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'mega-rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture mega-rayquaza
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('rayquaza') // Reverted
+    })
+  })
+
+  describe('持ち駒としての伝説ポケモン使用', () => {
+    it('取られたホウオウを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedHooh = { type: 'hooh' as const, player: 2 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [capturedHooh], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select and drop hooh
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedHooh })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[3][2]?.type).toBe('hooh')
+      expect(state.board[3][2]?.player).toBe(1)
+      expect(state.captured[1]).toHaveLength(0)
+    })
+
+    it('取られたルギアを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedLugia = { type: 'lugia' as const, player: 1 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedLugia] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedLugia })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.board[2][2]?.type).toBe('lugia')
+      expect(state.board[2][2]?.player).toBe(2)
+      expect(state.captured[2]).toHaveLength(0)
+    })
+
+    it('取られたパルキアを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedPalkia = { type: 'palkia' as const, player: 2 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [capturedPalkia], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedPalkia })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 3 })
+      expect(state.board[3][3]?.type).toBe('palkia')
+      expect(state.board[3][3]?.player).toBe(1)
+    })
+
+    it('取られたギラティナを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedGiratina = { type: 'giratina' as const, player: 1 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedGiratina] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedGiratina })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(state.board[1][1]?.type).toBe('giratina')
+      expect(state.board[1][1]?.player).toBe(2)
+    })
+
+    it('取られたレックウザを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedRayquaza = { type: 'rayquaza' as const, player: 2 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [capturedRayquaza], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedRayquaza })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.board[2][2]?.type).toBe('rayquaza')
+      expect(state.board[2][2]?.player).toBe(1)
+    })
+  })
+
+  describe('CPUプレイヤーの伝説ポケモン使用', () => {
+    it('CPUはホウオウを移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(cpuState.board[1][2]?.type).toBe('hooh')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはホウオウの特殊能力（ナイト移動）を使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects hooh
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      // CPU toggles special
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(true)
+      // CPU makes knight move
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 1 })
+      expect(state.board[4][1]?.type).toBe('hooh')
+      expect(state.board[4][1]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(1)
+    })
+
+    it('CPUはルギアを移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'lugia', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU makes knight move
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 2, col: 1 })
+      expect(cpuState.board[2][1]?.type).toBe('lugia')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはルギアの特殊能力（王移動）を使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[3][2]?.type).toBe('lugia')
+      expect(state.board[3][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(1)
+    })
+
+    it('CPUはパルキアを移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'palkia', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 3 })
+      expect(cpuState.board[1][3]?.type).toBe('palkia')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはパルキアのスワップ能力を使用できる', () => {
+      const board: Board = [
+        [null, null, { type: 'palkia', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      state = gameReducer(state, { type: 'ENTER_PALKIA_SWAP' })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[3][2]?.type).toBe('palkia')
+      expect(state.board[0][2]?.type).toBe('koiking')
+      expect(state.turn).toBe(1)
+    })
+
+    it('CPUはギラティナを移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'giratina', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(cpuState.board[1][2]?.type).toBe('giratina')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはレックウザを移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(cpuState.board[1][1]?.type).toBe('rayquaza')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはレックウザをメガシンカさせることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      state = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
+      expect(state.board[2][2]?.type).toBe('mega-rayquaza')
+      expect(state.turn).toBe(1)
+    })
+
+    it('CPUは持ち駒の伝説ポケモンを盤面に配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedHooh = { type: 'hooh' as const, player: 1 as const, specialUsed: false }
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedHooh] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedHooh })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.board[2][2]?.type).toBe('hooh')
+      expect(state.board[2][2]?.player).toBe(2)
+      expect(state.captured[2]).toHaveLength(0)
+    })
+
+    it('CPUは復活池のラティアス/ラティオスを配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const revivalLatias = { type: 'latias' as const, player: 2 as const, specialUsed: false, revivalUsed: true }
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [revivalLatias] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'SELECT_REVIVE', piece: revivalLatias })
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(state.board[1][1]?.type).toBe('latias')
+      expect(state.board[1][1]?.player).toBe(2)
+      expect(state.revivals[2]).toHaveLength(0)
+      expect(state.turn).toBe(1)
+    })
+  })
 })

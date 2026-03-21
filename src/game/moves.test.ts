@@ -561,4 +561,380 @@ describe('移動ユーティリティ関数', () => {
       expect(movesP2).toHaveLength(8)
     })
   })
+
+  describe('ホウオウの移動', () => {
+    it('ホウオウは通常時に王と同じ8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('ホウオウは特殊能力使用時にナイトの動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const normalMoves = getValidMoves(board, { row: 2, col: 2 })
+      const specialMoves = getValidMoves(board, { row: 2, col: 2 }, { useSpecial: true })
+
+      // Special moves should be knight moves (8 L-shaped moves)
+      expect(specialMoves).toHaveLength(8)
+      // Should be different from normal moves
+      expect(specialMoves).not.toEqual(normalMoves)
+
+      // Check for L-shaped move patterns
+      const hasKnightMove = specialMoves.some(m => m.row === 0 && m.col === 1) // 2 up, 1 left
+      expect(hasKnightMove).toBe(true)
+    })
+
+    it('ホウオウは特殊能力を既に使用している場合はナイト移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'hooh', player: 1, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const normalMoves = getValidMoves(board, { row: 2, col: 2 })
+      const specialMoves = getValidMoves(board, { row: 2, col: 2 }, { useSpecial: true })
+
+      // Both should return king moves when special is already used
+      expect(normalMoves).toHaveLength(8)
+      expect(specialMoves).toEqual(normalMoves)
+    })
+  })
+
+  describe('ルギアの移動', () => {
+    it('ルギアは通常時にナイトの動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+
+      // Check for L-shaped move pattern
+      const hasKnightMove = moves.some(m => m.row === 0 && m.col === 1) // 2 up, 1 left
+      expect(hasKnightMove).toBe(true)
+    })
+
+    it('ルギアは特殊能力使用時に王の動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const normalMoves = getValidMoves(board, { row: 2, col: 2 })
+      const specialMoves = getValidMoves(board, { row: 2, col: 2 }, { useSpecial: true })
+
+      // Special moves should be king moves (8 adjacent squares)
+      expect(specialMoves).toHaveLength(8)
+      // Should be different from normal knight moves
+      expect(specialMoves).not.toEqual(normalMoves)
+
+      // Check for adjacent move
+      const hasAdjacentMove = specialMoves.some(m => m.row === 1 && m.col === 2) // 1 up
+      expect(hasAdjacentMove).toBe(true)
+    })
+
+    it('ルギアは特殊能力を既に使用している場合は王移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'lugia', player: 1, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const normalMoves = getValidMoves(board, { row: 2, col: 2 })
+      const specialMoves = getValidMoves(board, { row: 2, col: 2 }, { useSpecial: true })
+
+      // Both should return knight moves when special is already used
+      expect(normalMoves).toHaveLength(8)
+      expect(specialMoves).toEqual(normalMoves)
+    })
+  })
+
+  describe('パルキアの移動', () => {
+    it('パルキアは王と同じ8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('パルキアは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('パルキアは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'gyarados', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+  })
+
+  describe('ギラティナの移動', () => {
+    it('ギラティナは王と同じ8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('ギラティナは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'dialga', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ギラティナは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+  })
+
+  describe('ラティアスの移動', () => {
+    it('ラティアスはナイトの動きができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+
+      // Check for L-shaped move pattern
+      const hasKnightMove = moves.some(m => m.row === 0 && m.col === 1) // 2 up, 1 left
+      expect(hasKnightMove).toBe(true)
+    })
+
+    it('ラティアスは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 0 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ラティアスは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 0 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+  })
+
+  describe('ラティオスの移動', () => {
+    it('ラティオスは王と同じ8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('ラティオスは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'palkia', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ラティオスは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'dialga', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+  })
+
+  describe('レックウザの移動', () => {
+    it('レックウザは通常時に王と同じ8方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+    })
+
+    it('レックウザは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'giratina', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('メガレックウザはクイーンの動きができる（直線上を複数マス移動可能）', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+
+      // Should be able to move multiple squares in each direction
+      expect(moves.length).toBeGreaterThan(8)
+
+      // Check for multi-square moves
+      const hasLongMove = moves.some(m => m.row === 0 && m.col === 2) // 2 squares up
+      expect(hasLongMove).toBe(true)
+    })
+
+    it('メガレックウザは味方の駒で進路が遮られる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+
+      // Cannot move past friendly koiking at (1,2)
+      const hasMoveToRow0 = moves.some(m => m.row === 0 && m.col === 2)
+      const hasMoveToKoiking = moves.some(m => m.row === 1 && m.col === 2)
+      expect(hasMoveToRow0).toBe(false)
+      expect(hasMoveToKoiking).toBe(false)
+    })
+
+    it('メガレックウザは敵の駒で進路が遮られる（取ることはできる）', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+
+      // Can capture enemy at (1,2) but cannot move past it
+      const hasCaptureMove = moves.some(m => m.row === 1 && m.col === 2 && m.capture)
+      const hasMovePastEnemy = moves.some(m => m.row === 0 && m.col === 2)
+      expect(hasCaptureMove).toBe(true)
+      expect(hasMovePastEnemy).toBe(false)
+    })
+  })
 })
