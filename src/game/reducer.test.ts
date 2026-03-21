@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach } from 'bun:test'
 import { createInitialBoard, createInitialGameState, gameReducer } from './reducer'
 import type { GameState, Board } from './types'
 
-describe('Game Logic - Reducer', () => {
-  describe('Initial State Creation', () => {
-    it('creates a 6x5 board', () => {
+describe('ゲームロジック - Reducer', () => {
+  describe('初期状態の生成', () => {
+    it('6x5の盤面を生成する', () => {
       const board = createInitialBoard()
       expect(board).toHaveLength(6) // 6 rows
       expect(board[0]).toHaveLength(5) // 5 columns
     })
 
-    it('creates initial game state with player 1 starting', () => {
+    it('プレイヤー1が先手となる初期ゲーム状態を生成する', () => {
       const state = createInitialGameState()
       expect(state.turn).toBe(1)
       expect(state.phase).toBe('select')
@@ -18,7 +18,7 @@ describe('Game Logic - Reducer', () => {
       expect(state.winner).toBe(null)
     })
 
-    it('places king pieces on both sides', () => {
+    it('両陣営に王を配置する', () => {
       const board = createInitialBoard()
       // Player 2's king at row 0, col 2
       expect(board[0][2]?.type).toBe('king')
@@ -29,7 +29,7 @@ describe('Game Logic - Reducer', () => {
       expect(board[5][2]?.player).toBe(1)
     })
 
-    it('places koiking pieces for both players', () => {
+    it('両プレイヤーにコイキングを配置する', () => {
       const board = createInitialBoard()
 
       // Count koiking for each player
@@ -50,21 +50,21 @@ describe('Game Logic - Reducer', () => {
       expect(p2Koiking).toBe(3)
     })
 
-    it('starts with empty captured pieces', () => {
+    it('持ち駒なしの状態で開始する', () => {
       const state = createInitialGameState()
       expect(state.captured[1]).toEqual([])
       expect(state.captured[2]).toEqual([])
     })
   })
 
-  describe('Turn Switching', () => {
+  describe('手番の切り替え', () => {
     let state: GameState
 
     beforeEach(() => {
       state = createInitialGameState()
     })
 
-    it('switches from player 1 to player 2 after move', () => {
+    it('移動後にプレイヤー1からプレイヤー2に手番が切り替わる', () => {
       // Move a piece
       state.selectedPos = { row: 3, col: 0 } // Select player 1's koiking
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
@@ -72,7 +72,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState.turn).toBe(1) // Still player 1 after selection
     })
 
-    it('resets phase to select after turn ends', () => {
+    it('手番終了後にフェーズが選択状態にリセットされる', () => {
       state.phase = 'dialga2'
       // Create a simple move scenario
       const moved = gameReducer(state, { type: 'SKIP_DIALGA2' })
@@ -80,26 +80,26 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Piece Selection', () => {
+  describe('駒の選択', () => {
     let state: GameState
 
     beforeEach(() => {
       state = createInitialGameState()
     })
 
-    it('allows player to select their own piece', () => {
+    it('プレイヤーは自分の駒を選択できる', () => {
       // Player 1's turn, select player 1's koiking at (3, 0)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
       expect(newState.selectedPos).toEqual({ row: 3, col: 0 })
     })
 
-    it('does not select opponent pieces', () => {
+    it('相手の駒は選択できない', () => {
       // Player 1's turn, try to select player 2's piece at (0, 0)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 0 })
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('deselects when clicking empty space', () => {
+    it('空のマスをクリックすると選択が解除される', () => {
       // Select a piece first
       state.selectedPos = { row: 3, col: 0 }
       // Click empty space
@@ -107,7 +107,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('reselects different piece when clicking another friendly piece', () => {
+    it('別の味方の駒をクリックすると選択が切り替わる', () => {
       // Select first piece
       let newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
       expect(newState.selectedPos).toEqual({ row: 3, col: 0 })
@@ -118,8 +118,8 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Capturing Pieces', () => {
-    it('adds captured piece to capturing player hand', () => {
+  describe('駒の取得', () => {
+    it('取った駒が取ったプレイヤーの持ち駒に追加される', () => {
       // Create a simple scenario: player 1 can capture player 2's piece
       const board: Board = [
         [null, null, null, null, null],
@@ -152,7 +152,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koiking')
     })
 
-    it('ends game when king is captured', () => {
+    it('王が取られるとゲームが終了する', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
@@ -184,8 +184,8 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Koiking Evolution', () => {
-    it('evolves player 1 koiking when reaching rows 0-1', () => {
+  describe('コイキングの進化', () => {
+    it('プレイヤー1のコイキングは0-1行目に到達すると進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -216,7 +216,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState.board[1][0]?.player).toBe(1)
     })
 
-    it('evolves player 2 koiking when reaching rows 4-5', () => {
+    it('プレイヤー2のコイキングは4-5行目に到達すると進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -247,7 +247,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState.board[4][0]?.player).toBe(2)
     })
 
-    it('reverts gyarados to koiking when captured', () => {
+    it('ギャラドスは取られるとコイキングに戻る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -279,8 +279,8 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Special Mode', () => {
-    it('toggles special mode when piece is selected', () => {
+  describe('特殊モード', () => {
+    it('駒が選択されている時に特殊モードを切り替えられる', () => {
       const state = createInitialGameState()
       state.selectedPos = { row: 3, col: 0 }
 
@@ -291,7 +291,7 @@ describe('Game Logic - Reducer', () => {
       expect(toggledBack.specialMode).toBe(false)
     })
 
-    it('does not toggle special mode when nothing is selected', () => {
+    it('何も選択されていない時は特殊モードを切り替えられない', () => {
       const state = createInitialGameState()
       state.selectedPos = null
 
@@ -299,7 +299,7 @@ describe('Game Logic - Reducer', () => {
       expect(toggled.specialMode).toBe(false)
     })
 
-    it('marks piece as specialUsed after special move', () => {
+    it('特殊移動後に駒がspecialUsedとしてマークされる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -331,8 +331,8 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Game Over State', () => {
-    it('does not allow moves when game is over', () => {
+  describe('ゲーム終了状態', () => {
+    it('ゲーム終了後は移動できない', () => {
       const state = createInitialGameState()
       state.over = true
       state.winner = 1
@@ -344,7 +344,7 @@ describe('Game Logic - Reducer', () => {
       expect(newState).toEqual(state)
     })
 
-    it('allows SYNC_STATE even when game is over', () => {
+    it('ゲーム終了後もSYNC_STATEは許可される', () => {
       const state = createInitialGameState()
       state.over = true
 
@@ -357,8 +357,8 @@ describe('Game Logic - Reducer', () => {
     })
   })
 
-  describe('Cancel Action', () => {
-    it('resets to select phase and clears selections', () => {
+  describe('キャンセルアクション', () => {
+    it('選択フェーズにリセットされ選択がクリアされる', () => {
       const state = createInitialGameState()
       state.phase = 'drop'
       state.selectedPos = { row: 3, col: 0 }

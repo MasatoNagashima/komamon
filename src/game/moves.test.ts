@@ -2,15 +2,15 @@ import { describe, it, expect } from 'bun:test'
 import { inBounds, isFriend, isEnemy, isProtected, kingMoves } from './moves'
 import type { Board } from './types'
 
-describe('moves utility functions', () => {
+describe('移動ユーティリティ関数', () => {
   describe('inBounds', () => {
-    it('returns true for valid positions', () => {
+    it('有効な位置に対してtrueを返す', () => {
       expect(inBounds(0, 0)).toBe(true)
       expect(inBounds(2, 2)).toBe(true)
       expect(inBounds(5, 4)).toBe(true) // Board is 6x5
     })
 
-    it('returns false for out of bounds positions', () => {
+    it('範囲外の位置に対してfalseを返す', () => {
       expect(inBounds(-1, 0)).toBe(false)
       expect(inBounds(0, -1)).toBe(false)
       expect(inBounds(6, 0)).toBe(false) // Row 6 is out of bounds (0-5)
@@ -28,17 +28,17 @@ describe('moves utility functions', () => {
       [null, null, null, null, { type: 'king', player: 2, specialUsed: false }],
     ]
 
-    it('returns true when piece belongs to player', () => {
+    it('駒がプレイヤーのものである場合trueを返す', () => {
       expect(isFriend(board, 0, 0, 1)).toBe(true)
       expect(isFriend(board, 5, 4, 2)).toBe(true)
     })
 
-    it('returns false when piece belongs to opponent', () => {
+    it('駒が相手プレイヤーのものである場合falseを返す', () => {
       expect(isFriend(board, 0, 0, 2)).toBe(false)
       expect(isFriend(board, 5, 4, 1)).toBe(false)
     })
 
-    it('returns false for empty cells', () => {
+    it('空のマスに対してfalseを返す', () => {
       expect(isFriend(board, 1, 1, 1)).toBe(false)
     })
   })
@@ -53,22 +53,22 @@ describe('moves utility functions', () => {
       [null, null, null, null, { type: 'king', player: 2, specialUsed: false }],
     ]
 
-    it('returns true when piece belongs to opponent', () => {
+    it('駒が相手プレイヤーのものである場合trueを返す', () => {
       expect(isEnemy(board, 0, 0, 2)).toBe(true)
       expect(isEnemy(board, 5, 4, 1)).toBe(true)
     })
 
-    it('returns false when piece belongs to player', () => {
+    it('駒が自分のものである場合falseを返す', () => {
       expect(isEnemy(board, 0, 0, 1)).toBe(false)
     })
 
-    it('returns false for empty cells', () => {
+    it('空のマスに対してfalseを返す', () => {
       expect(isEnemy(board, 1, 1, 1)).toBe(false)
     })
   })
 
   describe('isProtected', () => {
-    it('returns true for protected pieces', () => {
+    it('保護されている駒に対してtrueを返す', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false, protection: 1 }, null, null, null, null],
         [null, null, null, null, null],
@@ -80,7 +80,7 @@ describe('moves utility functions', () => {
       expect(isProtected(board, 0, 0)).toBe(true)
     })
 
-    it('returns false for unprotected pieces', () => {
+    it('保護されていない駒に対してfalseを返す', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
@@ -91,7 +91,7 @@ describe('moves utility functions', () => {
       expect(isProtected(board, 0, 0)).toBe(false)
     })
 
-    it('returns false for empty cells', () => {
+    it('空のマスに対してfalseを返す', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -104,7 +104,7 @@ describe('moves utility functions', () => {
   })
 
   describe('kingMoves', () => {
-    it('returns all 8 directions for king in empty board center', () => {
+    it('空の盤面中央にいる王は8方向全てに移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -117,7 +117,7 @@ describe('moves utility functions', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('does not move to friendly pieces', () => {
+    it('味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'gyarados', player: 1, specialUsed: false }, null, null, null],
@@ -130,7 +130,7 @@ describe('moves utility functions', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('can capture enemy pieces', () => {
+    it('敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'gyarados', player: 2, specialUsed: false }, null, null, null],
@@ -144,7 +144,7 @@ describe('moves utility functions', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('does not move to protected pieces', () => {
+    it('保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'gyarados', player: 2, specialUsed: false, protection: 1 }, null, null, null],
