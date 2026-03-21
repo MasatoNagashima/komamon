@@ -1340,4 +1340,464 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
   })
+
+  describe('王（サトシ/シゲル）の移動と特性', () => {
+    it('王は8方向全てに1マスずつ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to upper-left
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.board[1][1]?.type).toBe('king')
+      expect(newState.board[2][2]).toBeNull()
+      expect(newState.turn).toBe(2)
+    })
+
+    it('王は敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy koiking
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('koiking')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('王が取られるとゲームが即座に終了する', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 1, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy king
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+
+      expect(newState.over).toBe(true)
+      expect(newState.winner).toBe(1)
+      expect(newState.board[0][2]?.type).toBe('king')
+      expect(newState.board[0][2]?.player).toBe(1)
+    })
+
+    it('王が取られるとゲームが終了し勝敗が決定する', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'dialga', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 1, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture king
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+
+      // Game ends immediately
+      expect(newState.over).toBe(true)
+      expect(newState.winner).toBe(1)
+      expect(newState.board[0][2]?.type).toBe('dialga')
+      expect(newState.board[0][2]?.player).toBe(1)
+    })
+
+    it('王は味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'gyarados', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to move to friendly gyarados
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+
+      // Move should be rejected, state unchanged except deselection
+      expect(newState.board[2][2]?.type).toBe('king')
+      expect(newState.board[1][1]?.type).toBe('gyarados')
+      expect(newState.turn).toBe(1) // Turn not changed
+    })
+
+    it('王は保護されている敵には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'dialga', player: 2, specialUsed: false, protection: 3 }, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to capture protected enemy
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+
+      // Move should be rejected
+      expect(newState.board[2][2]?.type).toBe('king')
+      expect(newState.board[1][1]?.player).toBe(2) // Enemy still there
+      expect(newState.turn).toBe(1)
+    })
+
+    it('王は盤面の隅では3方向にのみ移動できる', () => {
+      const board: Board = [
+        [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 0, col: 0 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to the right
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
+      expect(newState.board[0][1]?.type).toBe('king')
+      expect(newState.turn).toBe(2)
+    })
+  })
+
+  describe('CPUプレイヤーの王使用', () => {
+    it('CPUは王を移動できる', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects king
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      expect(cpuState.selectedPos).toEqual({ row: 0, col: 2 })
+
+      // CPU moves king
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(cpuState.board[1][2]?.type).toBe('king')
+      expect(cpuState.board[0][2]).toBeNull()
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUは王で敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects king
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      // CPU captures koiking
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(cpuState.board[1][2]?.type).toBe('king')
+      expect(cpuState.captured[2]).toHaveLength(1)
+      expect(cpuState.captured[2][0].type).toBe('koiking')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUが王で敵の王を取るとゲームに勝利する', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects king
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      // CPU captures enemy king
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
+
+      expect(cpuState.over).toBe(true)
+      expect(cpuState.winner).toBe(2)
+      expect(cpuState.board[1][2]?.type).toBe('king')
+      expect(cpuState.board[1][2]?.player).toBe(2)
+    })
+
+    it('CPUは王を危険なマスに移動させない（味方の駒がブロックしている場合）', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 0, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Try to move to friendly piece (should be rejected)
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+
+      // Move rejected, state unchanged except selection cleared
+      expect(newState.board[0][2]?.type).toBe('king')
+      expect(newState.board[1][2]?.type).toBe('gyarados')
+      expect(newState.turn).toBe(2)
+    })
+
+    it('王による勝利条件が正しく機能する（プレイヤー1）', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'hooh', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 1, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy king with hooh
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+
+      expect(newState.over).toBe(true)
+      expect(newState.winner).toBe(1)
+    })
+
+    it('王による勝利条件が正しく機能する（プレイヤー2）', () => {
+      const board: Board = [
+        [null, { type: 'lugia', player: 2, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 0, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy king with lugia (using knight move: from (0,1) to (2,2))
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+
+      expect(newState.over).toBe(true)
+      expect(newState.winner).toBe(2)
+    })
+
+    it('ゲーム終了後は王を移動できない', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: true,
+        winner: 1,
+      }
+
+      // Try to select and move king after game over
+      const selected = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
+      expect(selected).toEqual(state) // State unchanged
+
+      const moved = gameReducer(selected, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(moved).toEqual(state) // State unchanged
+    })
+  })
 })

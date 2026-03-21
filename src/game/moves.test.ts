@@ -450,4 +450,115 @@ describe('移動ユーティリティ関数', () => {
       expect(hasBackRight).toBe(false)
     })
   })
+
+  describe('王（サトシ/シゲル）の移動', () => {
+    it('王は8方向全てに1マスずつ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      expect(moves).toHaveLength(8)
+
+      // Verify all 8 directions
+      const expectedPositions = [
+        { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 },
+        { row: 2, col: 1 },                     { row: 2, col: 3 },
+        { row: 3, col: 1 }, { row: 3, col: 2 }, { row: 3, col: 3 },
+      ]
+      expectedPositions.forEach(pos => {
+        const hasMove = moves.some(m => m.row === pos.row && m.col === pos.col)
+        expect(hasMove).toBe(true)
+      })
+    })
+
+    it('王は味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 1, specialUsed: false }, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      // Should not be able to move to friendly pieces
+      const hasMoveToKoiking = moves.some(m => m.row === 1 && m.col === 1)
+      const hasMoveToHooh = moves.some(m => m.row === 1 && m.col === 2)
+      expect(hasMoveToKoiking).toBe(false)
+      expect(hasMoveToHooh).toBe(false)
+      // Other moves should still be available
+      expect(moves.length).toBeGreaterThan(0)
+    })
+
+    it('王は敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+
+    it('王は保護されている敵には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false, protection: 2 }, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('王は盤面端では移動可能マスが少なくなる', () => {
+      const board: Board = [
+        [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 0, col: 0 })
+      // Corner: only 3 moves (right, down, down-right)
+      expect(moves).toHaveLength(3)
+    })
+
+    it('プレイヤー1の王とプレイヤー2の王は同じ移動パターンを持つ', () => {
+      const boardP1: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const boardP2: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const movesP1 = getValidMoves(boardP1, { row: 2, col: 2 })
+      const movesP2 = getValidMoves(boardP2, { row: 2, col: 2 })
+      expect(movesP1).toHaveLength(8)
+      expect(movesP2).toHaveLength(8)
+    })
+  })
 })
