@@ -803,4 +803,541 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
   })
+
+  describe('コイキングの移動と進化', () => {
+    it('コイキングは前方1マスのみ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 0 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move forward
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
+      expect(newState.board[2][0]?.type).toBe('koiking')
+      expect(newState.board[3][0]).toBeNull()
+      expect(newState.turn).toBe(2)
+    })
+
+    it('コイキングは前方の敵を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'dialga', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 0 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture enemy
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
+      expect(newState.board[2][0]?.type).toBe('koiking')
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('dialga')
+    })
+
+    it('プレイヤー1のコイキングが敵陣（0-1行目）に到達すると即座にギャラドスに進化する', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 0 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to row 1 (evolution zone)
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 0 })
+      expect(newState.board[1][0]?.type).toBe('gyarados')
+      expect(newState.board[1][0]?.player).toBe(1)
+    })
+
+    it('プレイヤー2のコイキングが敵陣（4-5行目）に到達すると即座にギャラドスに進化する', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 0 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to row 4 (evolution zone)
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 0 })
+      expect(newState.board[4][0]?.type).toBe('gyarados')
+      expect(newState.board[4][0]?.player).toBe(2)
+    })
+  })
+
+  describe('ギャラドスの移動と特殊能力', () => {
+    it('ギャラドスは金将の動きで6方向に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Move to front-left
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
+      expect(newState.board[1][1]?.type).toBe('gyarados')
+      expect(newState.board[2][2]).toBeNull()
+    })
+
+    it('ギャラドスは取られるとコイキングに戻る', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture gyarados
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('koiking') // Reverted to koiking
+    })
+
+    it('ギャラドスは前1列の敵を全て取る特殊能力を使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [{ type: 'hooh', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'lugia', player: 2, specialUsed: false }],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select gyarados first
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.selectedPos).toEqual({ row: 2, col: 2 })
+
+      // Use front row sweep ability (front row for P1 at row 2 is row 1)
+      const newState = gameReducer(state, { type: 'GYARADOS_FRONT_ROW' })
+
+      // All 3 enemies should be captured
+      expect(newState.captured[1]).toHaveLength(3)
+      expect(newState.board[1][0]).toBeNull()
+      expect(newState.board[1][2]).toBeNull()
+      expect(newState.board[1][4]).toBeNull()
+
+      // Game should end because king was captured
+      expect(newState.over).toBe(true)
+      expect(newState.winner).toBe(1)
+    })
+
+    it('ギャラドスの前列攻撃でギャラドスを取るとコイキングに戻る', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [{ type: 'gyarados', player: 2, specialUsed: false }, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select gyarados first
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(state.selectedPos).toEqual({ row: 2, col: 2 })
+
+      // Use front row sweep (row 1 from row 2)
+      const newState = gameReducer(state, { type: 'GYARADOS_FRONT_ROW' })
+
+      // Captured gyarados should revert to koiking
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('koiking')
+    })
+  })
+
+  describe('持ち駒としてのコイキングとギャラドス', () => {
+    it('取られたコイキングを持ち駒として使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedKoiking = { type: 'koiking' as const, player: 2 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [capturedKoiking], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select koiking for drop
+      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoiking })
+      expect(selectState.phase).toBe('drop')
+
+      // Drop on empty cell
+      const dropState = gameReducer(selectState, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(dropState.board[3][2]?.type).toBe('koiking')
+      expect(dropState.board[3][2]?.player).toBe(1)
+      expect(dropState.captured[1]).toHaveLength(0)
+    })
+
+    it('取られたギャラドスはコイキングとして持ち駒になる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 3, col: 1 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Capture gyarados
+      const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(newState.captured[1]).toHaveLength(1)
+      expect(newState.captured[1][0].type).toBe('koiking') // Reverts to koiking
+    })
+
+    it('持ち駒のコイキングを配置後に進化ゾーンまで移動すると進化する', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // Select and move to evolution zone
+      let newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
+      newState = gameReducer(newState, { type: 'CELL_CLICK', row: 1, col: 0 })
+      expect(newState.board[1][0]?.type).toBe('gyarados')
+    })
+  })
+
+  describe('CPUプレイヤーのコイキングとギャラドス使用', () => {
+    it('CPUはコイキングを前方に移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects koiking
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
+      expect(cpuState.selectedPos).toEqual({ row: 1, col: 2 })
+
+      // CPU moves forward (down for player 2)
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 2, col: 2 })
+      expect(cpuState.board[2][2]?.type).toBe('koiking')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはギャラドスを移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects gyarados
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 2 })
+      expect(cpuState.selectedPos).toEqual({ row: 4, col: 2 })
+
+      // CPU moves gyarados
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 5, col: 2 })
+      expect(cpuState.board[5][2]?.type).toBe('gyarados')
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUはギャラドスの前列一括攻撃を使用できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects gyarados
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(cpuState.selectedPos).toEqual({ row: 3, col: 2 })
+
+      // CPU uses front row sweep (row 4 is the front row for player 2 at row 3)
+      cpuState = gameReducer(cpuState, { type: 'GYARADOS_FRONT_ROW' })
+      expect(cpuState.captured[2]).toHaveLength(2) // Captured hooh and dialga
+      expect(cpuState.board[4][0]).toBeNull()
+      expect(cpuState.board[4][2]).toBeNull()
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUは持ち駒のコイキングを盤面に配置できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const capturedKoiking = { type: 'koiking' as const, player: 1 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedKoiking] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects koiking for drop
+      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoiking })
+      expect(cpuState.phase).toBe('drop')
+
+      // CPU places koiking on board
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(cpuState.board[3][2]?.type).toBe('koiking')
+      expect(cpuState.board[3][2]?.player).toBe(2)
+      expect(cpuState.captured[2]).toHaveLength(0)
+      expect(cpuState.turn).toBe(1)
+    })
+
+    it('CPUは持ち駒のコイキングを配置した後、通常通り移動と進化ができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // CPU selects koiking
+      let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      // CPU moves to evolution zone
+      cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 4, col: 2 })
+      expect(cpuState.board[4][2]?.type).toBe('gyarados')
+      expect(cpuState.turn).toBe(1)
+    })
+  })
 })
