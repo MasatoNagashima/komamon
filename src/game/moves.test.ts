@@ -267,4 +267,187 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(3)
     })
   })
+
+  describe('コイキングの移動', () => {
+    it('プレイヤー1のコイキングは前方（上方向）1マスのみ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 3, col: 0 })
+      expect(moves).toHaveLength(1)
+      expect(moves[0].row).toBe(2)
+      expect(moves[0].col).toBe(0)
+    })
+
+    it('プレイヤー2のコイキングは前方（下方向）1マスのみ移動できる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 0 })
+      expect(moves).toHaveLength(1)
+      expect(moves[0].row).toBe(3)
+      expect(moves[0].col).toBe(0)
+    })
+
+    it('コイキングは前方に味方の駒がある場合は移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 3, col: 0 })
+      expect(moves).toHaveLength(0)
+    })
+
+    it('コイキングは前方の敵を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'hooh', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 3, col: 0 })
+      expect(moves).toHaveLength(1)
+      expect(moves[0].capture).toBe(true)
+    })
+
+    it('コイキングは保護されている敵には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'hooh', player: 2, specialUsed: false, protection: 2 }, null, null, null, null],
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 3, col: 0 })
+      expect(moves).toHaveLength(0)
+    })
+
+    it('コイキングは盤面端に到達すると移動できない', () => {
+      const board: Board = [
+        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+      ]
+      // Player 1's koiking at top edge (row 0)
+      const p1Moves = getValidMoves(board, { row: 0, col: 0 })
+      expect(p1Moves).toHaveLength(0)
+
+      // Player 2's koiking at bottom edge (row 5)
+      const p2Moves = getValidMoves(board, { row: 5, col: 0 })
+      expect(p2Moves).toHaveLength(0)
+    })
+  })
+
+  describe('ギャラドスの移動', () => {
+    it('ギャラドスは金将のように6方向に移動できる（プレイヤー1）', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      // Gold general: 3 forward, 2 side, 1 back = 6 moves
+      expect(moves).toHaveLength(6)
+    })
+
+    it('ギャラドスは味方の駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('ギャラドスは敵の駒を取ることができる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const captureMove = moves.find(m => m.row === 1 && m.col === 1)
+      expect(captureMove).toBeDefined()
+      expect(captureMove?.capture).toBe(true)
+    })
+
+    it('ギャラドスは保護されている駒には移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, { type: 'hooh', player: 2, specialUsed: false, protection: 1 }, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      const hasMove = moves.some(m => m.row === 1 && m.col === 1)
+      expect(hasMove).toBe(false)
+    })
+
+    it('プレイヤー1のギャラドスは後方斜めには移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      // Back-left and back-right should not be available
+      const hasBackLeft = moves.some(m => m.row === 3 && m.col === 1)
+      const hasBackRight = moves.some(m => m.row === 3 && m.col === 3)
+      expect(hasBackLeft).toBe(false)
+      expect(hasBackRight).toBe(false)
+    })
+
+    it('プレイヤー2のギャラドスは後方斜めには移動できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+      const moves = getValidMoves(board, { row: 2, col: 2 })
+      // Back-left and back-right should not be available (for P2, back is up)
+      const hasBackLeft = moves.some(m => m.row === 1 && m.col === 1)
+      const hasBackRight = moves.some(m => m.row === 1 && m.col === 3)
+      expect(hasBackLeft).toBe(false)
+      expect(hasBackRight).toBe(false)
+    })
+  })
 })
