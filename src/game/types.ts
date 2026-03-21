@@ -74,6 +74,7 @@ export type GameAction =
   | { type: 'GIRATINA_PROTECT' }
   | { type: 'SELECT_REVIVE'; piece: Piece }
   | { type: 'RAYQUAZA_MEGA_EVOLVE' }
+  | { type: 'RESIGN' }
   | { type: 'CANCEL' }
 
 // Supabase rooms table row
