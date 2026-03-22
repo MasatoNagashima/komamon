@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-駒モン (komamon) is a Pokemon-themed Shogi-like board game. Built with React + TypeScript + Vite, using Supabase for realtime multiplayer and Cloudflare Pages for hosting with Basic Auth.
+駒モン (komamon) is a Shogi-like board game whose pieces have skills. Built with React + TypeScript + Vite, using Supabase for realtime multiplayer and Cloudflare Pages for hosting with Basic Auth.
 
 ## Development Commands
 
