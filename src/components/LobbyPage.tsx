@@ -40,10 +40,10 @@ export function LobbyPage({ onRoomReady, onCpuGame, onOnlineBattle, createRoom, 
 
       {mode === 'top' && (
         <div className="lobby-buttons">
-          <button className="btn-primary btn-large" onClick={onOnlineBattle} disabled={loading}>
+          <button className="btn-online btn-large" onClick={onOnlineBattle} disabled={loading}>
             オンライン対戦
           </button>
-          <button className="btn-primary btn-large" onClick={onCpuGame} disabled={loading}>
+          <button className="btn-cpu btn-large" onClick={onCpuGame} disabled={loading}>
             CPU対戦
           </button>
           <button className="btn-primary btn-large" onClick={handleCreate} disabled={loading}>
