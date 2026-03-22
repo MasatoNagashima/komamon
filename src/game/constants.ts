@@ -33,7 +33,7 @@ export const GOLD_DIRS_P2 = [
 export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?: string }> = {
   king:          { icon: '👑', name: 'サトシ', nameP2: 'シゲル' },
   devil:         { icon: '👿', name: 'デビル' },
-  lugia:         { icon: '🌊', name: 'ルギア' },
+  angel:         { icon: '👼', name: 'エンジェル' },
   tengu:         { icon: '👺', name: '天狗' },
   witch:         { icon: '🧙‍♀️', name: 'ウィッチ' },
   vampire:       { icon: '🧛', name: 'ヴァンパイア' },
@@ -46,5 +46,5 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
 }
 
 // Initial back-row layout (index = column)
-export const P1_BACK_ROW: PieceType[] = ['tengu', 'devil', 'king', 'lugia', 'witch']
-export const P2_BACK_ROW: PieceType[] = ['witch', 'lugia', 'king', 'devil', 'tengu']
+export const P1_BACK_ROW: PieceType[] = ['tengu', 'devil', 'king', 'angel', 'witch']
+export const P2_BACK_ROW: PieceType[] = ['witch', 'angel', 'king', 'devil', 'tengu']

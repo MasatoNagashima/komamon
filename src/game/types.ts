@@ -1,7 +1,7 @@
 export type PieceType =
   | 'king'
   | 'devil'
-  | 'lugia'
+  | 'angel'
   | 'tengu'
   | 'witch'
   | 'vampire'
@@ -17,7 +17,7 @@ export type PlayerNum = 1 | 2
 export interface Piece {
   type: PieceType
   player: PlayerNum
-  specialUsed: boolean // devil/lugia one-time special consumed
+  specialUsed: boolean // devil/angel one-time special consumed
   protection?: number // vampire protection turns remaining (0-2)
   revivalUsed?: boolean // latias/latios revival consumed
 }
@@ -47,7 +47,7 @@ export interface GameState {
   board: Board
   turn: PlayerNum
   phase: GamePhase
-  specialMode: boolean // devil/lugia toggle
+  specialMode: boolean // devil/angel toggle
   selectedPos: Position | null // selected or active piece position (select / tengu2 / witch-swap)
   captured: { 1: Piece[]; 2: Piece[] }
   dropPiece: Piece | null // piece selected from hand to drop onto the board

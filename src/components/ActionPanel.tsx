@@ -56,11 +56,11 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Lugia: toggle king move
-  if (piece.type === 'lugia' && !piece.specialUsed) {
+  // Angel: toggle king move
+  if (piece.type === 'angel' && !piece.specialUsed) {
     buttons.push(
       <button
-        key="lugia"
+        key="angel"
         className={specialMode ? 'btn-active' : 'btn-special'}
         onClick={() => dispatch({ type: 'TOGGLE_SPECIAL' })}
       >

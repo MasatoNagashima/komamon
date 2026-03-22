@@ -39,7 +39,7 @@ describe('ゲーム定数', () => {
       const requiredPieces = [
         'king',
         'devil',
-        'lugia',
+        'angel',
         'tengu',
         'witch',
         'vampire',
