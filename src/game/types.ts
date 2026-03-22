@@ -9,8 +9,8 @@ export type PieceType =
   | 'skeleton'
   | 'elf'
   | 'high-elf'
-  | 'koiking'
-  | 'gyarados'
+  | 'koi'
+  | 'dragon'
 
 export type PlayerNum = 1 | 2
 
@@ -68,7 +68,7 @@ export type GameAction =
   | { type: 'CELL_CLICK'; row: number; col: number }
   | { type: 'TOGGLE_SPECIAL' }
   | { type: 'ENTER_WITCH_SWAP' }
-  | { type: 'GYARADOS_FRONT_ROW' }
+  | { type: 'DRAGON_FRONT_ROW' }
   | { type: 'SKIP_TENGU2' }
   | { type: 'SELECT_DROP'; piece: Piece }
   | { type: 'VAMPIRE_PROTECT' }

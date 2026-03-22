@@ -47,8 +47,8 @@ describe('ゲーム定数', () => {
         'skeleton',
         'elf',
         'high-elf',
-        'koiking',
-        'gyarados',
+        'koi',
+        'dragon',
       ]
 
       requiredPieces.forEach(piece => {

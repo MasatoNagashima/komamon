@@ -41,8 +41,8 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
   skeleton:       { icon: '💀', name: 'スケルトン' },
   elf:           { icon: '🧝', name: 'エルフ' },
   'high-elf':    { icon: '🧝‍♂️', name: 'ハイエルフ' },
-  koiking:       { icon: '🐟', name: 'コイキング' },
-  gyarados:      { icon: '🐉', name: 'ギャラドス' },
+  koi:            { icon: '🐟', name: 'コイ' },
+  dragon:         { icon: '🐉', name: '龍' },
 }
 
 // Initial back-row layout (index = column)

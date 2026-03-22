@@ -76,7 +76,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 **Random Board Initialization**
 - Back rows use shuffled legendary pieces (tengu, devil, angel, etc.)
 - King always at center position (index 2)
-- Koiking (Magikarp) pieces at fixed front positions
+- Koi (Magikarp) pieces at fixed front positions
 - Each player gets a different random layout each game
 
 ### Database Schema
@@ -132,7 +132,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - Vampire: Temporary protection shield (3 turns, tracked via `protection` counter)
 - Ghost/Skeleton: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'ghost-revive'`)
 - Elf: Can be awakening to gain queen-like movement
-- Koiking → Gyarados: Evolution on reaching enemy front row
+- Koi → Dragon: Evolution on reaching enemy front row
 
 **Phase System**
 Game uses `GamePhase` type to manage complex turn flows:
