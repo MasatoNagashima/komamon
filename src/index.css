@@ -26,6 +26,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-primary   { background: #ffd700; color: #222; }
 .btn-secondary { background: #444; color: #eee; }
+.btn-online    { background: #4A90E2; color: #222; }
+.btn-cpu       { background: #4CAF50; color: #222; }
 .btn-special   { background: #ffd700; color: #333; }
 .btn-active    { background: #FFA500; color: #fff; }
 .btn-end       { background: #4CAF50; color: #fff; }
