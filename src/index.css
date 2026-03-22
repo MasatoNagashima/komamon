@@ -218,7 +218,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   font-weight: bold;
   user-select: none;
   pointer-events: none;
-  clip-path: polygon(50% 0%, 100% 18%, 100% 82%, 50% 100%, 0% 82%, 0% 18%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 100%, 0% 100%, 0% 25%);
 }
 
 .piece.p1 {
@@ -238,6 +238,30 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .piece-icon { font-size: 1.5em; line-height: 1; }
 .piece-name { font-size: 0.44em; text-align: center; line-height: 1.1; margin-top: 1px; }
+
+.piece-info-btn {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 0.65em;
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  pointer-events: auto;
+  z-index: 2;
+  font-weight: bold;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.piece-info-btn:hover {
+  background: #ffd700;
+  transform: scale(1.1);
+}
 
 .special-used-badge {
   position: absolute;
@@ -285,3 +309,148 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 .game-over-box h2 { font-size: 2em; }
 .game-over-box p  { font-size: 1.1em; }
+
+/* ─── Piece Info Panel ──────────────────────────────────────────────────────── */
+.piece-info-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  padding: 20px;
+}
+
+.piece-info-panel {
+  background: #16213e;
+  border: 3px solid #ffd700;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+}
+
+.piece-info-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  color: #aaa;
+  font-size: 1.2em;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.piece-info-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+.piece-info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0f3460;
+}
+
+.piece-info-icon {
+  font-size: 2.5em;
+  line-height: 1;
+}
+
+.piece-info-header h3 {
+  font-size: 1.5em;
+  color: #ffd700;
+  margin: 0;
+}
+
+.piece-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.piece-info-section h4 {
+  color: #ffd700;
+  font-size: 0.9em;
+  margin-bottom: 6px;
+}
+
+.piece-info-section p {
+  color: #ccc;
+  font-size: 0.9em;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.piece-info-badge {
+  background: #444;
+  color: #ffd700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.8em;
+  text-align: center;
+  font-weight: bold;
+}
+
+.piece-info-badge.protection {
+  background: #4CAF50;
+  color: white;
+}
+
+/* ─── Movement Pattern (Mini Board) ────────────────────────────────────────── */
+.movement-pattern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mini-board {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #0a0a1a;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid #444;
+}
+
+.mini-row {
+  display: flex;
+  gap: 2px;
+}
+
+.mini-cell {
+  width: 20px;
+  height: 20px;
+  background: #2a2a3a;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+}
+
+.mini-cell.mini-center {
+  background: #ffd700;
+  border: 2px solid #bb8800;
+}
+
+.mini-cell.mini-move {
+  background: #90EE90;
+  border: 1px solid #70DE70;
+}
+
+.mini-piece {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.pattern-note {
+  font-size: 0.75em;
+  color: #aaa;
+  font-style: italic;
+}

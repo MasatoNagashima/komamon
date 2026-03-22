@@ -1,12 +1,13 @@
-import { useReducer } from 'react'
+import { useReducer, useState } from 'react'
 import { Board } from './Board'
 import { StatusBar } from './StatusBar'
 import { ActionPanel } from './ActionPanel'
 import { CapturedArea } from './CapturedArea'
 import { GameOverOverlay } from './GameOverOverlay'
+import { PieceInfo } from './PieceInfo'
 import { gameReducer, deriveUIState, createInitialGameState } from '../game/reducer'
 import { useCpuPlayer } from '../hooks/useCpuPlayer'
-import type { GameAction } from '../game/types'
+import type { GameAction, Piece } from '../game/types'
 
 const HUMAN = 1 as const
 const CPU = 2 as const
@@ -17,6 +18,7 @@ interface Props {
 
 export function CpuGamePage({ onGoHome }: Props) {
   const [gameState, dispatch] = useReducer(gameReducer, createInitialGameState())
+  const [selectedPieceInfo, setSelectedPieceInfo] = useState<Piece | null>(null)
   useCpuPlayer(gameState, dispatch, CPU)
 
   const uiState = deriveUIState(gameState)
@@ -60,6 +62,7 @@ export function CpuGamePage({ onGoHome }: Props) {
           if (!isMyTurn) return
           handleAction({ type: 'CELL_CLICK', row, col })
         }}
+        onPieceInfoClick={(piece) => setSelectedPieceInfo(piece)}
         disabled={!isMyTurn}
       />
 
@@ -96,6 +99,13 @@ export function CpuGamePage({ onGoHome }: Props) {
           winner={gameState.winner}
           myPlayer={HUMAN}
           onRematch={handleRematch}
+        />
+      )}
+
+      {selectedPieceInfo && (
+        <PieceInfo
+          piece={selectedPieceInfo}
+          onClose={() => setSelectedPieceInfo(null)}
         />
       )}
     </div>

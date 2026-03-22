@@ -1,12 +1,13 @@
-import { useReducer } from 'react'
+import { useReducer, useState } from 'react'
 import { Board } from './Board'
 import { StatusBar } from './StatusBar'
 import { ActionPanel } from './ActionPanel'
 import { CapturedArea } from './CapturedArea'
 import { GameOverOverlay } from './GameOverOverlay'
+import { PieceInfo } from './PieceInfo'
 import { gameReducer, deriveUIState } from '../game/reducer'
 import { useGameSync } from '../hooks/useGameSync'
-import type { GameAction, GameState, PlayerNum, Room } from '../game/types'
+import type { GameAction, GameState, PlayerNum, Room, Piece } from '../game/types'
 
 interface Props {
   room: Room
@@ -18,6 +19,7 @@ interface Props {
 
 export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUpdate }: Props) {
   const [gameState, dispatch] = useReducer(gameReducer, room.game_state)
+  const [selectedPieceInfo, setSelectedPieceInfo] = useState<Piece | null>(null)
   useGameSync({ room, dispatch, onRoomUpdate })
 
   const uiState = deriveUIState(gameState)
@@ -63,6 +65,7 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
         uiState={uiState}
         myPlayer={myPlayer}
         onCellClick={handleCellClick}
+        onPieceInfoClick={(piece) => setSelectedPieceInfo(piece)}
         disabled={!isMyTurn || gameState.over}
       />
 
@@ -101,6 +104,13 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
           winner={gameState.winner}
           myPlayer={myPlayer}
           onRematch={onRematch}
+        />
+      )}
+
+      {selectedPieceInfo && (
+        <PieceInfo
+          piece={selectedPieceInfo}
+          onClose={() => setSelectedPieceInfo(null)}
         />
       )}
     </div>
