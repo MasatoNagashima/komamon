@@ -153,6 +153,23 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 .phase-message { font-size: 0.8em; color: #aaa; min-height: 1.1em; }
 
+.protection-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+.protection-indicator {
+  font-size: 0.75em;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(76, 175, 80, 0.2);
+  border: 1px solid #4CAF50;
+  font-weight: bold;
+}
+.protection-indicator.p1 { color: #FF9060; }
+.protection-indicator.p2 { color: #7090FF; }
+
 /* ─── Captured Area ─────────────────────────────────────────────────────────── */
 .captured-area {
   display: flex;
@@ -236,6 +253,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .piece.p2 .piece-icon,
 .piece.p2 .piece-name {
   transform: rotate(180deg);
+}
+
+/* Protected piece indicator */
+.piece.protected {
+  box-shadow: 0 0 8px 2px rgba(76, 175, 80, 0.6);
 }
 
 .piece-icon { font-size: 1.5em; line-height: 1; }

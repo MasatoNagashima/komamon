@@ -1,4 +1,4 @@
-import type { GameState, PlayerNum } from '../game/types'
+import type { GameState, PlayerNum, Piece } from '../game/types'
 
 interface Props {
   gameState: GameState
@@ -25,9 +25,25 @@ function getPhaseMessage(gameState: GameState, myPlayer: PlayerNum): string {
   }
 }
 
+function getProtectedPieces(gameState: GameState): { player: PlayerNum; piece: Piece; count: number }[] {
+  const protectedPieces: { player: PlayerNum; piece: Piece; count: number }[] = []
+
+  for (let row = 0; row < gameState.board.length; row++) {
+    for (let col = 0; col < gameState.board[row].length; col++) {
+      const piece = gameState.board[row][col]
+      if (piece && piece.protection && piece.protection > 0) {
+        protectedPieces.push({ player: piece.player, piece, count: piece.protection })
+      }
+    }
+  }
+
+  return protectedPieces
+}
+
 export function StatusBar({ gameState, myPlayer }: Props) {
   const isMyTurn = gameState.turn === myPlayer
   const turnColor = gameState.turn === 1 ? '#FF9060' : '#7090FF'
+  const protectedPieces = getProtectedPieces(gameState)
 
   return (
     <div className="status-bar">
@@ -41,6 +57,15 @@ export function StatusBar({ gameState, myPlayer }: Props) {
             {isMyTurn ? 'あなたのターン' : '相手のターン'}
           </span>
           <span className="phase-message">{getPhaseMessage(gameState, myPlayer)}</span>
+          {protectedPieces.length > 0 && (
+            <div className="protection-status">
+              {protectedPieces.map((p, idx) => (
+                <span key={idx} className={`protection-indicator p${p.player}`}>
+                  🛡️ {p.player === myPlayer ? '自分' : '相手'}の吸血鬼 (残り{p.count}ターン)
+                </span>
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>

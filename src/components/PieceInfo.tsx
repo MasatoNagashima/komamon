@@ -61,7 +61,7 @@ export function PieceInfo({ piece, onClose }: Props) {
             </div>
           )}
 
-          {piece.protection && piece.protection > 0 && (
+          {(piece.protection ?? 0) > 0 && (
             <div className="piece-info-badge protection">
               🛡️ 保護中 (残り{piece.protection}ターン)
             </div>
