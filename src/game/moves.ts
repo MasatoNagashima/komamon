@@ -106,7 +106,7 @@ export function getValidMoves(
       return useSpecial && !specialUsed
         ? kingMoves(board, pos.row, pos.col, p)
         : knightMoves(board, pos.row, pos.col, p)
-    case 'dialga':
+    case 'tengu':
       return kingMoves(board, pos.row, pos.col, p, noCapture)
     case 'palkia':
       return kingMoves(board, pos.row, pos.col, p)

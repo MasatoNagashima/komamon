@@ -73,9 +73,9 @@ describe('ゲームロジック - Reducer', () => {
     })
 
     it('手番終了後にフェーズが選択状態にリセットされる', () => {
-      state.phase = 'dialga2'
+      state.phase = 'tengu2'
       // Create a simple move scenario
-      const moved = gameReducer(state, { type: 'SKIP_DIALGA2' })
+      const moved = gameReducer(state, { type: 'SKIP_TENGU2' })
       expect(moved.phase).toBe('select')
     })
   })
@@ -372,12 +372,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ディアルガの移動と特殊能力', () => {
-    it('ディアルガは通常時に王と同じように8方向に移動できる', () => {
+  describe('天狗の移動と特殊能力', () => {
+    it('天狗は通常時に王と同じように8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -400,18 +400,18 @@ describe('ゲームロジック - Reducer', () => {
       // Move to adjacent cell
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 3 })
 
-      // Should be in dialga2 phase for second move
-      expect(newState.phase).toBe('dialga2')
+      // Should be in tengu2 phase for second move
+      expect(newState.phase).toBe('tengu2')
       expect(newState.selectedPos).toEqual({ row: 2, col: 3 })
-      expect(newState.board[2][3]?.type).toBe('dialga')
+      expect(newState.board[2][3]?.type).toBe('tengu')
       expect(newState.board[2][2]).toBeNull()
     })
 
-    it('ディアルガが駒を取った場合は2手目に進まず手番が終了する', () => {
+    it('天狗が駒を取った場合は2手目に進まず手番が終了する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -434,7 +434,7 @@ describe('ゲームロジック - Reducer', () => {
       // Capture enemy koiking
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
 
-      // Should end turn (no dialga2 phase when capturing)
+      // Should end turn (no tengu2 phase when capturing)
       expect(newState.phase).toBe('select')
       expect(newState.turn).toBe(2) // Turn switched
       expect(newState.selectedPos).toBeNull()
@@ -442,11 +442,11 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koiking')
     })
 
-    it('ディアルガの2手目は空のマスにのみ移動できる', () => {
+    it('天狗の2手目は空のマスにのみ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, { type: 'tengu', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -455,7 +455,7 @@ describe('ゲームロジック - Reducer', () => {
       const state: GameState = {
         board,
         turn: 1,
-        phase: 'dialga2',
+        phase: 'tengu2',
         specialMode: false,
         selectedPos: { row: 2, col: 3 },
         captured: { 1: [], 2: [] },
@@ -472,15 +472,15 @@ describe('ゲームロジック - Reducer', () => {
       // Should complete the turn
       expect(newState.phase).toBe('select')
       expect(newState.turn).toBe(2)
-      expect(newState.board[2][4]?.type).toBe('dialga')
+      expect(newState.board[2][4]?.type).toBe('tengu')
       expect(newState.board[2][3]).toBeNull()
     })
 
-    it('ディアルガの2手目では敵の駒があっても取ることができない', () => {
+    it('天狗の2手目では敵の駒があっても取ることができない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, { type: 'tengu', player: 1, specialUsed: false }, null],
         [null, null, null, null, { type: 'koiking', player: 2, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -489,7 +489,7 @@ describe('ゲームロジック - Reducer', () => {
       const state: GameState = {
         board,
         turn: 1,
-        phase: 'dialga2',
+        phase: 'tengu2',
         specialMode: false,
         selectedPos: { row: 2, col: 3 },
         captured: { 1: [], 2: [] },
@@ -505,15 +505,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move should be rejected
       expect(newState).toEqual(state)
-      expect(newState.board[2][3]?.type).toBe('dialga') // Dialga still at original position
+      expect(newState.board[2][3]?.type).toBe('tengu') // Tengu still at original position
       expect(newState.board[3][4]?.type).toBe('koiking') // Enemy koiking still there
     })
 
-    it('ディアルガの2手目でディアルガ自身をクリックすると2手目をスキップできる', () => {
+    it('天狗の2手目で天狗自身をクリックすると2手目をスキップできる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, { type: 'tengu', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -522,7 +522,7 @@ describe('ゲームロジック - Reducer', () => {
       const state: GameState = {
         board,
         turn: 1,
-        phase: 'dialga2',
+        phase: 'tengu2',
         specialMode: false,
         selectedPos: { row: 2, col: 3 },
         captured: { 1: [], 2: [] },
@@ -533,7 +533,7 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Click on Dialga itself to skip
+      // Click on Tengu itself to skip
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 3 })
 
       // Should end turn without second move
@@ -542,11 +542,11 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('SKIP_DIALGA2アクションでディアルガの2手目をスキップできる', () => {
+    it('SKIP_TENGU2アクションで天狗の2手目をスキップできる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, null, { type: 'dialga', player: 1, specialUsed: false }, null],
+        [null, null, null, { type: 'tengu', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -555,7 +555,7 @@ describe('ゲームロジック - Reducer', () => {
       const state: GameState = {
         board,
         turn: 1,
-        phase: 'dialga2',
+        phase: 'tengu2',
         specialMode: false,
         selectedPos: { row: 2, col: 3 },
         captured: { 1: [], 2: [] },
@@ -566,17 +566,17 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      const newState = gameReducer(state, { type: 'SKIP_DIALGA2' })
+      const newState = gameReducer(state, { type: 'SKIP_TENGU2' })
 
       expect(newState.phase).toBe('select')
       expect(newState.turn).toBe(2)
     })
 
-    it('ディアルガで連続2手移動して敵陣深くに進入できる', () => {
+    it('天狗で連続2手移動して敵陣深くに進入できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -596,26 +596,26 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select Dialga
+      // Select Tengu
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(state.selectedPos).toEqual({ row: 2, col: 2 })
 
       // First move: up one square
       state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(state.phase).toBe('dialga2')
-      expect(state.board[1][2]?.type).toBe('dialga')
+      expect(state.phase).toBe('tengu2')
+      expect(state.board[1][2]?.type).toBe('tengu')
 
       // Second move: up one more square
       state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       expect(state.phase).toBe('select')
       expect(state.turn).toBe(2)
-      expect(state.board[0][2]?.type).toBe('dialga')
+      expect(state.board[0][2]?.type).toBe('tengu')
       expect(state.board[1][2]).toBeNull()
     })
   })
 
-  describe('持ち駒としてのディアルガ', () => {
-    it('取られたディアルガを持ち駒として使用できる', () => {
+  describe('持ち駒としての天狗', () => {
+    it('取られた天狗を持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -625,14 +625,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedDialga = { type: 'dialga' as const, player: 2 as const, specialUsed: false }
+      const capturedTengu = { type: 'tengu' as const, player: 2 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 1,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [capturedDialga], 2: [] },
+        captured: { 1: [capturedTengu], 2: [] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -640,25 +640,25 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select Dialga from captured pieces
-      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDialga })
+      // Select Tengu from captured pieces
+      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedTengu })
       expect(selectState.phase).toBe('drop')
-      expect(selectState.dropPiece).toEqual(capturedDialga)
+      expect(selectState.dropPiece).toEqual(capturedTengu)
 
       // Drop on empty cell
       const dropState = gameReducer(selectState, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(dropState.phase).toBe('select')
       expect(dropState.turn).toBe(2) // Turn ended
-      expect(dropState.board[2][2]?.type).toBe('dialga')
+      expect(dropState.board[2][2]?.type).toBe('tengu')
       expect(dropState.board[2][2]?.player).toBe(1) // Now belongs to player 1
       expect(dropState.captured[1]).toHaveLength(0) // Removed from captured
     })
 
-    it('持ち駒から配置したディアルガも通常通り2手移動できる', () => {
+    it('持ち駒から配置した天狗も通常通り2手移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -678,32 +678,32 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select dropped Dialga
+      // Select dropped Tengu
       let newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(newState.selectedPos).toEqual({ row: 2, col: 2 })
 
       // First move
       newState = gameReducer(newState, { type: 'CELL_CLICK', row: 2, col: 1 })
-      expect(newState.phase).toBe('dialga2')
-      expect(newState.board[2][1]?.type).toBe('dialga')
+      expect(newState.phase).toBe('tengu2')
+      expect(newState.board[2][1]?.type).toBe('tengu')
 
       // Second move
       newState = gameReducer(newState, { type: 'CELL_CLICK', row: 2, col: 0 })
       expect(newState.phase).toBe('select')
       expect(newState.turn).toBe(2)
-      expect(newState.board[2][0]?.type).toBe('dialga')
+      expect(newState.board[2][0]?.type).toBe('tengu')
     })
   })
 
-  describe('CPUプレイヤーのディアルガ使用', () => {
-    it('CPUはディアルガの2手移動を計画して実行できる', () => {
+  describe('CPUプレイヤーの天狗使用', () => {
+    it('CPUは天狗の2手移動を計画して実行できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
       ]
 
       const state: GameState = {
@@ -720,36 +720,36 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Simulate CPU selecting and moving Dialga
+      // Simulate CPU selecting and moving Tengu
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 5, col: 2 })
       expect(cpuState.selectedPos).toEqual({ row: 5, col: 2 })
 
       // First move
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 4, col: 2 })
-      expect(cpuState.phase).toBe('dialga2')
-      expect(cpuState.board[4][2]?.type).toBe('dialga')
+      expect(cpuState.phase).toBe('tengu2')
+      expect(cpuState.board[4][2]?.type).toBe('tengu')
 
       // Second move
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
       expect(cpuState.phase).toBe('select')
       expect(cpuState.turn).toBe(1)
-      expect(cpuState.board[3][2]?.type).toBe('dialga')
+      expect(cpuState.board[3][2]?.type).toBe('tengu')
     })
 
-    it('CPUはディアルガの2手目をスキップすることもできる', () => {
+    it('CPUは天狗の2手目をスキップすることもできる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
       ]
 
       const state: GameState = {
         board,
         turn: 2,
-        phase: 'dialga2',
+        phase: 'tengu2',
         specialMode: false,
         selectedPos: { row: 4, col: 2 },
         captured: { 1: [], 2: [] },
@@ -761,12 +761,12 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       // CPU skips second move
-      const newState = gameReducer(state, { type: 'SKIP_DIALGA2' })
+      const newState = gameReducer(state, { type: 'SKIP_TENGU2' })
       expect(newState.phase).toBe('select')
       expect(newState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のディアルガを盤面に配置できる', () => {
+    it('CPUは持ち駒の天狗を盤面に配置できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -776,14 +776,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedDialga = { type: 'dialga' as const, player: 1 as const, specialUsed: false }
+      const capturedTengu = { type: 'tengu' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedDialga] },
+        captured: { 1: [], 2: [capturedTengu] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -791,13 +791,13 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects Dialga for drop
-      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDialga })
+      // CPU selects Tengu for drop
+      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedTengu })
       expect(cpuState.phase).toBe('drop')
 
-      // CPU places Dialga on board
+      // CPU places Tengu on board
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(cpuState.board[3][2]?.type).toBe('dialga')
+      expect(cpuState.board[3][2]?.type).toBe('tengu')
       expect(cpuState.board[3][2]?.player).toBe(2)
       expect(cpuState.captured[2]).toHaveLength(0)
       expect(cpuState.turn).toBe(1)
@@ -840,7 +840,7 @@ describe('ゲームロジック - Reducer', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'dialga', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'tengu', player: 2, specialUsed: false }, null, null, null, null],
         [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -864,7 +864,7 @@ describe('ゲームロジック - Reducer', () => {
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
       expect(newState.board[2][0]?.type).toBe('koiking')
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('dialga')
+      expect(newState.captured[1][0].type).toBe('tengu')
     })
 
     it('プレイヤー1のコイキングが敵陣（0-1行目）に到達すると即座にギャラドスに進化する', () => {
@@ -1241,7 +1241,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -1265,7 +1265,7 @@ describe('ゲームロジック - Reducer', () => {
 
       // CPU uses front row sweep (row 4 is the front row for player 2 at row 3)
       cpuState = gameReducer(cpuState, { type: 'GYARADOS_FRONT_ROW' })
-      expect(cpuState.captured[2]).toHaveLength(2) // Captured hooh and dialga
+      expect(cpuState.captured[2]).toHaveLength(2) // Captured hooh and tengu
       expect(cpuState.board[4][0]).toBeNull()
       expect(cpuState.board[4][2]).toBeNull()
       expect(cpuState.turn).toBe(1)
@@ -1440,7 +1440,7 @@ describe('ゲームロジック - Reducer', () => {
     it('王が取られるとゲームが終了し勝敗が決定する', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'dialga', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'tengu', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1467,7 +1467,7 @@ describe('ゲームロジック - Reducer', () => {
       // Game ends immediately
       expect(newState.over).toBe(true)
       expect(newState.winner).toBe(1)
-      expect(newState.board[0][2]?.type).toBe('dialga')
+      expect(newState.board[0][2]?.type).toBe('tengu')
       expect(newState.board[0][2]?.player).toBe(1)
     })
 
@@ -1507,7 +1507,7 @@ describe('ゲームロジック - Reducer', () => {
     it('王は保護されている敵には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'dialga', player: 2, specialUsed: false, protection: 3 }, null, null, null],
+        [null, { type: 'tengu', player: 2, specialUsed: false, protection: 3 }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

@@ -13,11 +13,11 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
 
   if (over || !isMyTurn) return null
 
-  // ── dialga2 phase ──────────────────────────────────────────────────────────
-  if (phase === 'dialga2') {
+  // ── tengu2 phase ──────────────────────────────────────────────────────────
+  if (phase === 'tengu2') {
     return (
       <div className="action-panel">
-        <button className="btn-end" onClick={() => dispatch({ type: 'SKIP_DIALGA2' })}>
+        <button className="btn-end" onClick={() => dispatch({ type: 'SKIP_TENGU2' })}>
           2回目をスキップ（ターン終了）
         </button>
       </div>

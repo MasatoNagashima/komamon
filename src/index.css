@@ -203,8 +203,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .cell.valid-capture:hover { background: #FF8C9E; }
 .cell.swap-target       { background: #ADD8E6; }
 .cell.swap-target:hover { background: #7BC8E8; }
-.cell.dialga-move       { background: #FFEAA0; }
-.cell.dialga-move:hover { background: #FFE070; }
+.cell.tengu-move       { background: #FFEAA0; }
+.cell.tengu-move:hover { background: #FFE070; }
 
 /* ─── Piece ─────────────────────────────────────────────────────────────────── */
 .piece {
