@@ -128,7 +128,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 **Special Abilities**
 - Ho-Oh/Lugia: Toggle between knight/king moves (one-time use via `specialMode` flag)
 - Tengu: Two consecutive moves (handled via `phase: 'tengu2'`)
-- Palkia: Position swap with friendly piece (handled via `phase: 'palkia-swap'`)
+- Witch: Position swap with friendly piece (handled via `phase: 'witch-swap'`)
 - Giratina: Temporary protection shield (3 turns, tracked via `protection` counter)
 - Latias/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'latias-revive'`)
 - Rayquaza: Can mega-evolve to gain queen-like movement
@@ -138,7 +138,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 Game uses `GamePhase` type to manage complex turn flows:
 - `'select'` - Normal piece selection
 - `'tengu2'` - Awaiting Tengu's second move
-- `'palkia-swap'` - Selecting swap target
+- `'witch-swap'` - Selecting swap target
 - `'drop'` - Placing captured piece from hand
 - `'latias-revive'` - Placing revived piece
 

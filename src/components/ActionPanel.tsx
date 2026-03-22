@@ -24,8 +24,8 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // ── palkia-swap phase ──────────────────────────────────────────────────────
-  if (phase === 'palkia-swap') {
+  // ── witch-swap phase ──────────────────────────────────────────────────────
+  if (phase === 'witch-swap') {
     return (
       <div className="action-panel">
         <button className="btn-cancel" onClick={() => dispatch({ type: 'CANCEL' })}>
@@ -69,10 +69,10 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Palkia: swap mode
-  if (piece.type === 'palkia') {
+  // Witch: swap mode
+  if (piece.type === 'witch') {
     buttons.push(
-      <button key="palkia" className="btn-special" onClick={() => dispatch({ type: 'ENTER_PALKIA_SWAP' })}>
+      <button key="witch" className="btn-special" onClick={() => dispatch({ type: 'ENTER_WITCH_SWAP' })}>
         駒交換
       </button>,
     )

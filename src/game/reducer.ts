@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios', 'rayquaza']
+  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'witch', 'giratina', 'latias', 'latios', 'rayquaza']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -195,16 +195,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state
       }
 
-      // ── palkia-swap phase ──────────────────────────────────────────────────
-      if (state.phase === 'palkia-swap' && state.selectedPos) {
-        const palkiaPos = state.selectedPos
-        const targets = getFriendlyPositions(state.board, state.turn, palkiaPos)
+      // ── witch-swap phase ──────────────────────────────────────────────────
+      if (state.phase === 'witch-swap' && state.selectedPos) {
+        const witchPos = state.selectedPos
+        const targets = getFriendlyPositions(state.board, state.turn, witchPos)
         const isTarget = targets.some(t => t.row === row && t.col === col)
         if (isTarget) {
           const board = cloneBoard(state.board)
-          const a = board[palkiaPos.row][palkiaPos.col]
+          const a = board[witchPos.row][witchPos.col]
           const b = board[row][col]
-          board[palkiaPos.row][palkiaPos.col] = b
+          board[witchPos.row][witchPos.col] = b
           board[row][col] = a
           return endTurn({ ...state, board })
         }
@@ -293,9 +293,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (!state.selectedPos) return state
       return { ...state, specialMode: !state.specialMode }
 
-    case 'ENTER_PALKIA_SWAP':
+    case 'ENTER_WITCH_SWAP':
       if (!state.selectedPos) return state
-      return { ...state, phase: 'palkia-swap' }
+      return { ...state, phase: 'witch-swap' }
 
     case 'GYARADOS_FRONT_ROW': {
       if (!state.selectedPos) return state
@@ -427,7 +427,7 @@ export function deriveUIState(state: GameState): UIState {
     return { selected, moves }
   }
 
-  if (state.phase === 'palkia-swap') {
+  if (state.phase === 'witch-swap') {
     const moves = getFriendlyPositions(state.board, state.turn, selected)
     return { selected, moves }
   }

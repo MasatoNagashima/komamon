@@ -108,7 +108,7 @@ export function getValidMoves(
         : knightMoves(board, pos.row, pos.col, p)
     case 'tengu':
       return kingMoves(board, pos.row, pos.col, p, noCapture)
-    case 'palkia':
+    case 'witch':
       return kingMoves(board, pos.row, pos.col, p)
     case 'giratina':
       return kingMoves(board, pos.row, pos.col, p)
