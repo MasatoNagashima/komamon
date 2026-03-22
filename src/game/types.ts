@@ -3,7 +3,7 @@ export type PieceType =
   | 'hooh'
   | 'lugia'
   | 'tengu'
-  | 'palkia'
+  | 'witch'
   | 'giratina'
   | 'latias'
   | 'latios'
@@ -37,10 +37,10 @@ export interface MoveOption extends Position {
 
 // 'select'       : normal piece-selection phase
 // 'tengu2'       : tengu has moved once, awaiting 2nd move
-// 'palkia-swap'  : palkia swap target selection
+// 'witch-swap'  : witch swap target selection
 // 'drop'         : player selected a piece from hand, choosing where to drop it
 // 'latias-revive': latias/latios revival placement phase
-export type GamePhase = 'select' | 'tengu2' | 'palkia-swap' | 'drop' | 'latias-revive'
+export type GamePhase = 'select' | 'tengu2' | 'witch-swap' | 'drop' | 'latias-revive'
 
 // Full game state — persisted to Supabase on every turn boundary
 export interface GameState {
@@ -48,7 +48,7 @@ export interface GameState {
   turn: PlayerNum
   phase: GamePhase
   specialMode: boolean // hooh/lugia toggle
-  selectedPos: Position | null // selected or active piece position (select / tengu2 / palkia-swap)
+  selectedPos: Position | null // selected or active piece position (select / tengu2 / witch-swap)
   captured: { 1: Piece[]; 2: Piece[] }
   dropPiece: Piece | null // piece selected from hand to drop onto the board
   revivals: { 1: Piece[]; 2: Piece[] } // latias/latios pieces available for revival by original owner
@@ -67,7 +67,7 @@ export type GameAction =
   | { type: 'SYNC_STATE'; payload: GameState }
   | { type: 'CELL_CLICK'; row: number; col: number }
   | { type: 'TOGGLE_SPECIAL' }
-  | { type: 'ENTER_PALKIA_SWAP' }
+  | { type: 'ENTER_WITCH_SWAP' }
   | { type: 'GYARADOS_FRONT_ROW' }
   | { type: 'SKIP_TENGU2' }
   | { type: 'SELECT_DROP'; piece: Piece }

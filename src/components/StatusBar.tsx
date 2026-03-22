@@ -15,10 +15,10 @@ function getPhaseMessage(gameState: GameState, myPlayer: PlayerNum): string {
       return isMyTurn
         ? '天狗：2回目の移動（取れません）/ もう一度クリックでスキップ'
         : '相手が天狗の2回目を選択中…'
-    case 'palkia-swap':
+    case 'witch-swap':
       return isMyTurn
-        ? 'パルキア：交換する自分の駒を選んでください'
-        : '相手がパルキアの交換先を選択中…'
+        ? 'ウィッチ：交換する自分の駒を選んでください'
+        : '相手がウィッチの交換先を選択中…'
     default:
       if (!isMyTurn) return '相手のターン…'
       return gameState.selectedPos ? '移動先を選んでください' : '動かす駒を選んでください'

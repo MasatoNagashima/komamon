@@ -9,7 +9,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   hooh: 30,
   lugia: 30,
   tengu: 30,
-  palkia: 30,
+  witch: 30,
   giratina: 30,
   latias: 30,
   latios: 30,
@@ -354,8 +354,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
         }
       }
 
-      // Palkia swap: move palkia forward by swapping with a friendly
-      if (piece.type === 'palkia') {
+      // Witch swap: move witch forward by swapping with a friendly
+      if (piece.type === 'witch') {
         const friendlies = getFriendlyPositions(board, cpuPlayer, pos)
         for (const target of friendlies) {
           // Simulate swap to check if king would be in check
@@ -381,7 +381,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
               score: score + Math.random() * 0.5,
               actions: [
                 { type: 'CELL_CLICK', row: r, col: c },
-                { type: 'ENTER_PALKIA_SWAP' },
+                { type: 'ENTER_WITCH_SWAP' },
                 { type: 'CELL_CLICK', row: target.row, col: target.col },
               ],
             })

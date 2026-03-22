@@ -35,7 +35,7 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
   hooh:          { icon: '🦅', name: 'ホウオウ' },
   lugia:         { icon: '🌊', name: 'ルギア' },
   tengu:         { icon: '👺', name: '天狗' },
-  palkia:        { icon: '🌌', name: 'パルキア' },
+  witch:         { icon: '🧙‍♀️', name: 'ウィッチ' },
   giratina:      { icon: '👻', name: 'ギラティナ' },
   latias:        { icon: '💗', name: 'ラティアス' },
   latios:        { icon: '💙', name: 'ラティオス' },
@@ -46,5 +46,5 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
 }
 
 // Initial back-row layout (index = column)
-export const P1_BACK_ROW: PieceType[] = ['tengu', 'hooh', 'king', 'lugia', 'palkia']
-export const P2_BACK_ROW: PieceType[] = ['palkia', 'lugia', 'king', 'hooh', 'tengu']
+export const P1_BACK_ROW: PieceType[] = ['tengu', 'hooh', 'king', 'lugia', 'witch']
+export const P2_BACK_ROW: PieceType[] = ['witch', 'lugia', 'king', 'hooh', 'tengu']

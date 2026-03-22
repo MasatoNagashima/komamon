@@ -2003,12 +2003,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('パルキアの移動とスワップ能力', () => {
-    it('パルキアは王の動きで移動できる', () => {
+  describe('ウィッチの移動とスワップ能力', () => {
+    it('ウィッチは王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2029,15 +2029,15 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(newState.board[1][1]?.type).toBe('palkia')
+      expect(newState.board[1][1]?.type).toBe('witch')
       expect(newState.turn).toBe(2)
     })
 
-    it('パルキアは味方の駒と位置を入れ替えることができる', () => {
+    it('ウィッチは味方の駒と位置を入れ替えることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -2057,22 +2057,22 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Enter palkia swap mode
-      state = gameReducer(state, { type: 'ENTER_PALKIA_SWAP' })
-      expect(state.phase).toBe('palkia-swap')
+      // Enter witch swap mode
+      state = gameReducer(state, { type: 'ENTER_WITCH_SWAP' })
+      expect(state.phase).toBe('witch-swap')
 
       // Swap with koiking
       state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 2 })
-      expect(state.board[4][2]?.type).toBe('palkia')
+      expect(state.board[4][2]?.type).toBe('witch')
       expect(state.board[2][2]?.type).toBe('koiking')
       expect(state.turn).toBe(2)
     })
 
-    it('パルキアスワップ中に他のマスをクリックするとキャンセルされる', () => {
+    it('ウィッチスワップ中に他のマスをクリックするとキャンセルされる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2081,7 +2081,7 @@ describe('ゲームロジック - Reducer', () => {
       let state: GameState = {
         board,
         turn: 1,
-        phase: 'palkia-swap',
+        phase: 'witch-swap',
         specialMode: false,
         selectedPos: { row: 2, col: 2 },
         captured: { 1: [], 2: [] },
@@ -2606,7 +2606,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[2]).toHaveLength(0)
     })
 
-    it('取られたパルキアを持ち駒として使用できる', () => {
+    it('取られたウィッチを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2616,14 +2616,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedPalkia = { type: 'palkia' as const, player: 2 as const, specialUsed: false }
+      const capturedWitch = { type: 'witch' as const, player: 2 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 1,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [capturedPalkia], 2: [] },
+        captured: { 1: [capturedWitch], 2: [] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -2631,9 +2631,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedPalkia })
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedWitch })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 3 })
-      expect(state.board[3][3]?.type).toBe('palkia')
+      expect(state.board[3][3]?.type).toBe('witch')
       expect(state.board[3][3]?.player).toBe(1)
     })
 
@@ -2830,9 +2830,9 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはパルキアを移動できる', () => {
+    it('CPUはウィッチを移動できる', () => {
       const board: Board = [
-        [null, null, { type: 'palkia', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2856,13 +2856,13 @@ describe('ゲームロジック - Reducer', () => {
 
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 3 })
-      expect(cpuState.board[1][3]?.type).toBe('palkia')
+      expect(cpuState.board[1][3]?.type).toBe('witch')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはパルキアのスワップ能力を使用できる', () => {
+    it('CPUはウィッチのスワップ能力を使用できる', () => {
       const board: Board = [
-        [null, null, { type: 'palkia', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
@@ -2885,9 +2885,9 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
-      state = gameReducer(state, { type: 'ENTER_PALKIA_SWAP' })
+      state = gameReducer(state, { type: 'ENTER_WITCH_SWAP' })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(state.board[3][2]?.type).toBe('palkia')
+      expect(state.board[3][2]?.type).toBe('witch')
       expect(state.board[0][2]?.type).toBe('koiking')
       expect(state.turn).toBe(1)
     })
