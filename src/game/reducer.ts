@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'ghost', 'latios', 'elf']
+  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'ghost', 'skeleton', 'elf']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -119,13 +119,13 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
           : captured)
     : null
 
-  // Handle Ghost/Latios revival: if captured and revival not used, goes to original owner's revival pool
+  // Handle Ghost/Skeleton revival: if captured and revival not used, goes to original owner's revival pool
   let newCaptured = { ...state.captured }
   let newRevivals = { ...state.revivals }
 
   if (capturedPiece) {
-    if ((capturedPiece.type === 'ghost' || capturedPiece.type === 'latios') && !capturedPiece.revivalUsed) {
-      // Ghost/Latios goes to original owner's revival pool
+    if ((capturedPiece.type === 'ghost' || capturedPiece.type === 'skeleton') && !capturedPiece.revivalUsed) {
+      // Ghost/Skeleton goes to original owner's revival pool
       newRevivals = {
         ...state.revivals,
         [capturedPiece.player]: [
@@ -229,7 +229,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return endTurn({ ...state, board, captured: newCaptured })
       }
 
-      // ── ghost-revive phase (Ghost/Latios revival) ───────────────────────
+      // ── ghost-revive phase (Ghost/Skeleton revival) ───────────────────────
       if (state.phase === 'ghost-revive' && state.revivePiece) {
         const cell = state.board[row]?.[col]
         if (cell) {
@@ -324,8 +324,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
               ? { ...target, type: 'elf' as const }
               : target
 
-          // Handle Ghost/Latios revival
-          if ((stored.type === 'ghost' || stored.type === 'latios') && !stored.revivalUsed) {
+          // Handle Ghost/Skeleton revival
+          if ((stored.type === 'ghost' || stored.type === 'skeleton') && !stored.revivalUsed) {
             newRevivals[target.player] = [
               ...state.revivals[target.player],
               { ...stored, revivalUsed: true },
@@ -407,7 +407,7 @@ export function deriveUIState(state: GameState): UIState {
     return { selected: null, moves }
   }
 
-  // Ghost/Latios revival phase: highlight all empty cells as valid revival targets
+  // Ghost/Skeleton revival phase: highlight all empty cells as valid revival targets
   if (state.phase === 'ghost-revive') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {

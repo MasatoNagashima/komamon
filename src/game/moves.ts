@@ -114,7 +114,7 @@ export function getValidMoves(
       return kingMoves(board, pos.row, pos.col, p)
     case 'ghost':
       return knightMoves(board, pos.row, pos.col, p)
-    case 'latios':
+    case 'skeleton':
       return kingMoves(board, pos.row, pos.col, p)
     case 'elf':
       return kingMoves(board, pos.row, pos.col, p)

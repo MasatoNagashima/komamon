@@ -12,7 +12,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   witch: 30,
   vampire: 30,
   ghost: 30,
-  latios: 30,
+  skeleton: 30,
   elf: 30,
   koiking: 10,
 }

@@ -44,7 +44,7 @@ describe('ゲーム定数', () => {
         'witch',
         'vampire',
         'ghost',
-        'latios',
+        'skeleton',
         'elf',
         'high-elf',
         'koiking',
