@@ -15,7 +15,6 @@ export function Piece({ piece, onInfoClick }: Props) {
     <div className={`piece p${piece.player} ${isProtected ? 'protected' : ''}`}>
       <span className="piece-icon">{info.icon}</span>
       <span className="piece-name">{name}</span>
-      {isProtected && <span className="protection-badge">🛡️{piece.protection}</span>}
       {onInfoClick && (
         <button
           className="piece-info-btn"
