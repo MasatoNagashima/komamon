@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-駒モン (komamon) is a Shogi-like board game whose pieces have skills. Built with React + TypeScript + Vite, using Supabase for realtime multiplayer and Cloudflare Pages for hosting with Basic Auth.
+駒モン (komamon) is a Shogi-like board game whose pieces have skills. Built with React + TypeScript + Vite, using Supabase for realtime multiplayer and Cloudflare Pages for hosting.
 
 ## Development Commands
 
@@ -92,21 +92,16 @@ The codebase follows a layered architecture with strict separation of concerns:
 
 ### Cloudflare Pages Deployment
 
-**Middleware** (`functions/_middleware.ts`)
-- Basic Auth protection for entire site
-- Credentials from environment variable `BASIC_AUTH_CREDENTIALS`
-
 **Build Configuration**
 - Build command: `bun run build`
 - Output directory: `dist/`
-- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `BASIC_AUTH_CREDENTIALS`
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 ## Environment Setup
 
 1. Copy `.env.example` to `.env` and fill in:
    - `VITE_SUPABASE_URL` - Supabase project URL
    - `VITE_SUPABASE_ANON_KEY` - Supabase anon/public key
-   - `BASIC_AUTH_CREDENTIALS` - Format: `user:password`
 
 2. Supabase setup:
    - Run `supabase/schema.sql` to create rooms table
