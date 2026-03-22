@@ -87,11 +87,11 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Rayquaza: mega evolution
-  if (piece.type === 'rayquaza' && !piece.specialUsed) {
+  // Elf: awakening
+  if (piece.type === 'elf' && !piece.specialUsed) {
     buttons.push(
-      <button key="rayquaza" className="btn-special" onClick={() => dispatch({ type: 'RAYQUAZA_MEGA_EVOLVE' })}>
-        メガ進化（1ターン消費）
+      <button key="elf" className="btn-special" onClick={() => dispatch({ type: 'ELF_AWAKEN' })}>
+        覚醒（1ターン消費）
       </button>,
     )
   }

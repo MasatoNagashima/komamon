@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'witch', 'vampire', 'latias', 'latios', 'rayquaza']
+  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'witch', 'vampire', 'latias', 'latios', 'elf']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -110,12 +110,12 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     return state
   }
 
-  // Gyarados reverts to koiking, Mega Rayquaza reverts to rayquaza when captured (like shogi promotion revert)
+  // Gyarados reverts to koiking, High Elf reverts to elf when captured (like shogi promotion revert)
   let capturedPiece = captured
     ? (captured.type === 'gyarados'
         ? { ...captured, type: 'koiking' as const }
-        : captured.type === 'mega-rayquaza'
-          ? { ...captured, type: 'rayquaza' as const }
+        : captured.type === 'high-elf'
+          ? { ...captured, type: 'elf' as const }
           : captured)
     : null
 
@@ -320,8 +320,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         if (target && target.player !== player) {
           let stored = target.type === 'gyarados'
             ? { ...target, type: 'koiking' as const }
-            : target.type === 'mega-rayquaza'
-              ? { ...target, type: 'rayquaza' as const }
+            : target.type === 'high-elf'
+              ? { ...target, type: 'elf' as const }
               : target
 
           // Handle Latias/Latios revival
@@ -365,16 +365,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, board, selectedPos: null, specialMode: false }
     }
 
-    case 'RAYQUAZA_MEGA_EVOLVE': {
+    case 'ELF_AWAKEN': {
       if (!state.selectedPos) return state
       const piece = state.board[state.selectedPos.row][state.selectedPos.col]
-      if (!piece || piece.type !== 'rayquaza' || piece.specialUsed) return state
+      if (!piece || piece.type !== 'elf' || piece.specialUsed) return state
 
       const board = cloneBoard(state.board)
       board[state.selectedPos.row][state.selectedPos.col] = {
         ...piece,
-        type: 'mega-rayquaza',
-        specialUsed: true, // Can only mega evolve once
+        type: 'high-elf',
+        specialUsed: true, // Can only awaken once
       }
       return endTurn({ ...state, board })
     }

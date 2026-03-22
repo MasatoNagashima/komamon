@@ -131,7 +131,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - Witch: Position swap with friendly piece (handled via `phase: 'witch-swap'`)
 - Vampire: Temporary protection shield (3 turns, tracked via `protection` counter)
 - Latias/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'latias-revive'`)
-- Rayquaza: Can mega-evolve to gain queen-like movement
+- Elf: Can be awakening to gain queen-like movement
 - Koiking → Gyarados: Evolution on reaching enemy front row
 
 **Phase System**
