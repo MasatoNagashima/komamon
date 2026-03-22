@@ -45,8 +45,8 @@ describe('ゲーム定数', () => {
         'vampire',
         'latias',
         'latios',
-        'rayquaza',
-        'mega-rayquaza',
+        'elf',
+        'high-elf',
         'koiking',
         'gyarados',
       ]

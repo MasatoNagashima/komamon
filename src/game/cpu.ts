@@ -4,7 +4,7 @@ import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } fro
 
 const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
-  'mega-rayquaza': 50,
+  'high-elf': 50,
   gyarados: 35,
   hooh: 30,
   lugia: 30,
@@ -13,7 +13,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   vampire: 30,
   latias: 30,
   latios: 30,
-  rayquaza: 30,
+  elf: 30,
   koiking: 10,
 }
 
@@ -389,17 +389,17 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
         }
       }
 
-      // Rayquaza: mega evolution when advantageous
-      if (piece.type === 'rayquaza' && !piece.specialUsed) {
-        // Mega evolution doesn't move pieces, so it won't change check status
-        // But only mega evolve if not currently in check (want to escape first)
+      // Elf: awakening when advantageous
+      if (piece.type === 'elf' && !piece.specialUsed) {
+        // Awakening doesn't move pieces, so it won't change check status
+        // But only awaken if not currently in check (want to escape first)
         if (!inCheck) {
-          // Consider mega evolving when near enemy king or when there are multiple enemies in range
-          let shouldMegaEvolve = false
+          // Consider awakening when near enemy king or when there are multiple enemies in range
+          let shouldAwakening = false
 
           if (enemyKing && kingDist(pos, enemyKing) <= 3) {
-            // Close to enemy king - mega evolution gives queen movement for strong attacks
-            shouldMegaEvolve = true
+            // Close to enemy king - awakening gives queen movement for strong attacks
+            shouldAwakening = true
           } else {
             // Count nearby enemies
             let nearbyEnemies = 0
@@ -411,15 +411,15 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
                 }
               }
             }
-            if (nearbyEnemies >= 2) shouldMegaEvolve = true
+            if (nearbyEnemies >= 2) shouldAwakening = true
           }
 
-          if (shouldMegaEvolve) {
+          if (shouldAwakening) {
             options.push({
-              score: 15 + Math.random() * 0.5, // Good priority for mega evolution
+              score: 15 + Math.random() * 0.5, // Good priority for awakening
               actions: [
                 { type: 'CELL_CLICK', row: r, col: c },
-                { type: 'RAYQUAZA_MEGA_EVOLVE' },
+                { type: 'ELF_AWAKEN' },
               ],
             })
           }

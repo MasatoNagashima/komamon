@@ -2389,12 +2389,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('レックウザの移動とメガシンカ能力', () => {
-    it('レックウザは王の動きで移動できる', () => {
+  describe('エルフの移動と覚醒能力', () => {
+    it('エルフは王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2415,15 +2415,15 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(newState.board[1][1]?.type).toBe('rayquaza')
+      expect(newState.board[1][1]?.type).toBe('elf')
       expect(newState.turn).toBe(2)
     })
 
-    it('レックウザはメガシンカしてメガレックウザになれる', () => {
+    it('エルフは覚醒してハイエルフになれる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2443,18 +2443,18 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Mega evolve
-      state = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
-      expect(state.board[2][2]?.type).toBe('mega-rayquaza')
+      // Awaken
+      state = gameReducer(state, { type: 'ELF_AWAKEN' })
+      expect(state.board[2][2]?.type).toBe('high-elf')
       expect(state.board[2][2]?.specialUsed).toBe(true)
       expect(state.turn).toBe(2) // Turn ends
     })
 
-    it('レックウザは特殊能力を既に使用している場合はメガシンカできない', () => {
+    it('エルフは特殊能力を既に使用している場合は覚醒できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'rayquaza', player: 1, specialUsed: true }, null, null],
+        [null, null, { type: 'elf', player: 1, specialUsed: true }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2474,16 +2474,16 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Try to mega evolve (should fail)
-      const newState = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
+      // Try to awaken (should fail)
+      const newState = gameReducer(state, { type: 'ELF_AWAKEN' })
       expect(newState).toEqual(state) // State unchanged
     })
 
-    it('メガレックウザはクイーンの動きで複数マス移動できる', () => {
+    it('ハイエルフはクイーンの動きで複数マス移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2505,15 +2505,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move 2 squares up
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
-      expect(newState.board[0][2]?.type).toBe('mega-rayquaza')
+      expect(newState.board[0][2]?.type).toBe('high-elf')
       expect(newState.turn).toBe(2)
     })
 
-    it('メガレックウザは取られるとレックウザに戻る', () => {
+    it('ハイエルフは取られるとエルフに戻る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'mega-rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'high-elf', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2533,10 +2533,10 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture mega-rayquaza
+      // Capture high-elf
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('rayquaza') // Reverted
+      expect(newState.captured[1][0].type).toBe('elf') // Reverted
     })
   })
 
@@ -2668,7 +2668,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[1][1]?.player).toBe(2)
     })
 
-    it('取られたレックウザを持ち駒として使用できる', () => {
+    it('取られたエルフを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2678,14 +2678,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedRayquaza = { type: 'rayquaza' as const, player: 2 as const, specialUsed: false }
+      const capturedElf = { type: 'elf' as const, player: 2 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 1,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [capturedRayquaza], 2: [] },
+        captured: { 1: [capturedElf], 2: [] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -2693,9 +2693,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedRayquaza })
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedElf })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
-      expect(state.board[2][2]?.type).toBe('rayquaza')
+      expect(state.board[2][2]?.type).toBe('elf')
       expect(state.board[2][2]?.player).toBe(1)
     })
   })
@@ -2922,9 +2922,9 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはレックウザを移動できる', () => {
+    it('CPUはエルフを移動できる', () => {
       const board: Board = [
-        [null, null, { type: 'rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2948,15 +2948,15 @@ describe('ゲームロジック - Reducer', () => {
 
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(cpuState.board[1][1]?.type).toBe('rayquaza')
+      expect(cpuState.board[1][1]?.type).toBe('elf')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはレックウザをメガシンカさせることができる', () => {
+    it('CPUはエルフを覚醒させることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'rayquaza', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2977,8 +2977,8 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
-      state = gameReducer(state, { type: 'RAYQUAZA_MEGA_EVOLVE' })
-      expect(state.board[2][2]?.type).toBe('mega-rayquaza')
+      state = gameReducer(state, { type: 'ELF_AWAKEN' })
+      expect(state.board[2][2]?.type).toBe('high-elf')
       expect(state.turn).toBe(1)
     })
 
