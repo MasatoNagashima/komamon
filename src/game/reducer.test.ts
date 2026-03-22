@@ -1341,7 +1341,7 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('王（サトシ/シゲル）の移動と特性', () => {
+  describe('王（キング）の移動と特性', () => {
     it('王は8方向全てに1マスずつ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
