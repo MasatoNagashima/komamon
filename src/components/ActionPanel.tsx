@@ -78,10 +78,10 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Giratina: protection mode
-  if (piece.type === 'giratina' && !piece.specialUsed) {
+  // Vampire: protection mode
+  if (piece.type === 'vampire' && !piece.specialUsed) {
     buttons.push(
-      <button key="giratina" className="btn-special" onClick={() => dispatch({ type: 'GIRATINA_PROTECT' })}>
+      <button key="vampire" className="btn-special" onClick={() => dispatch({ type: 'VAMPIRE_PROTECT' })}>
         守護（2ターン無敵）
       </button>,
     )

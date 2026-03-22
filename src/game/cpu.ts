@@ -10,7 +10,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   lugia: 30,
   tengu: 30,
   witch: 30,
-  giratina: 30,
+  vampire: 30,
   latias: 30,
   latios: 30,
   rayquaza: 30,
@@ -426,8 +426,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
         }
       }
 
-      // Giratina: Use protection ability when under threat
-      if (piece.type === 'giratina' && !piece.specialUsed) {
+      // Vampire: Use protection ability when under threat
+      if (piece.type === 'vampire' && !piece.specialUsed) {
         const isUnderThreat = isUnderAttack(board, pos, cpuPlayer)
 
         if (isUnderThreat) {
@@ -436,7 +436,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
             score: 40 + Math.random() * 0.5, // High priority to protect when threatened
             actions: [
               { type: 'CELL_CLICK', row: r, col: c },
-              { type: 'GIRATINA_PROTECT' },
+              { type: 'VAMPIRE_PROTECT' },
             ],
           })
         }

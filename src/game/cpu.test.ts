@@ -147,12 +147,12 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('ギラティナの防御能力使用', () => {
-    it('CPUは脅威下のギラティナに防御シールドを発動する', () => {
+  describe('ヴァンパイアの防御能力使用', () => {
+    it('CPUは脅威下のヴァンパイアに防御シールドを発動する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
@@ -176,17 +176,17 @@ describe('CPUプレイヤーの思考', () => {
 
       // CPU should activate protection
       expect(actions.length).toBeGreaterThan(0)
-      // The action should either be GIRATINA_PROTECT or a move to safety
-      const hasProtectAction = actions.some(a => a.type === 'GIRATINA_PROTECT')
+      // The action should either be VAMPIRE_PROTECT or a move to safety
+      const hasProtectAction = actions.some(a => a.type === 'VAMPIRE_PROTECT')
       const hasMoveAction = actions.every(a => a.type === 'CELL_CLICK')
       expect(hasProtectAction || hasMoveAction).toBe(true)
     })
 
-    it('CPUはギラティナのスキル発動後に同じターンで別の駒を動かせる', () => {
+    it('CPUはヴァンパイアのスキル発動後に同じターンで別の駒を動かせる', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 2, specialUsed: true, protection: 2 }, null, null],
+        [null, null, { type: 'vampire', player: 2, specialUsed: true, protection: 2 }, null, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -209,7 +209,7 @@ describe('CPUプレイヤーの思考', () => {
       const actions = getCpuActions(state, 2)
 
       // CPU should be able to make normal moves after protection
-      // Since Giratina already used its special, CPU should move other pieces
+      // Since Vampire already used its special, CPU should move other pieces
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('CELL_CLICK')
     })

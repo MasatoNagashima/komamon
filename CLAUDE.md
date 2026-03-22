@@ -129,7 +129,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - Ho-Oh/Lugia: Toggle between knight/king moves (one-time use via `specialMode` flag)
 - Tengu: Two consecutive moves (handled via `phase: 'tengu2'`)
 - Witch: Position swap with friendly piece (handled via `phase: 'witch-swap'`)
-- Giratina: Temporary protection shield (3 turns, tracked via `protection` counter)
+- Vampire: Temporary protection shield (3 turns, tracked via `protection` counter)
 - Latias/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'latias-revive'`)
 - Rayquaza: Can mega-evolve to gain queen-like movement
 - Koiking → Gyarados: Evolution on reaching enemy front row

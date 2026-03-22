@@ -2100,12 +2100,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ギラティナの移動と防御能力', () => {
-    it('ギラティナは王の動きで移動できる', () => {
+  describe('ヴァンパイアの移動と防御能力', () => {
+    it('ヴァンパイアは王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2126,15 +2126,15 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(newState.board[1][1]?.type).toBe('giratina')
+      expect(newState.board[1][1]?.type).toBe('vampire')
       expect(newState.turn).toBe(2)
     })
 
-    it('ギラティナは防御シールドを発動できる（2ターン保護）', () => {
+    it('ヴァンパイアは防御シールドを発動できる（2ターン保護）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2155,18 +2155,18 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       // Activate protection
-      state = gameReducer(state, { type: 'GIRATINA_PROTECT' })
+      state = gameReducer(state, { type: 'VAMPIRE_PROTECT' })
       expect(state.board[2][2]?.protection).toBe(2)
       expect(state.board[2][2]?.specialUsed).toBe(true)
       expect(state.turn).toBe(1) // Protection doesn't consume turn
       expect(state.selectedPos).toBeNull()
     })
 
-    it('ギラティナは特殊能力を既に使用している場合は防御できない', () => {
+    it('ヴァンパイアは特殊能力を既に使用している場合は防御できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: true }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: true }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2187,7 +2187,7 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       // Try to activate protection (should fail)
-      const newState = gameReducer(state, { type: 'GIRATINA_PROTECT' })
+      const newState = gameReducer(state, { type: 'VAMPIRE_PROTECT' })
       expect(newState).toEqual(state) // State unchanged
     })
   })
@@ -2637,7 +2637,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[3][3]?.player).toBe(1)
     })
 
-    it('取られたギラティナを持ち駒として使用できる', () => {
+    it('取られたヴァンパイアを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2647,14 +2647,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedGiratina = { type: 'giratina' as const, player: 1 as const, specialUsed: false }
+      const capturedVampire = { type: 'vampire' as const, player: 1 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedGiratina] },
+        captured: { 1: [], 2: [capturedVampire] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -2662,9 +2662,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedGiratina })
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedVampire })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(state.board[1][1]?.type).toBe('giratina')
+      expect(state.board[1][1]?.type).toBe('vampire')
       expect(state.board[1][1]?.player).toBe(2)
     })
 
@@ -2892,9 +2892,9 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはギラティナを移動できる', () => {
+    it('CPUはヴァンパイアを移動できる', () => {
       const board: Board = [
-        [null, null, { type: 'giratina', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2918,7 +2918,7 @@ describe('ゲームロジック - Reducer', () => {
 
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(cpuState.board[1][2]?.type).toBe('giratina')
+      expect(cpuState.board[1][2]?.type).toBe('vampire')
       expect(cpuState.turn).toBe(1)
     })
 
