@@ -5,7 +5,7 @@ import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } fro
 const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
   'high-elf': 50,
-  gyarados: 35,
+  dragon: 35,
   devil: 30,
   angel: 30,
   tengu: 30,
@@ -14,7 +14,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   ghost: 30,
   skeleton: 30,
   elf: 30,
-  koiking: 10,
+  koi: 10,
 }
 
 type ScoredOption = { score: number; actions: GameAction[] }
@@ -77,21 +77,21 @@ function wouldLeaveKingInCheck(
   return isInCheck(boardAfter, player)
 }
 
-// Check if a position is vulnerable to Gyarados front row attack
-function isVulnerableToGyaradosSweep(
+// Check if a position is vulnerable to Dragon front row attack
+function isVulnerableToDragonSweep(
   board: Board,
   pos: Position,
   player: PlayerNum,
 ): boolean {
   const opponentPlayer = player === 1 ? 2 : 1
   // Check the row behind this position (from opponent's perspective)
-  const gyaradosRow = opponentPlayer === 1 ? pos.row + 1 : pos.row - 1
-  if (!inBounds(gyaradosRow, 0)) return false
+  const dragonRow = opponentPlayer === 1 ? pos.row + 1 : pos.row - 1
+  if (!inBounds(dragonRow, 0)) return false
 
-  // Check if there's an enemy gyarados in that row
+  // Check if there's an enemy dragon in that row
   for (let c = 0; c < COLS; c++) {
-    const piece = board[gyaradosRow][c]
-    if (piece?.type === 'gyarados' && piece.player === opponentPlayer) {
+    const piece = board[dragonRow][c]
+    if (piece?.type === 'dragon' && piece.player === opponentPlayer) {
       return true
     }
   }
@@ -108,8 +108,8 @@ function calculatePositionRisk(
   let risk = 0
   const pieceValue = PIECE_VALUE[pieceType]
 
-  // Check for Gyarados front row sweep vulnerability
-  if (isVulnerableToGyaradosSweep(board, pos, player)) {
+  // Check for Dragon front row sweep vulnerability
+  if (isVulnerableToDragonSweep(board, pos, player)) {
     // High-value pieces should avoid sweep range more
     risk += Math.min(pieceValue * 0.5, 30)
   }
@@ -190,8 +190,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
       const currentRisk = calculatePositionRisk(board, pos, piece.type, cpuPlayer)
       const isInDanger = currentRisk > 10 // Significant risk threshold
 
-      // Gyarados: front row sweep
-      if (piece.type === 'gyarados') {
+      // Dragon: front row sweep
+      if (piece.type === 'dragon') {
         const targets = getFrontRowTargets(board, pos, cpuPlayer)
         if (targets.length > 0) {
           // Simulate the sweep to check if king would be in check
@@ -222,7 +222,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
             score: finalScore + Math.random() * 0.5,
             actions: [
               { type: 'CELL_CLICK', row: r, col: c },
-              { type: 'GYARADOS_FRONT_ROW' },
+              { type: 'DRAGON_FRONT_ROW' },
             ],
           })
         }
@@ -251,7 +251,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
           score += 50 // High bonus for checking opponent
         }
 
-        // Penalty for moving into vulnerable positions (e.g., Gyarados sweep range)
+        // Penalty for moving into vulnerable positions (e.g., Dragon sweep range)
         const vulnerability = calculateMoveRisk(boardAfter, move, piece.type, cpuPlayer)
         score -= vulnerability
 
@@ -263,8 +263,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
           }
         }
 
-        // Koiking evolves in promotion zone
-        if (piece.type === 'koiking') {
+        // Koi evolves in promotion zone
+        if (piece.type === 'koi') {
           const evolves = cpuPlayer === 1 ? move.row <= 1 : move.row >= 4
           if (evolves) score += 20
         }
@@ -458,8 +458,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
       if (usedTypes.has(piece.type)) continue
       usedTypes.add(piece.type)
       for (const cell of emptyCells) {
-        // Skip positions where Koiking can't move (back row)
-        if (piece.type === 'koiking') {
+        // Skip positions where Koi can't move (back row)
+        if (piece.type === 'koi') {
           const isBackRow = cpuPlayer === 1 ? cell.row === 0 : cell.row === ROWS - 1
           if (isBackRow) continue
         }
@@ -474,7 +474,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
         }
 
         let score = 0
-        if (piece.type === 'koiking') {
+        if (piece.type === 'koi') {
           const evolves = cpuPlayer === 1 ? cell.row <= 1 : cell.row >= 4
           if (evolves) score += 20
         }

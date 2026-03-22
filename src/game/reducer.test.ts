@@ -29,25 +29,25 @@ describe('ゲームロジック - Reducer', () => {
       expect(board[5][2]?.player).toBe(1)
     })
 
-    it('両プレイヤーにコイキングを配置する', () => {
+    it('両プレイヤーにコイを配置する', () => {
       const board = createInitialBoard()
 
-      // Count koiking for each player
-      let p1Koiking = 0
-      let p2Koiking = 0
+      // Count koi for each player
+      let p1Koi = 0
+      let p2Koi = 0
 
       for (let r = 0; r < 6; r++) {
         for (let c = 0; c < 5; c++) {
           const piece = board[r][c]
-          if (piece?.type === 'koiking') {
-            if (piece.player === 1) p1Koiking++
-            if (piece.player === 2) p2Koiking++
+          if (piece?.type === 'koi') {
+            if (piece.player === 1) p1Koi++
+            if (piece.player === 2) p2Koi++
           }
         }
       }
 
-      expect(p1Koiking).toBe(3)
-      expect(p2Koiking).toBe(3)
+      expect(p1Koi).toBe(3)
+      expect(p2Koi).toBe(3)
     })
 
     it('持ち駒なしの状態で開始する', () => {
@@ -66,7 +66,7 @@ describe('ゲームロジック - Reducer', () => {
 
     it('移動後にプレイヤー1からプレイヤー2に手番が切り替わる', () => {
       // Move a piece
-      state.selectedPos = { row: 3, col: 0 } // Select player 1's koiking
+      state.selectedPos = { row: 3, col: 0 } // Select player 1's koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
 
       expect(newState.turn).toBe(1) // Still player 1 after selection
@@ -88,7 +88,7 @@ describe('ゲームロジック - Reducer', () => {
     })
 
     it('プレイヤーは自分の駒を選択できる', () => {
-      // Player 1's turn, select player 1's koiking at (3, 0)
+      // Player 1's turn, select player 1's koi at (3, 0)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
       expect(newState.selectedPos).toEqual({ row: 3, col: 0 })
     })
@@ -124,7 +124,7 @@ describe('ゲームロジック - Reducer', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -144,12 +144,12 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Move king to capture koiking
+      // Move king to capture koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
 
-      // Check that koiking was captured
+      // Check that koi was captured
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking')
+      expect(newState.captured[1][0].type).toBe('koi')
     })
 
     it('王が取られるとゲームが終了する', () => {
@@ -184,12 +184,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('コイキングの進化', () => {
-    it('プレイヤー1のコイキングは0-1行目に到達すると進化する', () => {
+  describe('コイの進化', () => {
+    it('プレイヤー1のコイは0-1行目に到達すると進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -209,19 +209,19 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Move koiking to row 1 (evolution zone for player 1)
+      // Move koi to row 1 (evolution zone for player 1)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 0 })
 
-      expect(newState.board[1][0]?.type).toBe('gyarados')
+      expect(newState.board[1][0]?.type).toBe('dragon')
       expect(newState.board[1][0]?.player).toBe(1)
     })
 
-    it('プレイヤー2のコイキングは4-5行目に到達すると進化する', () => {
+    it('プレイヤー2のコイは4-5行目に到達すると進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 2, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -240,18 +240,18 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Move koiking to row 4 (evolution zone for player 2)
+      // Move koi to row 4 (evolution zone for player 2)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 0 })
 
-      expect(newState.board[4][0]?.type).toBe('gyarados')
+      expect(newState.board[4][0]?.type).toBe('dragon')
       expect(newState.board[4][0]?.player).toBe(2)
     })
 
-    it('ギャラドスは取られるとコイキングに戻る', () => {
+    it('龍は取られるとコイに戻る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -271,11 +271,11 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture gyarados
+      // Capture dragon
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
 
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking') // Reverted
+      expect(newState.captured[1][0].type).toBe('koi') // Reverted
     })
   })
 
@@ -362,7 +362,7 @@ describe('ゲームロジック - Reducer', () => {
       const state = createInitialGameState()
       state.phase = 'drop'
       state.selectedPos = { row: 3, col: 0 }
-      state.dropPiece = { type: 'koiking', player: 1, specialUsed: false }
+      state.dropPiece = { type: 'koi', player: 1, specialUsed: false }
 
       const cancelled = gameReducer(state, { type: 'CANCEL' })
 
@@ -410,7 +410,7 @@ describe('ゲームロジック - Reducer', () => {
     it('天狗が駒を取った場合は2手目に進まず手番が終了する', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -431,7 +431,7 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture enemy koiking
+      // Capture enemy koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
 
       // Should end turn (no tengu2 phase when capturing)
@@ -439,7 +439,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2) // Turn switched
       expect(newState.selectedPos).toBeNull()
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking')
+      expect(newState.captured[1][0].type).toBe('koi')
     })
 
     it('天狗の2手目は空のマスにのみ移動できる', () => {
@@ -481,7 +481,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, { type: 'tengu', player: 1, specialUsed: false }, null],
-        [null, null, null, null, { type: 'koiking', player: 2, specialUsed: false }],
+        [null, null, null, null, { type: 'koi', player: 2, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -500,13 +500,13 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Try to move to enemy koiking
+      // Try to move to enemy koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 4 })
 
       // Move should be rejected
       expect(newState).toEqual(state)
       expect(newState.board[2][3]?.type).toBe('tengu') // Tengu still at original position
-      expect(newState.board[3][4]?.type).toBe('koiking') // Enemy koiking still there
+      expect(newState.board[3][4]?.type).toBe('koi') // Enemy koi still there
     })
 
     it('天狗の2手目で天狗自身をクリックすると2手目をスキップできる', () => {
@@ -804,13 +804,13 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('コイキングの移動と進化', () => {
-    it('コイキングは前方1マスのみ移動できる', () => {
+  describe('コイの移動と進化', () => {
+    it('コイは前方1マスのみ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -831,17 +831,17 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move forward
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
-      expect(newState.board[2][0]?.type).toBe('koiking')
+      expect(newState.board[2][0]?.type).toBe('koi')
       expect(newState.board[3][0]).toBeNull()
       expect(newState.turn).toBe(2)
     })
 
-    it('コイキングは前方の敵を取ることができる', () => {
+    it('コイは前方の敵を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [{ type: 'tengu', player: 2, specialUsed: false }, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -862,16 +862,16 @@ describe('ゲームロジック - Reducer', () => {
 
       // Capture enemy
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
-      expect(newState.board[2][0]?.type).toBe('koiking')
+      expect(newState.board[2][0]?.type).toBe('koi')
       expect(newState.captured[1]).toHaveLength(1)
       expect(newState.captured[1][0].type).toBe('tengu')
     })
 
-    it('プレイヤー1のコイキングが敵陣（0-1行目）に到達すると即座にギャラドスに進化する', () => {
+    it('プレイヤー1のコイが敵陣（0-1行目）に到達すると即座に龍に進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -893,16 +893,16 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move to row 1 (evolution zone)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 0 })
-      expect(newState.board[1][0]?.type).toBe('gyarados')
+      expect(newState.board[1][0]?.type).toBe('dragon')
       expect(newState.board[1][0]?.player).toBe(1)
     })
 
-    it('プレイヤー2のコイキングが敵陣（4-5行目）に到達すると即座にギャラドスに進化する', () => {
+    it('プレイヤー2のコイが敵陣（4-5行目）に到達すると即座に龍に進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 2, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -923,17 +923,17 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move to row 4 (evolution zone)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 0 })
-      expect(newState.board[4][0]?.type).toBe('gyarados')
+      expect(newState.board[4][0]?.type).toBe('dragon')
       expect(newState.board[4][0]?.player).toBe(2)
     })
   })
 
-  describe('ギャラドスの移動と特殊能力', () => {
-    it('ギャラドスは金将の動きで6方向に移動できる', () => {
+  describe('龍の移動と特殊能力', () => {
+    it('龍は金将の動きで6方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -955,15 +955,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move to front-left
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
-      expect(newState.board[1][1]?.type).toBe('gyarados')
+      expect(newState.board[1][1]?.type).toBe('dragon')
       expect(newState.board[2][2]).toBeNull()
     })
 
-    it('ギャラドスは取られるとコイキングに戻る', () => {
+    it('龍は取られるとコイに戻る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -983,17 +983,17 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture gyarados
+      // Capture dragon
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking') // Reverted to koiking
+      expect(newState.captured[1][0].type).toBe('koi') // Reverted to koi
     })
 
-    it('ギャラドスは前1列の敵を全て取る特殊能力を使用できる', () => {
+    it('龍は前1列の敵を全て取る特殊能力を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [{ type: 'devil', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'angel', player: 2, specialUsed: false }],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1013,12 +1013,12 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select gyarados first
+      // Select dragon first
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(state.selectedPos).toEqual({ row: 2, col: 2 })
 
       // Use front row sweep ability (front row for P1 at row 2 is row 1)
-      const newState = gameReducer(state, { type: 'GYARADOS_FRONT_ROW' })
+      const newState = gameReducer(state, { type: 'DRAGON_FRONT_ROW' })
 
       // All 3 enemies should be captured
       expect(newState.captured[1]).toHaveLength(3)
@@ -1031,11 +1031,11 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.winner).toBe(1)
     })
 
-    it('ギャラドスの前列攻撃でギャラドスを取るとコイキングに戻る', () => {
+    it('龍の前列攻撃で龍を取るとコイに戻る', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [{ type: 'gyarados', player: 2, specialUsed: false }, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [{ type: 'dragon', player: 2, specialUsed: false }, null, null, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1055,21 +1055,21 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select gyarados first
+      // Select dragon first
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(state.selectedPos).toEqual({ row: 2, col: 2 })
 
       // Use front row sweep (row 1 from row 2)
-      const newState = gameReducer(state, { type: 'GYARADOS_FRONT_ROW' })
+      const newState = gameReducer(state, { type: 'DRAGON_FRONT_ROW' })
 
-      // Captured gyarados should revert to koiking
+      // Captured dragon should revert to koi
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking')
+      expect(newState.captured[1][0].type).toBe('koi')
     })
   })
 
-  describe('持ち駒としてのコイキングとギャラドス', () => {
-    it('取られたコイキングを持ち駒として使用できる', () => {
+  describe('持ち駒としてのコイと龍', () => {
+    it('取られたコイを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1079,14 +1079,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedKoiking = { type: 'koiking' as const, player: 2 as const, specialUsed: false }
+      const capturedKoi = { type: 'koi' as const, player: 2 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 1,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [capturedKoiking], 2: [] },
+        captured: { 1: [capturedKoi], 2: [] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -1094,22 +1094,22 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select koiking for drop
-      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoiking })
+      // Select koi for drop
+      const selectState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoi })
       expect(selectState.phase).toBe('drop')
 
       // Drop on empty cell
       const dropState = gameReducer(selectState, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(dropState.board[3][2]?.type).toBe('koiking')
+      expect(dropState.board[3][2]?.type).toBe('koi')
       expect(dropState.board[3][2]?.player).toBe(1)
       expect(dropState.captured[1]).toHaveLength(0)
     })
 
-    it('取られたギャラドスはコイキングとして持ち駒になる', () => {
+    it('取られた龍はコイとして持ち駒になる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1129,17 +1129,17 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture gyarados
+      // Capture dragon
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking') // Reverts to koiking
+      expect(newState.captured[1][0].type).toBe('koi') // Reverts to koi
     })
 
-    it('持ち駒のコイキングを配置後に進化ゾーンまで移動すると進化する', () => {
+    it('持ち駒のコイを配置後に進化ゾーンまで移動すると進化する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1162,15 +1162,15 @@ describe('ゲームロジック - Reducer', () => {
       // Select and move to evolution zone
       let newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 0 })
       newState = gameReducer(newState, { type: 'CELL_CLICK', row: 1, col: 0 })
-      expect(newState.board[1][0]?.type).toBe('gyarados')
+      expect(newState.board[1][0]?.type).toBe('dragon')
     })
   })
 
-  describe('CPUプレイヤーのコイキングとギャラドス使用', () => {
-    it('CPUはコイキングを前方に移動できる', () => {
+  describe('CPUプレイヤーのコイと龍使用', () => {
+    it('CPUはコイを前方に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1191,23 +1191,23 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects koiking
+      // CPU selects koi
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
       expect(cpuState.selectedPos).toEqual({ row: 1, col: 2 })
 
       // CPU moves forward (down for player 2)
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 2, col: 2 })
-      expect(cpuState.board[2][2]?.type).toBe('koiking')
+      expect(cpuState.board[2][2]?.type).toBe('koi')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはギャラドスを移動できる', () => {
+    it('CPUは龍を移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -1225,22 +1225,22 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects gyarados
+      // CPU selects dragon
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 2 })
       expect(cpuState.selectedPos).toEqual({ row: 4, col: 2 })
 
-      // CPU moves gyarados
+      // CPU moves dragon
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 5, col: 2 })
-      expect(cpuState.board[5][2]?.type).toBe('gyarados')
+      expect(cpuState.board[5][2]?.type).toBe('dragon')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはギャラドスの前列一括攻撃を使用できる', () => {
+    it('CPUは龍の前列一括攻撃を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
@@ -1259,19 +1259,19 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects gyarados
+      // CPU selects dragon
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
       expect(cpuState.selectedPos).toEqual({ row: 3, col: 2 })
 
       // CPU uses front row sweep (row 4 is the front row for player 2 at row 3)
-      cpuState = gameReducer(cpuState, { type: 'GYARADOS_FRONT_ROW' })
+      cpuState = gameReducer(cpuState, { type: 'DRAGON_FRONT_ROW' })
       expect(cpuState.captured[2]).toHaveLength(2) // Captured devil and tengu
       expect(cpuState.board[4][0]).toBeNull()
       expect(cpuState.board[4][2]).toBeNull()
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のコイキングを盤面に配置できる', () => {
+    it('CPUは持ち駒のコイを盤面に配置できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1281,14 +1281,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedKoiking = { type: 'koiking' as const, player: 1 as const, specialUsed: false }
+      const capturedKoi = { type: 'koi' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedKoiking] },
+        captured: { 1: [], 2: [capturedKoi] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -1296,24 +1296,24 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects koiking for drop
-      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoiking })
+      // CPU selects koi for drop
+      let cpuState = gameReducer(state, { type: 'SELECT_DROP', piece: capturedKoi })
       expect(cpuState.phase).toBe('drop')
 
-      // CPU places koiking on board
+      // CPU places koi on board
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(cpuState.board[3][2]?.type).toBe('koiking')
+      expect(cpuState.board[3][2]?.type).toBe('koi')
       expect(cpuState.board[3][2]?.player).toBe(2)
       expect(cpuState.captured[2]).toHaveLength(0)
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のコイキングを配置した後、通常通り移動と進化ができる', () => {
+    it('CPUは持ち駒のコイを配置した後、通常通り移動と進化ができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -1332,11 +1332,11 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects koiking
+      // CPU selects koi
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
       // CPU moves to evolution zone
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 4, col: 2 })
-      expect(cpuState.board[4][2]?.type).toBe('gyarados')
+      expect(cpuState.board[4][2]?.type).toBe('dragon')
       expect(cpuState.turn).toBe(1)
     })
   })
@@ -1376,7 +1376,7 @@ describe('ゲームロジック - Reducer', () => {
     it('王は敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1397,10 +1397,10 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture enemy koiking
+      // Capture enemy koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
       expect(newState.captured[1]).toHaveLength(1)
-      expect(newState.captured[1][0].type).toBe('koiking')
+      expect(newState.captured[1][0].type).toBe('koi')
       expect(newState.turn).toBe(2)
     })
 
@@ -1474,7 +1474,7 @@ describe('ゲームロジック - Reducer', () => {
     it('王は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'gyarados', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'dragon', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1495,12 +1495,12 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Try to move to friendly gyarados
+      // Try to move to friendly dragon
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
 
       // Move should be rejected, state unchanged except deselection
       expect(newState.board[2][2]?.type).toBe('king')
-      expect(newState.board[1][1]?.type).toBe('gyarados')
+      expect(newState.board[1][1]?.type).toBe('dragon')
       expect(newState.turn).toBe(1) // Turn not changed
     })
 
@@ -1607,7 +1607,7 @@ describe('ゲームロジック - Reducer', () => {
     it('CPUは王で敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1630,11 +1630,11 @@ describe('ゲームロジック - Reducer', () => {
 
       // CPU selects king
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
-      // CPU captures koiking
+      // CPU captures koi
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
       expect(cpuState.board[1][2]?.type).toBe('king')
       expect(cpuState.captured[2]).toHaveLength(1)
-      expect(cpuState.captured[2][0].type).toBe('koiking')
+      expect(cpuState.captured[2][0].type).toBe('koi')
       expect(cpuState.turn).toBe(1)
     })
 
@@ -1676,7 +1676,7 @@ describe('ゲームロジック - Reducer', () => {
     it('CPUは王を危険なマスに移動させない（味方の駒がブロックしている場合）', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1702,7 +1702,7 @@ describe('ゲームロジック - Reducer', () => {
 
       // Move rejected, state unchanged except selection cleared
       expect(newState.board[0][2]?.type).toBe('king')
-      expect(newState.board[1][2]?.type).toBe('gyarados')
+      expect(newState.board[1][2]?.type).toBe('dragon')
       expect(newState.turn).toBe(2)
     })
 
@@ -2039,7 +2039,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -2061,10 +2061,10 @@ describe('ゲームロジック - Reducer', () => {
       state = gameReducer(state, { type: 'ENTER_WITCH_SWAP' })
       expect(state.phase).toBe('witch-swap')
 
-      // Swap with koiking
+      // Swap with koi
       state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 2 })
       expect(state.board[4][2]?.type).toBe('witch')
-      expect(state.board[2][2]?.type).toBe('koiking')
+      expect(state.board[2][2]?.type).toBe('koi')
       expect(state.turn).toBe(2)
     })
 
@@ -2865,7 +2865,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, { type: 'witch', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -2888,7 +2888,7 @@ describe('ゲームロジック - Reducer', () => {
       state = gameReducer(state, { type: 'ENTER_WITCH_SWAP' })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
       expect(state.board[3][2]?.type).toBe('witch')
-      expect(state.board[0][2]?.type).toBe('koiking')
+      expect(state.board[0][2]?.type).toBe('koi')
       expect(state.turn).toBe(1)
     })
 

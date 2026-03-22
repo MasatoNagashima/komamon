@@ -96,12 +96,12 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Gyarados: front row capture
-  if (piece.type === 'gyarados') {
+  // Dragon: front row capture
+  if (piece.type === 'dragon') {
     const targets = getFrontRowTargets(board, selectedPos, myPlayer)
     if (targets.length > 0) {
       buttons.push(
-        <button key="gyarados" className="btn-special" onClick={() => dispatch({ type: 'GYARADOS_FRONT_ROW' })}>
+        <button key="dragon" className="btn-special" onClick={() => dispatch({ type: 'DRAGON_FRONT_ROW' })}>
           前列一掃！
         </button>,
       )
