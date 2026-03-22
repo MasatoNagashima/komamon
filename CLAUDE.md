@@ -74,7 +74,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - 10-second timeout → falls back to CPU game if no match found
 
 **Random Board Initialization**
-- Back rows use shuffled legendary pieces (tengu, hooh, lugia, etc.)
+- Back rows use shuffled legendary pieces (tengu, devil, lugia, etc.)
 - King always at center position (index 2)
 - Koiking (Magikarp) pieces at fixed front positions
 - Each player gets a different random layout each game
@@ -126,7 +126,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 ## Game Mechanics Implementation
 
 **Special Abilities**
-- Ho-Oh/Lugia: Toggle between knight/king moves (one-time use via `specialMode` flag)
+- Devil/Lugia: Toggle between knight/king moves (one-time use via `specialMode` flag)
 - Tengu: Two consecutive moves (handled via `phase: 'tengu2'`)
 - Witch: Position swap with friendly piece (handled via `phase: 'witch-swap'`)
 - Vampire: Temporary protection shield (3 turns, tracked via `protection` counter)

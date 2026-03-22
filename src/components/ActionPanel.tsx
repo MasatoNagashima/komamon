@@ -43,11 +43,11 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
 
   const buttons: React.ReactNode[] = []
 
-  // Ho-Oh: toggle knight move
-  if (piece.type === 'hooh' && !piece.specialUsed) {
+  // Devil: toggle knight move
+  if (piece.type === 'devil' && !piece.specialUsed) {
     buttons.push(
       <button
-        key="hooh"
+        key="devil"
         className={specialMode ? 'btn-active' : 'btn-special'}
         onClick={() => dispatch({ type: 'TOGGLE_SPECIAL' })}
       >

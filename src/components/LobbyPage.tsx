@@ -80,7 +80,7 @@ export function LobbyPage({ onRoomReady, onCpuGame, onOnlineBattle, createRoom, 
         <h3>駒の能力</h3>
         <ul>
           <li>👑 サトシ/シゲル ― 王と同じ動き</li>
-          <li>🦅 ホウオウ ― 王の動き / 1回だけナイトの動き</li>
+          <li>👿 デビル ― 王の動き / 1回だけナイトの動き</li>
           <li>🌊 ルギア ― ナイトの動き / 1回だけ王の動き</li>
           <li>👺 天狗 ― 王の動き・毎ターン2回移動可（駒を取った場合は即座にターン終了）</li>
           <li>🧙‍♀️ ウィッチ ― 王の動き / 自分の駒と位置を交換</li>
