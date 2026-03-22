@@ -4,7 +4,7 @@ export type PieceType =
   | 'lugia'
   | 'tengu'
   | 'witch'
-  | 'giratina'
+  | 'vampire'
   | 'latias'
   | 'latios'
   | 'rayquaza'
@@ -18,7 +18,7 @@ export interface Piece {
   type: PieceType
   player: PlayerNum
   specialUsed: boolean // hooh/lugia one-time special consumed
-  protection?: number // giratina protection turns remaining (0-2)
+  protection?: number // vampire protection turns remaining (0-2)
   revivalUsed?: boolean // latias/latios revival consumed
 }
 
@@ -71,7 +71,7 @@ export type GameAction =
   | { type: 'GYARADOS_FRONT_ROW' }
   | { type: 'SKIP_TENGU2' }
   | { type: 'SELECT_DROP'; piece: Piece }
-  | { type: 'GIRATINA_PROTECT' }
+  | { type: 'VAMPIRE_PROTECT' }
   | { type: 'SELECT_REVIVE'; piece: Piece }
   | { type: 'RAYQUAZA_MEGA_EVOLVE' }
   | { type: 'RESIGN' }
