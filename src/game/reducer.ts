@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'witch', 'giratina', 'latias', 'latios', 'rayquaza']
+  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'witch', 'vampire', 'latias', 'latios', 'rayquaza']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -350,10 +350,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SELECT_REVIVE':
       return { ...state, phase: 'latias-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
 
-    case 'GIRATINA_PROTECT': {
+    case 'VAMPIRE_PROTECT': {
       if (!state.selectedPos) return state
       const piece = state.board[state.selectedPos.row][state.selectedPos.col]
-      if (!piece || piece.type !== 'giratina' || piece.specialUsed) return state
+      if (!piece || piece.type !== 'vampire' || piece.specialUsed) return state
 
       const board = cloneBoard(state.board)
       board[state.selectedPos.row][state.selectedPos.col] = {

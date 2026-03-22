@@ -718,12 +718,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ギラティナの移動', () => {
-    it('ギラティナは王と同じ8方向に移動できる', () => {
+  describe('ヴァンパイアの移動', () => {
+    it('ヴァンパイアは王と同じ8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -732,11 +732,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('ギラティナは味方の駒には移動できない', () => {
+    it('ヴァンパイアは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'tengu', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -746,11 +746,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ギラティナは敵の駒を取ることができる', () => {
+    it('ヴァンパイアは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -871,7 +871,7 @@ describe('移動ユーティリティ関数', () => {
     it('レックウザは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'giratina', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'vampire', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
