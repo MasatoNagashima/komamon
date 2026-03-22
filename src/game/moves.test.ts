@@ -616,12 +616,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ルギアの移動', () => {
-    it('ルギアは通常時にナイトの動きができる', () => {
+  describe('エンジェルの移動', () => {
+    it('エンジェルは通常時にナイトの動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -634,11 +634,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('ルギアは特殊能力使用時に王の動きができる', () => {
+    it('エンジェルは特殊能力使用時に王の動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -656,11 +656,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasAdjacentMove).toBe(true)
     })
 
-    it('ルギアは特殊能力を既に使用している場合は王移動できない', () => {
+    it('エンジェルは特殊能力を既に使用している場合は王移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 1, specialUsed: true }, null, null],
+        [null, null, { type: 'angel', player: 1, specialUsed: true }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

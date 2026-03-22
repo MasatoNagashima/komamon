@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'lugia', 'witch', 'vampire', 'latias', 'latios', 'elf']
+  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'latias', 'latios', 'elf']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces

@@ -421,7 +421,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, { type: 'tengu', player: 2, specialUsed: false }, { type: 'lugia', player: 2, specialUsed: false }, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, { type: 'tengu', player: 2, specialUsed: false }, { type: 'angel', player: 2, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -485,7 +485,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
-        [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'lugia', player: 1, specialUsed: false }],
+        [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'angel', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -783,10 +783,10 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはルギアの特殊能力（王の動き）で王が取られる脅威を認識する', () => {
+    it('CPUはエンジェルの特殊能力（王の動き）で王が取られる脅威を認識する', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, null, null, { type: 'lugia', player: 1, specialUsed: false }, null],
+        [null, null, null, { type: 'angel', player: 1, specialUsed: false }, null],
         [null, null, null, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -809,8 +809,8 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // Lugia at (1,3) can reach king at (0,2) with special ability (king-like diagonal move)
-      // Tengu at (2,4) protects the Lugia
+      // Angel at (1,3) can reach king at (0,2) with special ability (king-like diagonal move)
+      // Tengu at (2,4) protects the Angel
       // CPU should recognize this threat and move king to safety
       expect(actions).toHaveLength(2)
       expect(actions[0].type).toBe('CELL_CLICK')
@@ -819,9 +819,9 @@ describe('CPUプレイヤーの思考', () => {
         expect(actions[0].row).toBe(0)
         expect(actions[0].col).toBe(2) // Select king
       }
-      // CPU should move king away from Lugia's special ability range
+      // CPU should move king away from Angel's special ability range
       if (actions[1].type === 'CELL_CLICK') {
-        // Should NOT stay at (0,2) or move to positions reachable by Lugia special ability
+        // Should NOT stay at (0,2) or move to positions reachable by Angel special ability
         expect(actions[1].row !== 0 || actions[1].col !== 2).toBe(true)
       }
     })
@@ -874,7 +874,7 @@ describe('CPUプレイヤーの思考', () => {
       // King in check with no escape
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'tengu', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, { type: 'lugia', player: 1, specialUsed: false }, null],
+        [null, { type: 'tengu', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, { type: 'angel', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
