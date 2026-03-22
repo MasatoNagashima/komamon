@@ -810,12 +810,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ラティオスの移動', () => {
-    it('ラティオスは王と同じ8方向に移動できる', () => {
+  describe('スケルトンの移動', () => {
+    it('スケルトンは王と同じ8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'skeleton', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -824,11 +824,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('ラティオスは味方の駒には移動できない', () => {
+    it('スケルトンは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'witch', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'skeleton', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -838,11 +838,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ラティオスは敵の駒を取ることができる', () => {
+    it('スケルトンは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'tengu', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'skeleton', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

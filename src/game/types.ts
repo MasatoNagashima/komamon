@@ -6,7 +6,7 @@ export type PieceType =
   | 'witch'
   | 'vampire'
   | 'ghost'
-  | 'latios'
+  | 'skeleton'
   | 'elf'
   | 'high-elf'
   | 'koiking'
@@ -19,7 +19,7 @@ export interface Piece {
   player: PlayerNum
   specialUsed: boolean // devil/angel one-time special consumed
   protection?: number // vampire protection turns remaining (0-2)
-  revivalUsed?: boolean // ghost/latios revival consumed
+  revivalUsed?: boolean // ghost/skeleton revival consumed
 }
 
 export type BoardCell = Piece | null
@@ -39,7 +39,7 @@ export interface MoveOption extends Position {
 // 'tengu2'       : tengu has moved once, awaiting 2nd move
 // 'witch-swap'  : witch swap target selection
 // 'drop'         : player selected a piece from hand, choosing where to drop it
-// 'ghost-revive': ghost/latios revival placement phase
+// 'ghost-revive': ghost/skeleton revival placement phase
 export type GamePhase = 'select' | 'tengu2' | 'witch-swap' | 'drop' | 'ghost-revive'
 
 // Full game state — persisted to Supabase on every turn boundary
@@ -51,8 +51,8 @@ export interface GameState {
   selectedPos: Position | null // selected or active piece position (select / tengu2 / witch-swap)
   captured: { 1: Piece[]; 2: Piece[] }
   dropPiece: Piece | null // piece selected from hand to drop onto the board
-  revivals: { 1: Piece[]; 2: Piece[] } // ghost/latios pieces available for revival by original owner
-  revivePiece: Piece | null // ghost/latios piece selected for revival placement
+  revivals: { 1: Piece[]; 2: Piece[] } // ghost/skeleton pieces available for revival by original owner
+  revivePiece: Piece | null // ghost/skeleton piece selected for revival placement
   over: boolean
   winner: PlayerNum | null
 }
