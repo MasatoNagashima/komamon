@@ -854,12 +854,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('レックウザの移動', () => {
-    it('レックウザは通常時に王と同じ8方向に移動できる', () => {
+  describe('エルフの移動', () => {
+    it('エルフは通常時に王と同じ8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -868,11 +868,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('レックウザは味方の駒には移動できない', () => {
+    it('エルフは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'vampire', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -882,11 +882,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('メガレックウザはクイーンの動きができる（直線上を複数マス移動可能）', () => {
+    it('ハイエルフはクイーンの動きができる（直線上を複数マス移動可能）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -901,11 +901,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasLongMove).toBe(true)
     })
 
-    it('メガレックウザは味方の駒で進路が遮られる', () => {
+    it('ハイエルフは味方の駒で進路が遮られる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
-        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -919,11 +919,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMoveToKoiking).toBe(false)
     })
 
-    it('メガレックウザは敵の駒で進路が遮られる（取ることはできる）', () => {
+    it('ハイエルフは敵の駒で進路が遮られる（取ることはできる）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
-        [null, null, { type: 'mega-rayquaza', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

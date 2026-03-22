@@ -39,8 +39,8 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
   vampire:       { icon: '🧛', name: 'ヴァンパイア' },
   latias:        { icon: '💗', name: 'ラティアス' },
   latios:        { icon: '💙', name: 'ラティオス' },
-  rayquaza:      { icon: '🐍', name: 'レックウザ' },
-  'mega-rayquaza': { icon: '✨', name: 'メガレックウザ' },
+  elf:           { icon: '🧝', name: 'エルフ' },
+  'high-elf':    { icon: '🧝‍♂️', name: 'ハイエルフ' },
   koiking:       { icon: '🐟', name: 'コイキング' },
   gyarados:      { icon: '🐉', name: 'ギャラドス' },
 }

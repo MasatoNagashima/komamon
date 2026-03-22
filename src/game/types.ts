@@ -7,8 +7,8 @@ export type PieceType =
   | 'vampire'
   | 'latias'
   | 'latios'
-  | 'rayquaza'
-  | 'mega-rayquaza'
+  | 'elf'
+  | 'high-elf'
   | 'koiking'
   | 'gyarados'
 
@@ -73,7 +73,7 @@ export type GameAction =
   | { type: 'SELECT_DROP'; piece: Piece }
   | { type: 'VAMPIRE_PROTECT' }
   | { type: 'SELECT_REVIVE'; piece: Piece }
-  | { type: 'RAYQUAZA_MEGA_EVOLVE' }
+  | { type: 'ELF_AWAKEN' }
   | { type: 'RESIGN' }
   | { type: 'CANCEL' }
 
