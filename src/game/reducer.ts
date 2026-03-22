@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'latias', 'latios', 'elf']
+  const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'ghost', 'latios', 'elf']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -119,13 +119,13 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
           : captured)
     : null
 
-  // Handle Latias/Latios revival: if captured and revival not used, goes to original owner's revival pool
+  // Handle Ghost/Latios revival: if captured and revival not used, goes to original owner's revival pool
   let newCaptured = { ...state.captured }
   let newRevivals = { ...state.revivals }
 
   if (capturedPiece) {
-    if ((capturedPiece.type === 'latias' || capturedPiece.type === 'latios') && !capturedPiece.revivalUsed) {
-      // Latias/Latios goes to original owner's revival pool
+    if ((capturedPiece.type === 'ghost' || capturedPiece.type === 'latios') && !capturedPiece.revivalUsed) {
+      // Ghost/Latios goes to original owner's revival pool
       newRevivals = {
         ...state.revivals,
         [capturedPiece.player]: [
@@ -229,8 +229,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return endTurn({ ...state, board, captured: newCaptured })
       }
 
-      // ── latias-revive phase (Latias/Latios revival) ───────────────────────
-      if (state.phase === 'latias-revive' && state.revivePiece) {
+      // ── ghost-revive phase (Ghost/Latios revival) ───────────────────────
+      if (state.phase === 'ghost-revive' && state.revivePiece) {
         const cell = state.board[row]?.[col]
         if (cell) {
           // Occupied cell — cancel revival
@@ -324,8 +324,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
               ? { ...target, type: 'elf' as const }
               : target
 
-          // Handle Latias/Latios revival
-          if ((stored.type === 'latias' || stored.type === 'latios') && !stored.revivalUsed) {
+          // Handle Ghost/Latios revival
+          if ((stored.type === 'ghost' || stored.type === 'latios') && !stored.revivalUsed) {
             newRevivals[target.player] = [
               ...state.revivals[target.player],
               { ...stored, revivalUsed: true },
@@ -348,7 +348,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
 
     case 'SELECT_REVIVE':
-      return { ...state, phase: 'latias-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
+      return { ...state, phase: 'ghost-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
 
     case 'VAMPIRE_PROTECT': {
       if (!state.selectedPos) return state
@@ -407,8 +407,8 @@ export function deriveUIState(state: GameState): UIState {
     return { selected: null, moves }
   }
 
-  // Latias/Latios revival phase: highlight all empty cells as valid revival targets
-  if (state.phase === 'latias-revive') {
+  // Ghost/Latios revival phase: highlight all empty cells as valid revival targets
+  if (state.phase === 'ghost-revive') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
