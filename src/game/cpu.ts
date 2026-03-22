@@ -6,7 +6,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
   'high-elf': 50,
   gyarados: 35,
-  hooh: 30,
+  devil: 30,
   lugia: 30,
   tengu: 30,
   witch: 30,
@@ -47,8 +47,8 @@ function isUnderAttack(board: Board, pos: Position, player: PlayerNum): boolean 
         return true
       }
 
-      // Check special ability moves for Hooh/Lugia
-      if ((piece.type === 'hooh' || piece.type === 'lugia') && !piece.specialUsed) {
+      // Check special ability moves for Devil/Lugia
+      if ((piece.type === 'devil' || piece.type === 'lugia') && !piece.specialUsed) {
         const specialMoves = getValidMoves(board, { row: r, col: c }, { useSpecial: true })
         if (specialMoves.some(m => m.row === pos.row && m.col === pos.col && m.capture)) {
           return true
@@ -311,8 +311,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
         options.push({ score: score + 1 + Math.random() * 0.5, actions })
       }
 
-      // Special moves (hooh: knight, lugia: king)
-      if ((piece.type === 'hooh' || piece.type === 'lugia') && !piece.specialUsed) {
+      // Special moves (devil: knight, lugia: king)
+      if ((piece.type === 'devil' || piece.type === 'lugia') && !piece.specialUsed) {
         const specialMoves = getValidMoves(board, pos, { useSpecial: true })
         for (const move of specialMoves) {
           // Skip moves that would leave king in check

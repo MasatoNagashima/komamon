@@ -38,7 +38,7 @@ describe('ゲーム定数', () => {
     it('全ての駒タイプの情報を持つ', () => {
       const requiredPieces = [
         'king',
-        'hooh',
+        'devil',
         'lugia',
         'tengu',
         'witch',

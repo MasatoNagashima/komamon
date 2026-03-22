@@ -316,7 +316,7 @@ describe('移動ユーティリティ関数', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'devil', player: 2, specialUsed: false }, null, null, null, null],
         [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -330,7 +330,7 @@ describe('移動ユーティリティ関数', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 2, specialUsed: false, protection: 2 }, null, null, null, null],
+        [{ type: 'devil', player: 2, specialUsed: false, protection: 2 }, null, null, null, null],
         [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -390,7 +390,7 @@ describe('移動ユーティリティ関数', () => {
     it('ギャラドスは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -405,7 +405,7 @@ describe('移動ユーティリティ関数', () => {
     it('ギャラドスは保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'hooh', player: 2, specialUsed: false, protection: 1 }, null, null, null],
+        [null, { type: 'devil', player: 2, specialUsed: false, protection: 1 }, null, null, null],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -479,7 +479,7 @@ describe('移動ユーティリティ関数', () => {
     it('王は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, { type: 'koiking', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -488,9 +488,9 @@ describe('移動ユーティリティ関数', () => {
       const moves = getValidMoves(board, { row: 2, col: 2 })
       // Should not be able to move to friendly pieces
       const hasMoveToKoiking = moves.some(m => m.row === 1 && m.col === 1)
-      const hasMoveToHooh = moves.some(m => m.row === 1 && m.col === 2)
+      const hasMoveToDevil = moves.some(m => m.row === 1 && m.col === 2)
       expect(hasMoveToKoiking).toBe(false)
-      expect(hasMoveToHooh).toBe(false)
+      expect(hasMoveToDevil).toBe(false)
       // Other moves should still be available
       expect(moves.length).toBeGreaterThan(0)
     })
@@ -562,12 +562,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ホウオウの移動', () => {
-    it('ホウオウは通常時に王と同じ8方向に移動できる', () => {
+  describe('デビルの移動', () => {
+    it('デビルは通常時に王と同じ8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -576,11 +576,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('ホウオウは特殊能力使用時にナイトの動きができる', () => {
+    it('デビルは特殊能力使用時にナイトの動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -598,11 +598,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('ホウオウは特殊能力を既に使用している場合はナイト移動できない', () => {
+    it('デビルは特殊能力を既に使用している場合はナイト移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 1, specialUsed: true }, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: true }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -749,7 +749,7 @@ describe('移動ユーティリティ関数', () => {
     it('ヴァンパイアは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'vampire', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
