@@ -48,7 +48,7 @@ export function CpuGamePage({ onGoHome }: Props) {
 
       <CapturedArea
         pieces={gameState.captured[CPU]}
-        label="CPU(シゲル)の取得駒:"
+        label="CPU(キング)の取得駒:"
         playerNum={CPU}
       />
 
@@ -65,7 +65,7 @@ export function CpuGamePage({ onGoHome }: Props) {
 
       <CapturedArea
         pieces={gameState.captured[HUMAN]}
-        label="自分(サトシ)の取得駒:"
+        label="自分(キング)の取得駒:"
         playerNum={HUMAN}
         selectedDropPiece={gameState.dropPiece}
         onPieceClick={isMyTurn

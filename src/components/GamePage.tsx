@@ -54,7 +54,7 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
       {/* Opponent's captured pieces (top) */}
       <CapturedArea
         pieces={gameState.captured[opponentPlayer]}
-        label={`相手(${opponentPlayer === 1 ? 'サトシ' : 'シゲル'})の取得駒:`}
+        label="相手(キング)の取得駒:"
         playerNum={opponentPlayer}
       />
 
@@ -69,7 +69,7 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
       {/* My captured pieces (bottom) — clickable to drop */}
       <CapturedArea
         pieces={gameState.captured[myPlayer]}
-        label={`自分(${myPlayer === 1 ? 'サトシ' : 'シゲル'})の取得駒:`}
+        label="自分(キング)の取得駒:"
         playerNum={myPlayer}
         selectedDropPiece={gameState.dropPiece}
         onPieceClick={isMyTurn && !gameState.over

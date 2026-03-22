@@ -8,7 +8,7 @@ interface Props {
 
 export function GameOverOverlay({ winner, myPlayer, onRematch }: Props) {
   const isWinner = winner === myPlayer
-  const winnerName = winner === 1 ? 'サトシ' : 'シゲル'
+  const winnerName = winner === 1 ? 'キング1' : 'キング2'
   const color = winner === 1 ? '#FF9060' : '#7090FF'
 
   return (

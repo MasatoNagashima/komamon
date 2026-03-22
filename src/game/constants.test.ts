@@ -58,9 +58,9 @@ describe('ゲーム定数', () => {
       })
     })
 
-    it('王はプレイヤーごとに異なる名前を持つ', () => {
-      expect(PIECE_INFO.king.name).toBe('サトシ')
-      expect(PIECE_INFO.king.nameP2).toBe('シゲル')
+    it('王の名前はキングである', () => {
+      expect(PIECE_INFO.king.name).toBe('キング')
+      expect(PIECE_INFO.king.nameP2).toBe('キング')
     })
 
     it('各駒は一意なアイコンを持つ', () => {

@@ -451,7 +451,7 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('王（サトシ/シゲル）の移動', () => {
+  describe('王（キング）の移動', () => {
     it('王は8方向全てに1マスずつ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
