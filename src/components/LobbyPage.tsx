@@ -29,7 +29,7 @@ export function LobbyPage({ onRoomReady, onCpuGame, onOnlineBattle, createRoom, 
   return (
     <div className="lobby">
       <h1 className="lobby-title">駒モン</h1>
-      <p className="lobby-subtitle">ポケモン将棋バトル</p>
+      <p className="lobby-subtitle">モンスター将棋バトル</p>
 
       {mode === 'top' && (
         <div className="lobby-buttons">

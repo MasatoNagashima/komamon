@@ -2540,7 +2540,7 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('持ち駒としての伝説ポケモン使用', () => {
+  describe('持ち駒としてのモンスター使用', () => {
     it('取られたデビルを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
@@ -2700,7 +2700,7 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('CPUプレイヤーの伝説ポケモン使用', () => {
+  describe('CPUプレイヤーのモンスター使用', () => {
     it('CPUはデビルを移動できる', () => {
       const board: Board = [
         [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
@@ -2982,7 +2982,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUは持ち駒の伝説ポケモンを盤面に配置できる', () => {
+    it('CPUは持ち駒のモンスターを盤面に配置できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
