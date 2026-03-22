@@ -18,6 +18,10 @@ export function useCpuPlayer(
     if (state.over || state.turn !== cpuPlayer) {
       // Clear queue if turn ended or game over
       queueRef.current = []
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
       return
     }
 
@@ -43,7 +47,11 @@ export function useCpuPlayer(
     timerRef.current = setTimeout(dispatchNext, CPU_THINK_DELAY)
 
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
+      // Only clear timer if queue is empty (no sequence in progress)
+      if (queueRef.current.length === 0 && timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
     }
-  }, [state.turn, state.over]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state, cpuPlayer, dispatch])
 }
