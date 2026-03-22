@@ -2291,12 +2291,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ラティオスの移動と復活能力', () => {
-    it('ラティオスは王の動きで移動できる', () => {
+  describe('スケルトンの移動と復活能力', () => {
+    it('スケルトンは王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'skeleton', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2317,15 +2317,15 @@ describe('ゲームロジック - Reducer', () => {
       }
 
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(newState.board[1][2]?.type).toBe('latios')
+      expect(newState.board[1][2]?.type).toBe('skeleton')
       expect(newState.turn).toBe(2)
     })
 
-    it('ラティオスは取られると元の持ち主の復活池に入る', () => {
+    it('スケルトンは取られると元の持ち主の復活池に入る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latios', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'skeleton', player: 2, specialUsed: false }, null, null],
         [null, { type: 'devil', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2345,14 +2345,14 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture latios
+      // Capture skeleton
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       expect(newState.revivals[2]).toHaveLength(1)
-      expect(newState.revivals[2][0].type).toBe('latios')
+      expect(newState.revivals[2][0].type).toBe('skeleton')
       expect(newState.captured[1]).toHaveLength(0)
     })
 
-    it('復活池のラティオスを盤面に配置できる', () => {
+    it('復活池のスケルトンを盤面に配置できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2362,7 +2362,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const revivalLatios = { type: 'latios' as const, player: 2 as const, specialUsed: false, revivalUsed: true }
+      const revivalSkeleton = { type: 'skeleton' as const, player: 2 as const, specialUsed: false, revivalUsed: true }
       let state: GameState = {
         board,
         turn: 2,
@@ -2371,19 +2371,19 @@ describe('ゲームロジック - Reducer', () => {
         selectedPos: null,
         captured: { 1: [], 2: [] },
         dropPiece: null,
-        revivals: { 1: [], 2: [revivalLatios] },
+        revivals: { 1: [], 2: [revivalSkeleton] },
         revivePiece: null,
         over: false,
         winner: null,
       }
 
       // Select for revival
-      state = gameReducer(state, { type: 'SELECT_REVIVE', piece: revivalLatios })
+      state = gameReducer(state, { type: 'SELECT_REVIVE', piece: revivalSkeleton })
       expect(state.phase).toBe('ghost-revive')
 
       // Place on board
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
-      expect(state.board[2][2]?.type).toBe('latios')
+      expect(state.board[2][2]?.type).toBe('skeleton')
       expect(state.revivals[2]).toHaveLength(0)
       expect(state.turn).toBe(1)
     })
@@ -3014,7 +3014,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[2]).toHaveLength(0)
     })
 
-    it('CPUは復活池のゴースト/ラティオスを配置できる', () => {
+    it('CPUは復活池のゴースト/スケルトンを配置できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],

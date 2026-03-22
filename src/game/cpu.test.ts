@@ -722,7 +722,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはゴースト/ラティオスを取っても復活されることを理解している', () => {
+    it('CPUはゴースト/スケルトンを取っても復活されることを理解している', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
@@ -753,7 +753,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUは既に復活能力を使用したゴースト/ラティオスは通常通り取る', () => {
+    it('CPUは既に復活能力を使用したゴースト/スケルトンは通常通り取る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'ghost', player: 1, specialUsed: false, revivalUsed: true }, null, null],
