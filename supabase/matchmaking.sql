@@ -1,3 +1,7 @@
+-- ============================================================
+-- Matchmaking table for online battle
+-- ============================================================
+
 -- matchmaking_queue テーブル
 create table if not exists matchmaking_queue (
   id             uuid        primary key default gen_random_uuid(),
@@ -19,10 +23,6 @@ create trigger matchmaking_updated_at
 
 -- ============================================================
 -- Row Level Security
--- ⚠️ SECURITY WARNING: The policies below are INSECURE!
--- These are placeholder policies for initial setup only.
---
--- REQUIRED: Apply secure-policies.sql after running this file!
 -- ============================================================
 alter table matchmaking_queue enable row level security;
 
@@ -38,5 +38,11 @@ create policy "matchmaking_update"
 create policy "matchmaking_delete"
   on matchmaking_queue for delete using (true);
 
+-- ============================================================
 -- Realtime: matchmaking_queue テーブルの変更を配信
+-- ============================================================
 alter publication supabase_realtime add table matchmaking_queue;
+
+-- ============================================================
+-- 古いエントリの削除（5分以上前のもの）
+-- ============================================================

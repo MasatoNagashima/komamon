@@ -74,14 +74,14 @@ export function useMatchmaking() {
         // 相手が見つかった - ルームを作成してマッチング成立
         const opponent = opponents[0] as MatchmakingEntry
 
-        // ルームを作成 (current player is always player1 for RLS policy)
+        // ルームを作成
         const code = generateRoomCode()
         const { data: room, error: roomErr } = await supabase
           .from('rooms')
           .insert({
             code,
-            player1_token: playerToken,
-            player2_token: opponent.player_token,
+            player1_token: opponent.player_token,
+            player2_token: playerToken,
             game_state: createInitialGameState(),
             status: 'playing',
           })
