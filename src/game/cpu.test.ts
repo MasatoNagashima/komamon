@@ -45,7 +45,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, null, null, { type: 'hooh', player: 1, specialUsed: false }],
+        [null, null, null, null, { type: 'devil', player: 1, specialUsed: false }],
         [null, null, null, null, null],
       ]
 
@@ -299,14 +299,14 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedHooh = { type: 'hooh' as const, player: 1 as const, specialUsed: false }
+      const capturedDevil = { type: 'devil' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedHooh] },
+        captured: { 1: [], 2: [capturedDevil] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -316,7 +316,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should drop hooh to check the king
+      // CPU should drop devil to check the king
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('SELECT_DROP')
     })
@@ -362,7 +362,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'hooh', player: 1, specialUsed: false }],
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'devil', player: 1, specialUsed: false }],
       ]
 
       const state: GameState = {
@@ -391,7 +391,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -413,7 +413,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should find moves (likely moving hooh toward enemy king)
+      // CPU should find moves (likely moving devil toward enemy king)
       expect(actions.length).toBeGreaterThan(0)
     })
 
@@ -450,11 +450,11 @@ describe('CPUプレイヤーの思考', () => {
   })
 
   describe('特殊能力と王手', () => {
-    it('CPUはホウオウの特殊能力で王手をかける', () => {
+    it('CPUはデビルの特殊能力で王手をかける', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, { type: 'hooh', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -485,7 +485,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'lugia', player: 1, specialUsed: false }],
+        [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'lugia', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -517,7 +517,7 @@ describe('CPUプレイヤーの思考', () => {
     it('CPUは価値の高い駒を取ることを優先する', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, null, { type: 'hooh', player: 1, specialUsed: false }, null],
+        [null, { type: 'koiking', player: 1, specialUsed: false }, null, { type: 'devil', player: 1, specialUsed: false }, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -540,12 +540,12 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should prefer capturing hooh (value 30) over koiking (value 10)
+      // CPU should prefer capturing devil (value 30) over koiking (value 10)
       expect(actions.length).toBeGreaterThanOrEqual(2)
       if (actions[1].type === 'CELL_CLICK') {
-        // Should target hooh position or at least not koiking
+        // Should target devil position or at least not koiking
         expect(actions[1].row).toBe(1)
-        // Column should be 3 (hooh) if prioritizing correctly
+        // Column should be 3 (devil) if prioritizing correctly
       }
     })
 
@@ -626,7 +626,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -648,7 +648,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should move hooh away from gyarados sweep range (row 2)
+      // CPU should move devil away from gyarados sweep range (row 2)
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('CELL_CLICK')
     })
@@ -695,7 +695,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'king', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }],
+        [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'king', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -826,11 +826,11 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUはホウオウの特殊能力（ナイトの動き）で王が取られる脅威を認識する', () => {
+    it('CPUはデビルの特殊能力（ナイトの動き）で王が取られる脅威を認識する', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, { type: 'hooh', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -852,7 +852,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // Hooh at (2,1) can reach king at (0,2) with special ability (knight move)
+      // Devil at (2,1) can reach king at (0,2) with special ability (knight move)
       // CPU should recognize this threat and move king to safety
       expect(actions).toHaveLength(2)
       expect(actions[0].type).toBe('CELL_CLICK')
@@ -861,7 +861,7 @@ describe('CPUプレイヤーの思考', () => {
         expect(actions[0].row).toBe(0)
         expect(actions[0].col).toBe(2) // Select king
       }
-      // CPU should move king away from Hooh's knight move range
+      // CPU should move king away from Devil's knight move range
       if (actions[1].type === 'CELL_CLICK') {
         // Should NOT stay at (0,2)
         expect(actions[1].row !== 0 || actions[1].col !== 2).toBe(true)
@@ -874,7 +874,7 @@ describe('CPUプレイヤーの思考', () => {
       // King in check with no escape
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'tengu', player: 1, specialUsed: false }, { type: 'hooh', player: 1, specialUsed: false }, { type: 'lugia', player: 1, specialUsed: false }, null],
+        [null, { type: 'tengu', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, { type: 'lugia', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

@@ -98,7 +98,7 @@ export function getValidMoves(
   switch (type) {
     case 'king':
       return kingMoves(board, pos.row, pos.col, p)
-    case 'hooh':
+    case 'devil':
       return useSpecial && !specialUsed
         ? knightMoves(board, pos.row, pos.col, p)
         : kingMoves(board, pos.row, pos.col, p)

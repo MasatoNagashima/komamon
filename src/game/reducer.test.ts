@@ -304,7 +304,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'devil', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -323,7 +323,7 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Make a knight move with special mode enabled (hooh's special is knight moves)
+      // Make a knight move with special mode enabled (devil's special is knight moves)
       // From (3, 0), valid knight move is to (1, 1)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 1 })
 
@@ -992,7 +992,7 @@ describe('ゲームロジック - Reducer', () => {
     it('ギャラドスは前1列の敵を全て取る特殊能力を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'lugia', player: 2, specialUsed: false }],
+        [{ type: 'devil', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'lugia', player: 2, specialUsed: false }],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1241,7 +1241,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
+        [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -1265,7 +1265,7 @@ describe('ゲームロジック - Reducer', () => {
 
       // CPU uses front row sweep (row 4 is the front row for player 2 at row 3)
       cpuState = gameReducer(cpuState, { type: 'GYARADOS_FRONT_ROW' })
-      expect(cpuState.captured[2]).toHaveLength(2) // Captured hooh and tengu
+      expect(cpuState.captured[2]).toHaveLength(2) // Captured devil and tengu
       expect(cpuState.board[4][0]).toBeNull()
       expect(cpuState.board[4][2]).toBeNull()
       expect(cpuState.turn).toBe(1)
@@ -1709,7 +1709,7 @@ describe('ゲームロジック - Reducer', () => {
     it('王による勝利条件が正しく機能する（プレイヤー1）', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'hooh', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1730,7 +1730,7 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture enemy king with hooh
+      // Capture enemy king with devil
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
 
       expect(newState.over).toBe(true)
@@ -1801,12 +1801,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ホウオウの移動と特殊能力', () => {
-    it('ホウオウは通常時に王の動きで移動できる', () => {
+  describe('デビルの移動と特殊能力', () => {
+    it('デビルは通常時に王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1828,15 +1828,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Normal move (king-like)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(newState.board[1][2]?.type).toBe('hooh')
+      expect(newState.board[1][2]?.type).toBe('devil')
       expect(newState.turn).toBe(2)
     })
 
-    it('ホウオウは特殊モードでナイトの動きができる', () => {
+    it('デビルは特殊モードでナイトの動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1862,14 +1862,14 @@ describe('ゲームロジック - Reducer', () => {
 
       // Make knight move (2 up, 1 left)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
-      expect(state.board[0][1]?.type).toBe('hooh')
+      expect(state.board[0][1]?.type).toBe('devil')
       expect(state.board[0][1]?.specialUsed).toBe(true)
       expect(state.turn).toBe(2)
     })
 
-    it('ホウオウは特殊能力を使用後は再度使用できない', () => {
+    it('デビルは特殊能力を使用後は再度使用できない', () => {
       const board: Board = [
-        [null, { type: 'hooh', player: 1, specialUsed: true }, null, null, null],
+        [null, { type: 'devil', player: 1, specialUsed: true }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1897,7 +1897,7 @@ describe('ゲームロジック - Reducer', () => {
 
       // Try knight move - should use king move instead (special already used)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
-      expect(state.board[0][2]?.type).toBe('hooh')
+      expect(state.board[0][2]?.type).toBe('devil')
       expect(state.turn).toBe(2)
     })
   })
@@ -2326,7 +2326,7 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'latios', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'hooh', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'devil', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -2541,7 +2541,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('持ち駒としての伝説ポケモン使用', () => {
-    it('取られたホウオウを持ち駒として使用できる', () => {
+    it('取られたデビルを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2551,14 +2551,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedHooh = { type: 'hooh' as const, player: 2 as const, specialUsed: false }
+      const capturedDevil = { type: 'devil' as const, player: 2 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 1,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [capturedHooh], 2: [] },
+        captured: { 1: [capturedDevil], 2: [] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -2566,10 +2566,10 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Select and drop hooh
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedHooh })
+      // Select and drop devil
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDevil })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(state.board[3][2]?.type).toBe('hooh')
+      expect(state.board[3][2]?.type).toBe('devil')
       expect(state.board[3][2]?.player).toBe(1)
       expect(state.captured[1]).toHaveLength(0)
     })
@@ -2701,9 +2701,9 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('CPUプレイヤーの伝説ポケモン使用', () => {
-    it('CPUはホウオウを移動できる', () => {
+    it('CPUはデビルを移動できる', () => {
       const board: Board = [
-        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2727,15 +2727,15 @@ describe('ゲームロジック - Reducer', () => {
 
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(cpuState.board[1][2]?.type).toBe('hooh')
+      expect(cpuState.board[1][2]?.type).toBe('devil')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはホウオウの特殊能力（ナイト移動）を使用できる', () => {
+    it('CPUはデビルの特殊能力（ナイト移動）を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'hooh', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2755,14 +2755,14 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // CPU selects hooh
+      // CPU selects devil
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       // CPU toggles special
       state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
       expect(state.specialMode).toBe(true)
       // CPU makes knight move
       state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 1 })
-      expect(state.board[4][1]?.type).toBe('hooh')
+      expect(state.board[4][1]?.type).toBe('devil')
       expect(state.board[4][1]?.specialUsed).toBe(true)
       expect(state.turn).toBe(1)
     })
@@ -2992,14 +2992,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedHooh = { type: 'hooh' as const, player: 1 as const, specialUsed: false }
+      const capturedDevil = { type: 'devil' as const, player: 1 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedHooh] },
+        captured: { 1: [], 2: [capturedDevil] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -3007,9 +3007,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedHooh })
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedDevil })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
-      expect(state.board[2][2]?.type).toBe('hooh')
+      expect(state.board[2][2]?.type).toBe('devil')
       expect(state.board[2][2]?.player).toBe(2)
       expect(state.captured[2]).toHaveLength(0)
     })
