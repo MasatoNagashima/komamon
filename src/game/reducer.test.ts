@@ -2100,8 +2100,8 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ヴァンパイアの移動と防御能力', () => {
-    it('ヴァンパイアは王の動きで移動できる', () => {
+  describe('吸血鬼の移動と防御能力', () => {
+    it('吸血鬼は王の動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2130,7 +2130,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('ヴァンパイアは防御シールドを発動できる（2ターン保護）', () => {
+    it('吸血鬼は防御シールドを発動できる（2ターン保護）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2162,7 +2162,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.selectedPos).toBeNull()
     })
 
-    it('ヴァンパイアは特殊能力を既に使用している場合は防御できない', () => {
+    it('吸血鬼は特殊能力を既に使用している場合は防御できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2637,7 +2637,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[3][3]?.player).toBe(1)
     })
 
-    it('取られたヴァンパイアを持ち駒として使用できる', () => {
+    it('取られた吸血鬼を持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2892,7 +2892,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはヴァンパイアを移動できる', () => {
+    it('CPUは吸血鬼を移動できる', () => {
       const board: Board = [
         [null, null, { type: 'vampire', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
