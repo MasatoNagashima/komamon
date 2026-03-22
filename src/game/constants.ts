@@ -37,7 +37,7 @@ export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?
   tengu:         { icon: '👺', name: '天狗' },
   witch:         { icon: '🧙‍♀️', name: 'ウィッチ' },
   vampire:       { icon: '🧛', name: 'ヴァンパイア' },
-  latias:        { icon: '💗', name: 'ラティアス' },
+  ghost:         { icon: '👻', name: 'ゴースト' },
   latios:        { icon: '💙', name: 'ラティオス' },
   elf:           { icon: '🧝', name: 'エルフ' },
   'high-elf':    { icon: '🧝‍♂️', name: 'ハイエルフ' },

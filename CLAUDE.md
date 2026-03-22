@@ -130,7 +130,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - Tengu: Two consecutive moves (handled via `phase: 'tengu2'`)
 - Witch: Position swap with friendly piece (handled via `phase: 'witch-swap'`)
 - Vampire: Temporary protection shield (3 turns, tracked via `protection` counter)
-- Latias/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'latias-revive'`)
+- Ghost/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'ghost-revive'`)
 - Elf: Can be awakening to gain queen-like movement
 - Koiking → Gyarados: Evolution on reaching enemy front row
 
@@ -140,7 +140,7 @@ Game uses `GamePhase` type to manage complex turn flows:
 - `'tengu2'` - Awaiting Tengu's second move
 - `'witch-swap'` - Selecting swap target
 - `'drop'` - Placing captured piece from hand
-- `'latias-revive'` - Placing revived piece
+- `'ghost-revive'` - Placing revived piece
 
 ## Working with Game Logic
 

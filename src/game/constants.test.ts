@@ -43,7 +43,7 @@ describe('ゲーム定数', () => {
         'tengu',
         'witch',
         'vampire',
-        'latias',
+        'ghost',
         'latios',
         'elf',
         'high-elf',

@@ -722,10 +722,10 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはラティアス/ラティオスを取っても復活されることを理解している', () => {
+    it('CPUはゴースト/ラティオスを取っても復活されることを理解している', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -748,15 +748,15 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU can still capture latias, but knows it will revive
+      // CPU can still capture ghost, but knows it will revive
       // The move should still be considered but with adjusted value
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUは既に復活能力を使用したラティアス/ラティオスは通常通り取る', () => {
+    it('CPUは既に復活能力を使用したゴースト/ラティオスは通常通り取る', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, null, { type: 'latias', player: 1, specialUsed: false, revivalUsed: true }, null, null],
+        [null, null, { type: 'ghost', player: 1, specialUsed: false, revivalUsed: true }, null, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -779,7 +779,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should capture latias normally (no revival penalty)
+      // CPU should capture ghost normally (no revival penalty)
       expect(actions.length).toBeGreaterThan(0)
     })
 
