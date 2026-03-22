@@ -762,12 +762,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ラティアスの移動', () => {
-    it('ラティアスはナイトの動きができる', () => {
+  describe('ゴーストの移動', () => {
+    it('ゴーストはナイトの動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -780,11 +780,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('ラティアスは味方の駒には移動できない', () => {
+    it('ゴーストは味方の駒には移動できない', () => {
       const board: Board = [
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -794,11 +794,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ラティアスは敵の駒を取ることができる', () => {
+    it('ゴーストは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

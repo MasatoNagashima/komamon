@@ -11,7 +11,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   tengu: 30,
   witch: 30,
   vampire: 30,
-  latias: 30,
+  ghost: 30,
   latios: 30,
   elf: 30,
   koiking: 10,
@@ -499,7 +499,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
     }
   }
 
-  // ── Revive Latias pieces ─────────────────────────────────────────────────
+  // ── Revive Ghost pieces ─────────────────────────────────────────────────
   const revivalPieces = state.revivals[cpuPlayer]
   if (revivalPieces.length > 0) {
     const emptyCells: Position[] = []
