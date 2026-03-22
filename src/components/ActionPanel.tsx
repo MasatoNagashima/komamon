@@ -51,7 +51,7 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
         className={specialMode ? 'btn-active' : 'btn-special'}
         onClick={() => dispatch({ type: 'TOGGLE_SPECIAL' })}
       >
-        {specialMode ? '▶ ナイト移動中（戻す）' : '特殊移動：ナイト（1回のみ）'}
+        {specialMode ? '▶ 特殊移動中（戻す）' : '特殊移動（1回のみ）'}
       </button>,
     )
   }
@@ -64,7 +64,7 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
         className={specialMode ? 'btn-active' : 'btn-special'}
         onClick={() => dispatch({ type: 'TOGGLE_SPECIAL' })}
       >
-        {specialMode ? '▶ 王移動中（戻す）' : '特殊移動：王（1回のみ）'}
+        {specialMode ? '▶ 特殊移動中（戻す）' : '特殊移動（1回のみ）'}
       </button>,
     )
   }
