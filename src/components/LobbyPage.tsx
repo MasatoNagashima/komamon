@@ -31,6 +31,13 @@ export function LobbyPage({ onRoomReady, onCpuGame, onOnlineBattle, createRoom, 
       <h1 className="lobby-title">駒モン</h1>
       <p className="lobby-subtitle">モンスター将棋バトル</p>
 
+      <div className="game-description">
+        <p>
+        　将棋をベースにした対戦ゲーム。<br />
+          それぞれの駒モンが特殊なスキルを持っています。
+        </p>
+      </div>
+
       {mode === 'top' && (
         <div className="lobby-buttons">
           <button className="btn-primary btn-large" onClick={onOnlineBattle} disabled={loading}>
@@ -75,19 +82,6 @@ export function LobbyPage({ onRoomReady, onCpuGame, onOnlineBattle, createRoom, 
       )}
 
       {error && <p className="error-msg">{error}</p>}
-
-      <div className="legend">
-        <h3>駒の能力</h3>
-        <ul>
-          <li>👑 キング ― 王と同じ動き</li>
-          <li>👿 デビル ― 王の動き / 1回だけナイトの動き</li>
-          <li>👼 エンジェル ― ナイトの動き / 1回だけ王の動き</li>
-          <li>👺 天狗 ― 王の動き・毎ターン2回移動可（駒を取った場合は即座にターン終了）</li>
-          <li>🧙‍♀️ ウィッチ ― 王の動き / 自分の駒と位置を交換</li>
-          <li>🐟 コイ ― 前方1マス（敵陣2列目で進化）</li>
-          <li>🐉 龍 ― クイーンの動き / 目の前の列を全て取る</li>
-        </ul>
-      </div>
     </div>
   )
 }
