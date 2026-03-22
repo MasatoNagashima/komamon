@@ -102,7 +102,7 @@ export function getValidMoves(
       return useSpecial && !specialUsed
         ? knightMoves(board, pos.row, pos.col, p)
         : kingMoves(board, pos.row, pos.col, p)
-    case 'lugia':
+    case 'angel':
       return useSpecial && !specialUsed
         ? kingMoves(board, pos.row, pos.col, p)
         : knightMoves(board, pos.row, pos.col, p)

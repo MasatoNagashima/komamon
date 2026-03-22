@@ -992,7 +992,7 @@ describe('ゲームロジック - Reducer', () => {
     it('ギャラドスは前1列の敵を全て取る特殊能力を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [{ type: 'devil', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'lugia', player: 2, specialUsed: false }],
+        [{ type: 'devil', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'angel', player: 2, specialUsed: false }],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1739,7 +1739,7 @@ describe('ゲームロジック - Reducer', () => {
 
     it('王による勝利条件が正しく機能する（プレイヤー2）', () => {
       const board: Board = [
-        [null, { type: 'lugia', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'angel', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -1761,7 +1761,7 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Capture enemy king with lugia (using knight move: from (0,1) to (2,2))
+      // Capture enemy king with angel (using knight move: from (0,1) to (2,2))
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
 
       expect(newState.over).toBe(true)
@@ -1902,12 +1902,12 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ルギアの移動と特殊能力', () => {
-    it('ルギアは通常時にナイトの動きで移動できる', () => {
+  describe('エンジェルの移動と特殊能力', () => {
+    it('エンジェルは通常時にナイトの動きで移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1929,15 +1929,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Normal move (knight-like)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 1 })
-      expect(newState.board[0][1]?.type).toBe('lugia')
+      expect(newState.board[0][1]?.type).toBe('angel')
       expect(newState.turn).toBe(2)
     })
 
-    it('ルギアは特殊モードで王の動きができる', () => {
+    it('エンジェルは特殊モードで王の動きができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1963,15 +1963,15 @@ describe('ゲームロジック - Reducer', () => {
 
       // Make king move (adjacent)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 1, col: 2 })
-      expect(state.board[1][2]?.type).toBe('lugia')
+      expect(state.board[1][2]?.type).toBe('angel')
       expect(state.board[1][2]?.specialUsed).toBe(true)
       expect(state.turn).toBe(2)
     })
 
-    it('ルギアは特殊能力を使用後は再度使用できない', () => {
+    it('エンジェルは特殊能力を使用後は再度使用できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'lugia', player: 1, specialUsed: true }, null, null, null],
+        [null, { type: 'angel', player: 1, specialUsed: true }, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1998,7 +1998,7 @@ describe('ゲームロジック - Reducer', () => {
 
       // Try king move - should still use knight move (special already used)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(state.board[3][2]?.type).toBe('lugia')
+      expect(state.board[3][2]?.type).toBe('angel')
       expect(state.turn).toBe(2)
     })
   })
@@ -2574,7 +2574,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[1]).toHaveLength(0)
     })
 
-    it('取られたルギアを持ち駒として使用できる', () => {
+    it('取られたエンジェルを持ち駒として使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2584,14 +2584,14 @@ describe('ゲームロジック - Reducer', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedLugia = { type: 'lugia' as const, player: 1 as const, specialUsed: false }
+      const capturedAngel = { type: 'angel' as const, player: 1 as const, specialUsed: false }
       let state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedLugia] },
+        captured: { 1: [], 2: [capturedAngel] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -2599,9 +2599,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedLugia })
+      state = gameReducer(state, { type: 'SELECT_DROP', piece: capturedAngel })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
-      expect(state.board[2][2]?.type).toBe('lugia')
+      expect(state.board[2][2]?.type).toBe('angel')
       expect(state.board[2][2]?.player).toBe(2)
       expect(state.captured[2]).toHaveLength(0)
     })
@@ -2767,9 +2767,9 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはルギアを移動できる', () => {
+    it('CPUはエンジェルを移動できる', () => {
       const board: Board = [
-        [null, null, { type: 'lugia', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2794,15 +2794,15 @@ describe('ゲームロジック - Reducer', () => {
       // CPU makes knight move
       let cpuState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
       cpuState = gameReducer(cpuState, { type: 'CELL_CLICK', row: 2, col: 1 })
-      expect(cpuState.board[2][1]?.type).toBe('lugia')
+      expect(cpuState.board[2][1]?.type).toBe('angel')
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはルギアの特殊能力（王移動）を使用できる', () => {
+    it('CPUはエンジェルの特殊能力（王移動）を使用できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'lugia', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'angel', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2825,7 +2825,7 @@ describe('ゲームロジック - Reducer', () => {
       state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
       state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
-      expect(state.board[3][2]?.type).toBe('lugia')
+      expect(state.board[3][2]?.type).toBe('angel')
       expect(state.board[3][2]?.specialUsed).toBe(true)
       expect(state.turn).toBe(1)
     })
