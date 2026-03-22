@@ -31,7 +31,7 @@ export const GOLD_DIRS_P2 = [
 ] as const
 
 export const PIECE_INFO: Record<PieceType, { icon: string; name: string; nameP2?: string }> = {
-  king:          { icon: '👑', name: 'サトシ', nameP2: 'シゲル' },
+  king:          { icon: '👑', name: 'キング', nameP2: 'キング' },
   devil:         { icon: '👿', name: 'デビル' },
   angel:         { icon: '👼', name: 'エンジェル' },
   tengu:         { icon: '👺', name: '天狗' },
