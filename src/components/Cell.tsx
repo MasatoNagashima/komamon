@@ -24,7 +24,7 @@ function getCellClass(
   if (!move) return 'cell'
 
   if (move.swap) return 'cell swap-target'
-  if (phase === 'dialga2') return 'cell dialga-move'
+  if (phase === 'tengu2') return 'cell tengu-move'
   if (move.capture) return 'cell valid-capture'
   return 'cell valid-move'
 }

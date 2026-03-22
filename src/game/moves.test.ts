@@ -158,12 +158,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ディアルガの移動', () => {
-    it('空の盤面中央にいるディアルガは8方向全てに移動できる', () => {
+  describe('天狗の移動', () => {
+    it('空の盤面中央にいる天狗は8方向全てに移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -172,11 +172,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('ディアルガは味方の駒には移動できない', () => {
+    it('天狗は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -186,11 +186,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ディアルガは敵の駒を取ることができる', () => {
+    it('天狗は敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -201,11 +201,11 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('ディアルガは保護されている駒には移動できない', () => {
+    it('天狗は保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 2, specialUsed: false, protection: 1 }, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -215,11 +215,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ディアルガの2手目（noCapture指定）では取れる駒があっても取れない', () => {
+    it('天狗の2手目（noCapture指定）では取れる駒があっても取れない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -235,11 +235,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ディアルガの2手目は空のマスにのみ移動できる', () => {
+    it('天狗の2手目は空のマスにのみ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -253,9 +253,9 @@ describe('移動ユーティリティ関数', () => {
       })
     })
 
-    it('ディアルガは盤面端では移動可能マスが少なくなる', () => {
+    it('天狗は盤面端では移動可能マスが少なくなる', () => {
       const board: Board = [
-        [null, null, null, null, { type: 'dialga', player: 1, specialUsed: false }],
+        [null, null, null, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -735,7 +735,7 @@ describe('移動ユーティリティ関数', () => {
     it('ギラティナは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'dialga', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'tengu', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'giratina', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -841,7 +841,7 @@ describe('移動ユーティリティ関数', () => {
     it('ラティオスは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'dialga', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'tengu', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
