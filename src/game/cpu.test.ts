@@ -11,7 +11,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
       ]
 
       const state: GameState = {
@@ -155,7 +155,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, { type: 'vampire', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
       ]
 
       const state: GameState = {
@@ -249,7 +249,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(hasDropAction).toBe(true)
     })
 
-    it('CPUはコイキングを持ち駒として使える', () => {
+    it('CPUはコイを持ち駒として使える', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -259,14 +259,14 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
       ]
 
-      const capturedKoiking = { type: 'koiking' as const, player: 1 as const, specialUsed: false }
+      const capturedKoi = { type: 'koi' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedKoiking] },
+        captured: { 1: [], 2: [capturedKoi] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -276,14 +276,14 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should be able to drop koiking (avoiding back row)
+      // CPU should be able to drop koi (avoiding back row)
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('SELECT_DROP')
       expect(actions[1].type).toBe('CELL_CLICK')
       if (actions[0].type === 'SELECT_DROP') {
-        expect(actions[0].piece.type).toBe('koiking')
+        expect(actions[0].piece.type).toBe('koi')
       }
-      // Verify koiking is not placed on back row (row 5 for player 2)
+      // Verify koi is not placed on back row (row 5 for player 2)
       if (actions[1].type === 'CELL_CLICK') {
         expect(actions[1].row).not.toBe(5)
       }
@@ -328,18 +328,18 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
       ]
 
       // If CPU drops a piece that somehow exposes the king, it should be rejected
-      const capturedKoiking = { type: 'koiking' as const, player: 1 as const, specialUsed: false }
+      const capturedKoi = { type: 'koi' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedKoiking] },
+        captured: { 1: [], 2: [capturedKoi] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -421,7 +421,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, { type: 'tengu', player: 2, specialUsed: false }, { type: 'angel', player: 2, specialUsed: false }, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, { type: 'tengu', player: 2, specialUsed: false }, { type: 'angel', player: 2, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -480,11 +480,11 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはギャラドスの前列攻撃で複数の敵を取る', () => {
+    it('CPUは龍の前列攻撃で複数の敵を取る', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [{ type: 'devil', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'angel', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -506,10 +506,10 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should use gyarados front row sweep (3 high-value targets)
+      // CPU should use dragon front row sweep (3 high-value targets)
       expect(actions.length).toBeGreaterThan(0)
-      const hasGyaradosAction = actions.some(a => a.type === 'GYARADOS_FRONT_ROW')
-      expect(hasGyaradosAction).toBe(true)
+      const hasDragonAction = actions.some(a => a.type === 'DRAGON_FRONT_ROW')
+      expect(hasDragonAction).toBe(true)
     })
   })
 
@@ -517,7 +517,7 @@ describe('CPUプレイヤーの思考', () => {
     it('CPUは価値の高い駒を取ることを優先する', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, null, { type: 'devil', player: 1, specialUsed: false }, null],
+        [null, { type: 'koi', player: 1, specialUsed: false }, null, { type: 'devil', player: 1, specialUsed: false }, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -540,22 +540,22 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should prefer capturing devil (value 30) over koiking (value 10)
+      // CPU should prefer capturing devil (value 30) over koi (value 10)
       expect(actions.length).toBeGreaterThanOrEqual(2)
       if (actions[1].type === 'CELL_CLICK') {
-        // Should target devil position or at least not koiking
+        // Should target devil position or at least not koi
         expect(actions[1].row).toBe(1)
         // Column should be 3 (devil) if prioritizing correctly
       }
     })
 
-    it('CPUはコイキングの進化を優先する', () => {
+    it('CPUはコイの進化を優先する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -575,7 +575,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should move koiking to evolution zone (row 5)
+      // CPU should move koi to evolution zone (row 5)
       expect(actions).toHaveLength(2)
       if (actions[0].type === 'CELL_CLICK' && actions[1].type === 'CELL_CLICK') {
         expect(actions[0].row).toBe(4)
@@ -586,13 +586,13 @@ describe('CPUプレイヤーの思考', () => {
   })
 
   describe('特殊能力による脅威の認識', () => {
-    it('CPUはギャラドスの前列攻撃範囲に駒を置かない（または低評価する）', () => {
+    it('CPUは龍の前列攻撃範囲に駒を置かない（または低評価する）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
       ]
 
@@ -613,7 +613,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should avoid dropping in row 3 (which is in front of gyarados at row 4)
+      // CPU should avoid dropping in row 3 (which is in front of dragon at row 4)
       expect(actions.length).toBeGreaterThan(0)
       if (actions[0].type === 'SELECT_DROP' && actions[1].type === 'CELL_CLICK') {
         // If dropping, should avoid row 3
@@ -622,12 +622,12 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは相手のギャラドスの前列攻撃範囲から駒を避難させる', () => {
+    it('CPUは相手の龍の前列攻撃範囲から駒を避難させる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -648,18 +648,18 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should move devil away from gyarados sweep range (row 2)
+      // CPU should move devil away from dragon sweep range (row 2)
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('CELL_CLICK')
     })
 
-    it('CPUは価値の高い駒をギャラドスの前列攻撃範囲に移動させない', () => {
+    it('CPUは価値の高い駒を龍の前列攻撃範囲に移動させない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, { type: 'tengu', player: 2, specialUsed: false }, null, null, null],
       ]
 
@@ -691,7 +691,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは自分のギャラドスを前列攻撃範囲内の敵に向けて配置する', () => {
+    it('CPUは自分の龍を前列攻撃範囲内の敵に向けて配置する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -701,14 +701,14 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedGyarados = { type: 'gyarados' as const, player: 1 as const, specialUsed: false }
+      const capturedDragon = { type: 'dragon' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedGyarados] },
+        captured: { 1: [], 2: [capturedDragon] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -718,7 +718,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU might drop gyarados at row 3 to sweep row 2 next turn
+      // CPU might drop dragon at row 3 to sweep row 2 next turn
       expect(actions.length).toBeGreaterThan(0)
     })
 

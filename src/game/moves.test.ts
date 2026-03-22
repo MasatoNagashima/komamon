@@ -120,7 +120,7 @@ describe('移動ユーティリティ関数', () => {
     it('味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'gyarados', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'dragon', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -133,7 +133,7 @@ describe('移動ユーティリティ関数', () => {
     it('敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'gyarados', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'dragon', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -147,7 +147,7 @@ describe('移動ユーティリティ関数', () => {
     it('保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'gyarados', player: 2, specialUsed: false, protection: 1 }, null, null, null],
+        [null, { type: 'dragon', player: 2, specialUsed: false, protection: 1 }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -175,7 +175,7 @@ describe('移動ユーティリティ関数', () => {
     it('天狗は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -189,7 +189,7 @@ describe('移動ユーティリティ関数', () => {
     it('天狗は敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -204,7 +204,7 @@ describe('移動ユーティリティ関数', () => {
     it('天狗は保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false, protection: 1 }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false, protection: 1 }, null, null, null],
         [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -218,7 +218,7 @@ describe('移動ユーティリティ関数', () => {
     it('天狗の2手目（noCapture指定）では取れる駒があっても取れない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -268,13 +268,13 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('コイキングの移動', () => {
-    it('プレイヤー1のコイキングは前方（上方向）1マスのみ移動できる', () => {
+  describe('コイの移動', () => {
+    it('プレイヤー1のコイは前方（上方向）1マスのみ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -284,11 +284,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].col).toBe(0)
     })
 
-    it('プレイヤー2のコイキングは前方（下方向）1マスのみ移動できる', () => {
+    it('プレイヤー2のコイは前方（下方向）1マスのみ移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 2, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -299,12 +299,12 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].col).toBe(0)
     })
 
-    it('コイキングは前方に味方の駒がある場合は移動できない', () => {
+    it('コイは前方に味方の駒がある場合は移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -312,12 +312,12 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(0)
     })
 
-    it('コイキングは前方の敵を取ることができる', () => {
+    it('コイは前方の敵を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [{ type: 'devil', player: 2, specialUsed: false }, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -326,12 +326,12 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].capture).toBe(true)
     })
 
-    it('コイキングは保護されている敵には移動できない', () => {
+    it('コイは保護されている敵には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [{ type: 'devil', player: 2, specialUsed: false, protection: 2 }, null, null, null, null],
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -339,31 +339,31 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(0)
     })
 
-    it('コイキングは盤面端に到達すると移動できない', () => {
+    it('コイは盤面端に到達すると移動できない', () => {
       const board: Board = [
-        [{ type: 'koiking', player: 1, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'koiking', player: 2, specialUsed: false }, null, null, null, null],
+        [{ type: 'koi', player: 2, specialUsed: false }, null, null, null, null],
       ]
-      // Player 1's koiking at top edge (row 0)
+      // Player 1's koi at top edge (row 0)
       const p1Moves = getValidMoves(board, { row: 0, col: 0 })
       expect(p1Moves).toHaveLength(0)
 
-      // Player 2's koiking at bottom edge (row 5)
+      // Player 2's koi at bottom edge (row 5)
       const p2Moves = getValidMoves(board, { row: 5, col: 0 })
       expect(p2Moves).toHaveLength(0)
     })
   })
 
-  describe('ギャラドスの移動', () => {
-    it('ギャラドスは金将のように6方向に移動できる（プレイヤー1）', () => {
+  describe('龍の移動', () => {
+    it('龍は金将のように6方向に移動できる（プレイヤー1）', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -373,11 +373,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(6)
     })
 
-    it('ギャラドスは味方の駒には移動できない', () => {
+    it('龍は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -387,11 +387,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ギャラドスは敵の駒を取ることができる', () => {
+    it('龍は敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -402,11 +402,11 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('ギャラドスは保護されている駒には移動できない', () => {
+    it('龍は保護されている駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'devil', player: 2, specialUsed: false, protection: 1 }, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -416,11 +416,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('プレイヤー1のギャラドスは後方斜めには移動できない', () => {
+    it('プレイヤー1の龍は後方斜めには移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -433,11 +433,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasBackRight).toBe(false)
     })
 
-    it('プレイヤー2のギャラドスは後方斜めには移動できない', () => {
+    it('プレイヤー2の龍は後方斜めには移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -479,7 +479,7 @@ describe('移動ユーティリティ関数', () => {
     it('王は味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, null, null],
+        [null, { type: 'koi', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -487,9 +487,9 @@ describe('移動ユーティリティ関数', () => {
       ]
       const moves = getValidMoves(board, { row: 2, col: 2 })
       // Should not be able to move to friendly pieces
-      const hasMoveToKoiking = moves.some(m => m.row === 1 && m.col === 1)
+      const hasMoveToKoi = moves.some(m => m.row === 1 && m.col === 1)
       const hasMoveToDevil = moves.some(m => m.row === 1 && m.col === 2)
-      expect(hasMoveToKoiking).toBe(false)
+      expect(hasMoveToKoi).toBe(false)
       expect(hasMoveToDevil).toBe(false)
       // Other moves should still be available
       expect(moves.length).toBeGreaterThan(0)
@@ -498,7 +498,7 @@ describe('移動ユーティリティ関数', () => {
     it('王は敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -513,7 +513,7 @@ describe('移動ユーティリティ関数', () => {
     it('王は保護されている敵には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false, protection: 2 }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false, protection: 2 }, null, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -691,7 +691,7 @@ describe('移動ユーティリティ関数', () => {
     it('ウィッチは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -705,7 +705,7 @@ describe('移動ユーティリティ関数', () => {
     it('ウィッチは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'gyarados', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'dragon', player: 2, specialUsed: false }, null, null, null],
         [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -796,7 +796,7 @@ describe('移動ユーティリティ関数', () => {
 
     it('ゴーストは敵の駒を取ることができる', () => {
       const board: Board = [
-        [null, { type: 'koiking', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -904,7 +904,7 @@ describe('移動ユーティリティ関数', () => {
     it('ハイエルフは味方の駒で進路が遮られる', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 1, specialUsed: false }, null, null],
         [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -912,17 +912,17 @@ describe('移動ユーティリティ関数', () => {
       ]
       const moves = getValidMoves(board, { row: 2, col: 2 })
 
-      // Cannot move past friendly koiking at (1,2)
+      // Cannot move past friendly koi at (1,2)
       const hasMoveToRow0 = moves.some(m => m.row === 0 && m.col === 2)
-      const hasMoveToKoiking = moves.some(m => m.row === 1 && m.col === 2)
+      const hasMoveToKoi = moves.some(m => m.row === 1 && m.col === 2)
       expect(hasMoveToRow0).toBe(false)
-      expect(hasMoveToKoiking).toBe(false)
+      expect(hasMoveToKoi).toBe(false)
     })
 
     it('ハイエルフは敵の駒で進路が遮られる（取ることはできる）', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, null, { type: 'koiking', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
         [null, null, { type: 'high-elf', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

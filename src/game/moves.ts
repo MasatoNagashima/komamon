@@ -77,7 +77,7 @@ export function queenMoves(board: Board, r: number, c: number, player: PlayerNum
   return result
 }
 
-export function koikingMoves(board: Board, r: number, c: number, player: PlayerNum): MoveOption[] {
+export function koiMoves(board: Board, r: number, c: number, player: PlayerNum): MoveOption[] {
   const nr = r + (player === 1 ? -1 : 1)
   if (!inBounds(nr, c) || isFriend(board, nr, c, player)) return []
   if (isProtected(board, nr, c)) return []
@@ -120,9 +120,9 @@ export function getValidMoves(
       return kingMoves(board, pos.row, pos.col, p)
     case 'high-elf':
       return queenMoves(board, pos.row, pos.col, p)
-    case 'koiking':
-      return koikingMoves(board, pos.row, pos.col, p)
-    case 'gyarados':
+    case 'koi':
+      return koiMoves(board, pos.row, pos.col, p)
+    case 'dragon':
       return goldMoves(board, pos.row, pos.col, p)
     default:
       return []

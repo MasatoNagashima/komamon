@@ -37,14 +37,14 @@ export function createInitialBoard(): Board {
 
   // P2 (top, rows 0-1)
   p2BackRow.forEach((t, c) => { b[0][c] = makePiece(t, 2) })
-  b[1][2] = makePiece('koiking', 2)
-  b[2][0] = makePiece('koiking', 2)
-  b[2][4] = makePiece('koiking', 2)
+  b[1][2] = makePiece('koi', 2)
+  b[2][0] = makePiece('koi', 2)
+  b[2][4] = makePiece('koi', 2)
 
   // P1 (bottom, rows 3-5)
-  b[3][0] = makePiece('koiking', 1)
-  b[3][4] = makePiece('koiking', 1)
-  b[4][2] = makePiece('koiking', 1)
+  b[3][0] = makePiece('koi', 1)
+  b[3][4] = makePiece('koi', 1)
+  b[4][2] = makePiece('koi', 1)
   p1BackRow.forEach((t, c) => { b[5][c] = makePiece(t, 1) })
 
   return b
@@ -110,10 +110,10 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     return state
   }
 
-  // Gyarados reverts to koiking, High Elf reverts to elf when captured (like shogi promotion revert)
+  // Dragon reverts to koi, High Elf reverts to elf when captured (like shogi promotion revert)
   let capturedPiece = captured
-    ? (captured.type === 'gyarados'
-        ? { ...captured, type: 'koiking' as const }
+    ? (captured.type === 'dragon'
+        ? { ...captured, type: 'koi' as const }
         : captured.type === 'high-elf'
           ? { ...captured, type: 'elf' as const }
           : captured)
@@ -157,10 +157,10 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   board[to.row][to.col] = movedPiece
   board[from.row][from.col] = null
 
-  // Koiking evolution: P1 reaches rows 0-1, P2 reaches rows 4-5
-  if (movedPiece.type === 'koiking') {
+  // Koi evolution: P1 reaches rows 0-1, P2 reaches rows 4-5
+  if (movedPiece.type === 'koi') {
     const evolves = movedPiece.player === 1 ? to.row <= 1 : to.row >= 4
-    if (evolves) board[to.row][to.col] = { ...movedPiece, type: 'gyarados' }
+    if (evolves) board[to.row][to.col] = { ...movedPiece, type: 'dragon' }
   }
 
   return { ...state, board, captured: newCaptured, revivals: newRevivals, over, winner }
@@ -297,7 +297,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (!state.selectedPos) return state
       return { ...state, phase: 'witch-swap' }
 
-    case 'GYARADOS_FRONT_ROW': {
+    case 'DRAGON_FRONT_ROW': {
       if (!state.selectedPos) return state
       const { row } = state.selectedPos
       const player = state.turn
@@ -318,8 +318,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       for (let c = 0; c < COLS; c++) {
         const target = board[frontRow][c]
         if (target && target.player !== player) {
-          let stored = target.type === 'gyarados'
-            ? { ...target, type: 'koiking' as const }
+          let stored = target.type === 'dragon'
+            ? { ...target, type: 'koi' as const }
             : target.type === 'high-elf'
               ? { ...target, type: 'elf' as const }
               : target
