@@ -21,7 +21,7 @@ function shuffle<T>(array: T[]): T[] {
 // Create a random back row: [r1, r2, king, r3, r4]
 // r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
-  const availablePieces: Piece['type'][] = ['dialga', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios', 'rayquaza']
+  const availablePieces: Piece['type'][] = ['tengu', 'hooh', 'lugia', 'palkia', 'giratina', 'latias', 'latios', 'rayquaza']
   const shuffled = shuffle(availablePieces)
 
   // Position 2 is always 'king', other positions get the shuffled pieces
@@ -179,8 +179,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'CELL_CLICK': {
       const { row, col } = action
 
-      // ── dialga2 phase ──────────────────────────────────────────────────────
-      if (state.phase === 'dialga2' && state.selectedPos) {
+      // ── tengu2 phase ──────────────────────────────────────────────────────
+      if (state.phase === 'tengu2' && state.selectedPos) {
         // Second move: noCapture moves only
         const moves = getValidMoves(state.board, state.selectedPos, { noCapture: true })
         const move = moves.find(m => m.row === row && m.col === col)
@@ -188,7 +188,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           const next = applyMove(state, state.selectedPos, { row, col })
           return endTurn(next)
         }
-        // Click Dialga itself = skip second move
+        // Click Tengu itself = skip second move
         if (row === state.selectedPos.row && col === state.selectedPos.col) {
           return endTurn(state)
         }
@@ -262,11 +262,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           const next = applyMove(state, sel, { row, col })
           if (next.over) return endTurn(next)
 
-          // Dialga enters second-move phase only if no capture was made
-          if (movedPiece.type === 'dialga' && !targetCell) {
+          // Tengu enters second-move phase only if no capture was made
+          if (movedPiece.type === 'tengu' && !targetCell) {
             return {
               ...next,
-              phase: 'dialga2',
+              phase: 'tengu2',
               selectedPos: { row, col },
               specialMode: false,
             }
@@ -341,7 +341,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return endTurn({ ...state, board, captured: newCaptured, revivals: newRevivals, over, winner })
     }
 
-    case 'SKIP_DIALGA2':
+    case 'SKIP_TENGU2':
       return endTurn(state)
 
     case 'SELECT_DROP':
@@ -422,7 +422,7 @@ export function deriveUIState(state: GameState): UIState {
 
   const selected = state.selectedPos
 
-  if (state.phase === 'dialga2') {
+  if (state.phase === 'tengu2') {
     const moves = getValidMoves(state.board, selected, { noCapture: true })
     return { selected, moves }
   }

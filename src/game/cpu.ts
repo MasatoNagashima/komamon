@@ -8,7 +8,7 @@ const PIECE_VALUE: Record<PieceType, number> = {
   gyarados: 35,
   hooh: 30,
   lugia: 30,
-  dialga: 30,
+  tengu: 30,
   palkia: 30,
   giratina: 30,
   latias: 30,
@@ -280,8 +280,8 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
           { type: 'CELL_CLICK', row: move.row, col: move.col },
         ]
 
-        // Dialga: plan 2nd non-capturing move
-        if (piece.type === 'dialga' && !captured) {
+        // Tengu: plan 2nd non-capturing move
+        if (piece.type === 'tengu' && !captured) {
           const move2opts = getValidMoves(boardAfter, move, { noCapture: true })
           if (move2opts.length > 0) {
             let best2 = move2opts[0]
@@ -291,7 +291,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
               const boardAfter2 = simulateMove(boardAfter, move, m2)
               if (isInCheck(boardAfter2, cpuPlayer)) continue
 
-              const vulnerability2 = calculateMoveRisk(boardAfter2, m2, 'dialga', cpuPlayer)
+              const vulnerability2 = calculateMoveRisk(boardAfter2, m2, 'tengu', cpuPlayer)
               let moveScore = 0
               if (enemyKing) moveScore = 10 - kingDist(m2, enemyKing)
               moveScore -= vulnerability2
@@ -304,7 +304,7 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
             actions.push({ type: 'CELL_CLICK', row: best2.row, col: best2.col })
             score += 1
           } else {
-            actions.push({ type: 'SKIP_DIALGA2' })
+            actions.push({ type: 'SKIP_TENGU2' })
           }
         }
 

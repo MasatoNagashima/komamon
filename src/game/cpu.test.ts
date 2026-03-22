@@ -77,7 +77,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -99,19 +99,19 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should select dialga and move to check the king
+      // CPU should select tengu and move to check the king
       expect(actions.length).toBeGreaterThan(0)
       expect(actions[0].type).toBe('CELL_CLICK')
       if (actions[0].type === 'CELL_CLICK') {
         expect(actions[0].row).toBe(2)
-        expect(actions[0].col).toBe(2) // Select dialga
+        expect(actions[0].col).toBe(2) // Select tengu
       }
     })
 
     it('CPUは王を取れる時は必ず取る', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -140,7 +140,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[1].type).toBe('CELL_CLICK')
       if (actions[0].type === 'CELL_CLICK' && actions[1].type === 'CELL_CLICK') {
         expect(actions[0].row).toBe(1)
-        expect(actions[0].col).toBe(2) // Select dialga
+        expect(actions[0].col).toBe(2) // Select tengu
         expect(actions[1].row).toBe(0)
         expect(actions[1].col).toBe(2) // Capture king
       }
@@ -187,7 +187,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'giratina', player: 2, specialUsed: true, protection: 2 }, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
       ]
@@ -226,14 +226,14 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
       ]
 
-      const capturedDialga = { type: 'dialga' as const, player: 1 as const, specialUsed: false }
+      const capturedTengu = { type: 'tengu' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedDialga] },
+        captured: { 1: [], 2: [capturedTengu] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -354,13 +354,13 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('ディアルガの2手移動と王手回避', () => {
-    it('CPUはディアルガの2手目で王手を避ける', () => {
+  describe('天狗の2手移動と王手回避', () => {
+    it('CPUは天狗の2手目で王手を避ける', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'hooh', player: 1, specialUsed: false }],
       ]
@@ -381,7 +381,7 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should find valid Dialga moves
+      // CPU should find valid Tengu moves
       expect(actions.length).toBeGreaterThan(0)
     })
   })
@@ -421,7 +421,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, { type: 'koiking', player: 2, specialUsed: false }, { type: 'dialga', player: 2, specialUsed: false }, { type: 'lugia', player: 2, specialUsed: false }, null],
+        [null, { type: 'koiking', player: 2, specialUsed: false }, { type: 'tengu', player: 2, specialUsed: false }, { type: 'lugia', player: 2, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -485,7 +485,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 2, specialUsed: false }, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'dialga', player: 1, specialUsed: false }, null, { type: 'lugia', player: 1, specialUsed: false }],
+        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }, null, { type: 'lugia', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
       ]
@@ -518,7 +518,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 1, specialUsed: false }, null, { type: 'hooh', player: 1, specialUsed: false }, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -596,14 +596,14 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
       ]
 
-      const capturedDialga = { type: 'dialga' as const, player: 1 as const, specialUsed: false }
+      const capturedTengu = { type: 'tengu' as const, player: 1 as const, specialUsed: false }
       const state: GameState = {
         board,
         turn: 2,
         phase: 'select',
         specialMode: false,
         selectedPos: null,
-        captured: { 1: [], 2: [capturedDialga] },
+        captured: { 1: [], 2: [capturedTengu] },
         dropPiece: null,
         revivals: { 1: [], 2: [] },
         revivePiece: null,
@@ -660,7 +660,7 @@ describe('CPUプレイヤーの思考', () => {
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, { type: 'gyarados', player: 1, specialUsed: false }, null, null],
-        [null, { type: 'dialga', player: 2, specialUsed: false }, null, null, null],
+        [null, { type: 'tengu', player: 2, specialUsed: false }, null, null, null],
       ]
 
       const state: GameState = {
@@ -679,9 +679,9 @@ describe('CPUプレイヤーの思考', () => {
 
       const actions = getCpuActions(state, 2)
 
-      // CPU should be cautious about moving dialga into row 3
+      // CPU should be cautious about moving tengu into row 3
       expect(actions.length).toBeGreaterThan(0)
-      // If CPU moves dialga, it should avoid the vulnerable row
+      // If CPU moves tengu, it should avoid the vulnerable row
       if (actions[0].type === 'CELL_CLICK' && actions[0].row === 5 && actions[0].col === 1) {
         if (actions[1].type === 'CELL_CLICK') {
           // CPU might still move there if the benefit is high, but it's penalized
@@ -695,7 +695,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'king', player: 1, specialUsed: false }, null, { type: 'dialga', player: 1, specialUsed: false }],
+        [{ type: 'hooh', player: 1, specialUsed: false }, null, { type: 'king', player: 1, specialUsed: false }, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -726,7 +726,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'latias', player: 1, specialUsed: false }, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -757,7 +757,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'latias', player: 1, specialUsed: false, revivalUsed: true }, null, null],
-        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -787,7 +787,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, { type: 'lugia', player: 1, specialUsed: false }, null],
-        [null, null, null, null, { type: 'dialga', player: 1, specialUsed: false }],
+        [null, null, null, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -810,7 +810,7 @@ describe('CPUプレイヤーの思考', () => {
       const actions = getCpuActions(state, 2)
 
       // Lugia at (1,3) can reach king at (0,2) with special ability (king-like diagonal move)
-      // Dialga at (2,4) protects the Lugia
+      // Tengu at (2,4) protects the Lugia
       // CPU should recognize this threat and move king to safety
       expect(actions).toHaveLength(2)
       expect(actions[0].type).toBe('CELL_CLICK')
@@ -874,7 +874,7 @@ describe('CPUプレイヤーの思考', () => {
       // King in check with no escape
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
-        [null, { type: 'dialga', player: 1, specialUsed: false }, { type: 'hooh', player: 1, specialUsed: false }, { type: 'lugia', player: 1, specialUsed: false }, null],
+        [null, { type: 'tengu', player: 1, specialUsed: false }, { type: 'hooh', player: 1, specialUsed: false }, { type: 'lugia', player: 1, specialUsed: false }, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -906,7 +906,7 @@ describe('CPUプレイヤーの思考', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'dialga', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'tengu', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

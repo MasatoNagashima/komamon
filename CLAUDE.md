@@ -74,7 +74,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 - 10-second timeout → falls back to CPU game if no match found
 
 **Random Board Initialization**
-- Back rows use shuffled legendary pieces (dialga, hooh, lugia, etc.)
+- Back rows use shuffled legendary pieces (tengu, hooh, lugia, etc.)
 - King always at center position (index 2)
 - Koiking (Magikarp) pieces at fixed front positions
 - Each player gets a different random layout each game
@@ -127,7 +127,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 
 **Special Abilities**
 - Ho-Oh/Lugia: Toggle between knight/king moves (one-time use via `specialMode` flag)
-- Dialga: Two consecutive moves (handled via `phase: 'dialga2'`)
+- Tengu: Two consecutive moves (handled via `phase: 'tengu2'`)
 - Palkia: Position swap with friendly piece (handled via `phase: 'palkia-swap'`)
 - Giratina: Temporary protection shield (3 turns, tracked via `protection` counter)
 - Latias/Latios: Revival ability (captured pieces go to `revivals` array, handled via `phase: 'latias-revive'`)
@@ -137,7 +137,7 @@ The codebase follows a layered architecture with strict separation of concerns:
 **Phase System**
 Game uses `GamePhase` type to manage complex turn flows:
 - `'select'` - Normal piece selection
-- `'dialga2'` - Awaiting Dialga's second move
+- `'tengu2'` - Awaiting Tengu's second move
 - `'palkia-swap'` - Selecting swap target
 - `'drop'` - Placing captured piece from hand
 - `'latias-revive'` - Placing revived piece

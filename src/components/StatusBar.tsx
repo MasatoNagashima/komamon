@@ -11,10 +11,10 @@ function getPhaseMessage(gameState: GameState, myPlayer: PlayerNum): string {
   if (gameState.over) return ''
 
   switch (gameState.phase) {
-    case 'dialga2':
+    case 'tengu2':
       return isMyTurn
-        ? 'ディアルガ：2回目の移動（取れません）/ もう一度クリックでスキップ'
-        : '相手がディアルガの2回目を選択中…'
+        ? '天狗：2回目の移動（取れません）/ もう一度クリックでスキップ'
+        : '相手が天狗の2回目を選択中…'
     case 'palkia-swap':
       return isMyTurn
         ? 'パルキア：交換する自分の駒を選んでください'
