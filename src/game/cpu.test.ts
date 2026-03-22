@@ -147,8 +147,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('ヴァンパイアの防御能力使用', () => {
-    it('CPUは脅威下のヴァンパイアに防御シールドを発動する', () => {
+  describe('吸血鬼の防御能力使用', () => {
+    it('CPUは脅威下の吸血鬼に防御シールドを発動する', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -182,7 +182,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(hasProtectAction || hasMoveAction).toBe(true)
     })
 
-    it('CPUはヴァンパイアのスキル発動後に同じターンで別の駒を動かせる', () => {
+    it('CPUは吸血鬼のスキル発動後に同じターンで別の駒を動かせる', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
