@@ -674,12 +674,12 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('パルキアの移動', () => {
-    it('パルキアは王と同じ8方向に移動できる', () => {
+  describe('ウィッチの移動', () => {
+    it('ウィッチは王と同じ8方向に移動できる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -688,11 +688,11 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('パルキアは味方の駒には移動できない', () => {
+    it('ウィッチは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koiking', player: 1, specialUsed: false }, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -702,11 +702,11 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('パルキアは敵の駒を取ることができる', () => {
+    it('ウィッチは敵の駒を取ることができる', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'gyarados', player: 2, specialUsed: false }, null, null, null],
-        [null, null, { type: 'palkia', player: 1, specialUsed: false }, null, null],
+        [null, null, { type: 'witch', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -827,7 +827,7 @@ describe('移動ユーティリティ関数', () => {
     it('ラティオスは味方の駒には移動できない', () => {
       const board: Board = [
         [null, null, null, null, null],
-        [null, { type: 'palkia', player: 1, specialUsed: false }, null, null, null],
+        [null, { type: 'witch', player: 1, specialUsed: false }, null, null, null],
         [null, null, { type: 'latios', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
         [null, null, null, null, null],

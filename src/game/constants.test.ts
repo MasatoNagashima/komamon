@@ -41,7 +41,7 @@ describe('ゲーム定数', () => {
         'hooh',
         'lugia',
         'tengu',
-        'palkia',
+        'witch',
         'giratina',
         'latias',
         'latios',
