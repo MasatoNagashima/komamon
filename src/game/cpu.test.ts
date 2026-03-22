@@ -181,9 +181,114 @@ describe('CPUプレイヤーの思考', () => {
       const hasMoveAction = actions.every(a => a.type === 'CELL_CLICK')
       expect(hasProtectAction || hasMoveAction).toBe(true)
     })
+
+    it('CPUはギラティナのスキル発動後に同じターンで別の駒を動かせる', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'giratina', player: 2, specialUsed: true, protection: 2 }, null, null],
+        [null, null, { type: 'dialga', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const actions = getCpuActions(state, 2)
+
+      // CPU should be able to make normal moves after protection
+      // Since Giratina already used its special, CPU should move other pieces
+      expect(actions.length).toBeGreaterThan(0)
+      expect(actions[0].type).toBe('CELL_CLICK')
+    })
   })
 
   describe('駒の打ち込みと王手', () => {
+    it('CPUは持ち駒を使える', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+      ]
+
+      const capturedDialga = { type: 'dialga' as const, player: 1 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedDialga] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const actions = getCpuActions(state, 2)
+
+      // CPU should be able to drop the captured piece
+      expect(actions.length).toBeGreaterThan(0)
+      const hasDropAction = actions.some(a => a.type === 'SELECT_DROP')
+      expect(hasDropAction).toBe(true)
+    })
+
+    it('CPUはコイキングを持ち駒として使える', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+      ]
+
+      const capturedKoiking = { type: 'koiking' as const, player: 1 as const, specialUsed: false }
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [capturedKoiking] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      const actions = getCpuActions(state, 2)
+
+      // CPU should be able to drop koiking (avoiding back row)
+      expect(actions.length).toBeGreaterThan(0)
+      expect(actions[0].type).toBe('SELECT_DROP')
+      expect(actions[1].type).toBe('CELL_CLICK')
+      if (actions[0].type === 'SELECT_DROP') {
+        expect(actions[0].piece.type).toBe('koiking')
+      }
+      // Verify koiking is not placed on back row (row 5 for player 2)
+      if (actions[1].type === 'CELL_CLICK') {
+        expect(actions[1].row).not.toBe(5)
+      }
+    })
+
     it('CPUは持ち駒を打って王手をかける', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
