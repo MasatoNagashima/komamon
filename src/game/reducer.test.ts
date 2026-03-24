@@ -280,9 +280,29 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('特殊モード', () => {
-    it('駒が選択されている時に特殊モードを切り替えられる', () => {
-      const state = createInitialGameState()
-      state.selectedPos = { row: 3, col: 0 }
+    it('未使用のデビルかエンジェルが選択されている時に特殊モードを切り替えられる', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'devil', player: 1, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      const state: GameState = {
+        board,
+        turn: 1,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: { row: 2, col: 2 },
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
 
       const toggled = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
       expect(toggled.specialMode).toBe(true)
@@ -1891,9 +1911,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Toggle special mode
+      // Toggle special mode should be ignored
       state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
-      expect(state.specialMode).toBe(true)
+      expect(state.specialMode).toBe(false)
 
       // Try knight move - should use king move instead (special already used)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 2 })
@@ -1992,9 +2012,9 @@ describe('ゲームロジック - Reducer', () => {
         winner: null,
       }
 
-      // Toggle special mode
+      // Toggle special mode should be ignored
       state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
-      expect(state.specialMode).toBe(true)
+      expect(state.specialMode).toBe(false)
 
       // Try king move - should still use knight move (special already used)
       state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
@@ -2767,6 +2787,40 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
+    it('CPUはデビルの特殊能力を使用後に再度有効化できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'devil', player: 2, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(false)
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 4, col: 1 })
+      expect(state.board[2][2]?.type).toBe('devil')
+      expect(state.board[2][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(2)
+    })
+
     it('CPUはエンジェルを移動できる', () => {
       const board: Board = [
         [null, null, { type: 'angel', player: 2, specialUsed: false }, null, null],
@@ -2828,6 +2882,40 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[3][2]?.type).toBe('angel')
       expect(state.board[3][2]?.specialUsed).toBe(true)
       expect(state.turn).toBe(1)
+    })
+
+    it('CPUはエンジェルの特殊能力を使用後に再度有効化できない', () => {
+      const board: Board = [
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'angel', player: 2, specialUsed: true }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+      ]
+
+      let state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 2, col: 2 })
+      state = gameReducer(state, { type: 'TOGGLE_SPECIAL' })
+      expect(state.specialMode).toBe(false)
+
+      state = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 2 })
+      expect(state.board[2][2]?.type).toBe('angel')
+      expect(state.board[2][2]?.specialUsed).toBe(true)
+      expect(state.turn).toBe(2)
     })
 
     it('CPUはウィッチを移動できる', () => {
