@@ -16,7 +16,8 @@ export interface UseRoomReturn {
   error: string | null
   createRoom: () => Promise<Room | null>
   joinRoom: (code: string) => Promise<Room | null>
-  persistGameState: (roomId: string, state: GameState) => Promise<void>
+  joinRoomById: (roomId: string) => Promise<Room | null>
+  persistGameState: (roomId: string, state: GameState) => Promise<string | null>
 }
 
 export function useRoom(): UseRoomReturn {
@@ -128,15 +129,46 @@ export function useRoom(): UseRoomReturn {
     return joined
   }, [playerToken])
 
-  const persistGameState = useCallback(async (roomId: string, state: GameState) => {
-    await supabase
+  const joinRoomById = useCallback(async (roomId: string): Promise<Room | null> => {
+    setLoading(true)
+    setError(null)
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from('rooms')
+      .select('*')
+      .eq('id', roomId)
+      .single()
+
+    if (fetchErr || !existing) {
+      setError('ルームが見つかりません')
+      setLoading(false)
+      return null
+    }
+
+    const row = existing as Room
+    setRoom(row)
+    setLoading(false)
+    return row
+  }, [])
+
+  const persistGameState = useCallback(async (roomId: string, state: GameState): Promise<string | null> => {
+    const { data, error } = await supabase
       .from('rooms')
       .update({
         game_state: state,
         status: state.over ? 'finished' : 'playing',
       })
       .eq('id', roomId)
+      .select('updated_at')
+      .single()
+
+    if (error || !data) {
+      console.error('Failed to persist game state:', error)
+      return null
+    }
+
+    return data.updated_at
   }, [])
 
-  return { room, myPlayer, loading, error, createRoom, joinRoom, persistGameState }
+  return { room, myPlayer, loading, error, createRoom, joinRoom, joinRoomById, persistGameState }
 }
