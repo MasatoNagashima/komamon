@@ -289,9 +289,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return state
     }
 
-    case 'TOGGLE_SPECIAL':
-      if (!state.selectedPos) return state
+    case 'TOGGLE_SPECIAL': {
+      if (state.phase !== 'select' || !state.selectedPos) return state
+      const piece = state.board[state.selectedPos.row]?.[state.selectedPos.col]
+      const canToggleSpecial =
+        !!piece &&
+        (piece.type === 'devil' || piece.type === 'angel') &&
+        !piece.specialUsed
+
+      if (!canToggleSpecial) return state
       return { ...state, specialMode: !state.specialMode }
+    }
 
     case 'ENTER_WITCH_SWAP':
       if (!state.selectedPos) return state
