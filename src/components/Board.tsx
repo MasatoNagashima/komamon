@@ -33,6 +33,7 @@ export function Board({ gameState, uiState, myPlayer, onCellClick, onPieceInfoCl
               selected={uiState.selected}
               moves={uiState.moves}
               phase={gameState.phase}
+              myPlayer={myPlayer}
               onClick={disabled ? () => {} : () => onCellClick(row, col)}
               onPieceInfoClick={onPieceInfoClick}
             />

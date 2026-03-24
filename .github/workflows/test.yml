@@ -27,9 +27,17 @@ jobs:
 
       - name: Run tests
         run: bun test
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        # Note: Integration tests will be skipped if Supabase credentials are not configured
+        # To enable integration tests, add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to repository secrets
 
       - name: Generate coverage
         run: bun test --coverage
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         continue-on-error: true
 
       - name: Upload coverage reports

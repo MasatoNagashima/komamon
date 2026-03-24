@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "bun test",
     "test:watch": "bun test --watch",
-    "test:coverage": "bun test --coverage"
+    "test:coverage": "bun test --coverage",
+    "test:realtime": "bun run scripts/test-realtime.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

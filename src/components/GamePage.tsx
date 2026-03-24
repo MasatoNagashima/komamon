@@ -13,14 +13,14 @@ interface Props {
   room: Room
   myPlayer: PlayerNum
   onRematch: () => void
-  persistGameState: (roomId: string, state: GameState) => Promise<void>
+  persistGameState: (roomId: string, state: GameState) => Promise<string | null>
   onRoomUpdate: (room: Room) => void
 }
 
 export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUpdate }: Props) {
   const [gameState, dispatch] = useReducer(gameReducer, room.game_state)
   const [selectedPieceInfo, setSelectedPieceInfo] = useState<Piece | null>(null)
-  useGameSync({ room, dispatch, onRoomUpdate })
+  const { markPersisted } = useGameSync({ room, dispatch, onRoomUpdate })
 
   const uiState = deriveUIState(gameState)
   const isMyTurn = gameState.turn === myPlayer
@@ -28,7 +28,10 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
   // Wrap dispatch: after every action, check if turn ended and persist
   async function handleAction(action: GameAction) {
     // Only the current player dispatches game-changing actions
-    if (!isMyTurn && action.type !== 'SYNC_STATE') return
+    if (!isMyTurn && action.type !== 'SYNC_STATE') {
+      console.log('⏭️ Skipping action - not my turn')
+      return
+    }
 
     const prevState = gameState
     const nextState = gameReducer(prevState, action)
@@ -37,8 +40,18 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
     const turnEnded = nextState.turn !== prevState.turn
     const gameJustOver = !prevState.over && nextState.over
     const enteredTengu2 = prevState.phase !== 'tengu2' && nextState.phase === 'tengu2'
+
+    console.log('🎯 Action:', action.type, 'Turn ended:', turnEnded, 'Game over:', gameJustOver)
+
     if (turnEnded || gameJustOver || enteredTengu2) {
-      await persistGameState(room.id, nextState)
+      console.log('💾 Persisting game state...')
+      const updatedAt = await persistGameState(room.id, nextState)
+      if (updatedAt) {
+        console.log('✅ Game state persisted, updated_at:', updatedAt)
+        markPersisted(updatedAt)
+      } else {
+        console.error('❌ Failed to persist game state')
+      }
     }
   }
 

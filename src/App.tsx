@@ -16,7 +16,7 @@ export function App() {
   const [activeRoom, setActiveRoom] = useState<Room | null>(null)
   const [myPlayer, setMyPlayer] = useState<PlayerNum>(1)
 
-  const { loading, error, createRoom, joinRoom, persistGameState } = useRoom()
+  const { loading, error, createRoom, joinRoom, joinRoomById, persistGameState } = useRoom()
   const { searching, matched, matchedRoom, startMatchmaking, cancelMatchmaking } = useMatchmaking()
 
   function handleRoomReady(room: Room, asPlayer: PlayerNum) {
@@ -47,18 +47,27 @@ export function App() {
 
   // マッチング完了時の処理
   useEffect(() => {
-    if (matched && matchedRoom) {
-      // マッチング成功 - ゲーム画面へ
-      const token = localStorage.getItem('komamon_player_token') ?? ''
-      const asPlayer: PlayerNum = matchedRoom.player1_token === token ? 1 : 2
-      setActiveRoom(matchedRoom)
-      setMyPlayer(asPlayer)
-      setView('game')
+    console.log('Matchmaking state:', { matched, matchedRoom: !!matchedRoom, searching, view })
+
+    if (matched && matchedRoom && view === 'matchmaking') {
+      // マッチング成功 - ルームに参加（room match と同じフローを使用）
+      console.log('Match found! Joining room:', matchedRoom.id)
+
+      // Use the same code path as room match by fetching room through joinRoomById
+      joinRoomById(matchedRoom.id).then((room) => {
+        if (room) {
+          const token = localStorage.getItem('komamon_player_token') ?? ''
+          const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
+          console.log('Player role:', asPlayer, 'in room:', room.code)
+          handleRoomReady(room, asPlayer)
+        }
+      })
     } else if (!searching && !matched && view === 'matchmaking') {
       // タイムアウト（10秒経過）- CPU 対戦へ
+      console.log('Matchmaking timeout, going to CPU game')
       setView('cpu-game')
     }
-  }, [matched, matchedRoom, searching, view])
+  }, [matched, matchedRoom, searching, view, joinRoomById])
 
   if (view === 'waiting' && activeRoom) {
     return (
