@@ -1,5 +1,5 @@
 import { Piece } from './Piece'
-import type { BoardCell, GamePhase, MoveOption, Position, Piece as PieceType } from '../game/types'
+import type { BoardCell, GamePhase, MoveOption, Position, Piece as PieceType, PlayerNum } from '../game/types'
 
 interface Props {
   row: number
@@ -8,6 +8,7 @@ interface Props {
   selected: Position | null
   moves: MoveOption[]
   phase: GamePhase
+  myPlayer: PlayerNum
   onClick: () => void
   onPieceInfoClick?: (piece: PieceType) => void
 }
@@ -30,7 +31,7 @@ function getCellClass(
   return 'cell valid-move'
 }
 
-export function Cell({ row, col, cell, selected, moves, phase, onClick, onPieceInfoClick }: Props) {
+export function Cell({ row, col, cell, selected, moves, phase, myPlayer, onClick, onPieceInfoClick }: Props) {
   const className = getCellClass(row, col, selected, moves, phase)
 
   return (
@@ -38,6 +39,7 @@ export function Cell({ row, col, cell, selected, moves, phase, onClick, onPieceI
       {cell && (
         <Piece
           piece={cell}
+          myPlayer={myPlayer}
           onInfoClick={onPieceInfoClick ? () => onPieceInfoClick(cell) : undefined}
         />
       )}

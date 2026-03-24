@@ -247,11 +247,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .piece.p2 {
   background: linear-gradient(145deg, #5580FF, #1133CC);
   color: white;
+}
+
+/* Rotate opponent's pieces so they face the correct direction */
+.piece.rotated {
   transform: rotate(180deg);
 }
 /* Counter-rotate text content so it's always readable */
-.piece.p2 .piece-icon,
-.piece.p2 .piece-name {
+.piece.rotated .piece-icon,
+.piece.rotated .piece-name,
+.piece.rotated .piece-info-btn {
   transform: rotate(180deg);
 }
 
