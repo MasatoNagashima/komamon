@@ -1,7 +1,7 @@
 # Komamon(駒モン)
 A strategic board game inspired by Shogi, where pieces have unique abilities.
 **Play Now:** [https://komamon.pages.dev/](https://komamon.pages.dev/)
-
+![Image](https://github.com/user-attachments/assets/0f46a920-2aff-4745-ad5f-e8cdadd36e17)
 
 
 ## Installation
