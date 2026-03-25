@@ -13,13 +13,10 @@ export function useCpuPlayer(
 ) {
   const queueRef = useRef<GameAction[]>([])
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Track if we've already started thinking for this turn
   const isThinkingRef = useRef(false)
 
   useEffect(() => {
     if (state.over || state.turn !== cpuPlayer) {
-      // Clear queue if turn ended or game over
       queueRef.current = []
       isThinkingRef.current = false
       if (timerRef.current) {
@@ -29,13 +26,8 @@ export function useCpuPlayer(
       return
     }
 
-    // If we're executing a queued sequence, let it continue
     if (queueRef.current.length > 0) return
-
-    // Only start new action sequences during select phase
     if (state.phase !== 'select') return
-
-    // Prevent starting multiple action sequences for the same turn
     if (isThinkingRef.current) return
 
     const actions = getCpuActions(state, cpuPlayer)
@@ -50,7 +42,6 @@ export function useCpuPlayer(
       if (queueRef.current.length > 0) {
         timerRef.current = setTimeout(dispatchNext, CPU_ACTION_DELAY)
       } else {
-        // Queue is empty, allow next turn to start thinking
         isThinkingRef.current = false
       }
     }
@@ -58,7 +49,6 @@ export function useCpuPlayer(
     timerRef.current = setTimeout(dispatchNext, CPU_THINK_DELAY)
 
     return () => {
-      // Only clear timer if queue is empty (no sequence in progress)
       if (queueRef.current.length === 0 && timerRef.current) {
         clearTimeout(timerRef.current)
         timerRef.current = null

@@ -9,12 +9,10 @@ export function MatchmakingPage({ onCancel }: Props) {
   const [timeLeft, setTimeLeft] = useState(10)
 
   useEffect(() => {
-    // Animated dots for loading indicator
     const dotInterval = setInterval(() => {
       setDots((prev) => (prev.length >= 3 ? '.' : prev + '.'))
     }, 500)
 
-    // Timeout countdown
     const countdownInterval = setInterval(() => {
       setTimeLeft((prev) => Math.max(0, prev - 1))
     }, 1000)

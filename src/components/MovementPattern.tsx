@@ -7,7 +7,6 @@ interface Props {
   specialMode?: boolean
 }
 
-// Mini board size (7x7 with piece at center)
 const MINI_SIZE = 7
 const CENTER = 3
 
@@ -28,10 +27,8 @@ function getMovementDirs(pieceType: PieceType, player: PlayerNum, specialMode: b
     case 'ghost':
       return KNIGHT_MOVES.map(([dr, dc]) => [dr, dc])
     case 'dragon':
-      // Dragon uses gold (general) moves
       return player === 1 ? GOLD_DIRS_P1.map(([dr, dc]) => [dr, dc]) : GOLD_DIRS_P2.map(([dr, dc]) => [dr, dc])
     case 'high-elf':
-      // Queen moves - show multiple steps in each direction
       return KING_DIRS.flatMap(([dr, dc]) => {
         const result: number[][] = []
         for (let i = 1; i <= 3; i++) {
@@ -50,7 +47,6 @@ export function MovementPattern({ pieceType, player, specialMode = false }: Prop
   const dirs = getMovementDirs(pieceType, player, specialMode)
   const info = PIECE_INFO[pieceType]
 
-  // Create move map
   const moveMap = new Set<string>()
   dirs.forEach(([dr, dc]) => {
     const r = CENTER + dr
