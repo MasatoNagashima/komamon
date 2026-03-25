@@ -2,6 +2,7 @@ import { ROWS, COLS } from './constants'
 import { getValidMoves, getFriendlyPositions, getFrontRowTargets, inBounds } from './moves'
 import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } from './types'
 
+// Piece values for AI evaluation
 const PIECE_VALUE: Record<PieceType, number> = {
   king: 10000,
   'high-elf': 50,
@@ -16,6 +17,38 @@ const PIECE_VALUE: Record<PieceType, number> = {
   elf: 30,
   koi: 10,
 }
+
+// Risk calculation constants
+const SIGNIFICANT_RISK_THRESHOLD = 10 // Pieces with risk above this are considered "in danger"
+const DRAGON_SWEEP_RISK_MULTIPLIER = 0.5 // Risk multiplier for dragon sweep vulnerability
+const MAX_DRAGON_SWEEP_RISK = 30 // Maximum risk penalty from dragon sweep
+const UNDEFENDED_PIECE_RISK_MULTIPLIER = 0.3 // Risk multiplier for undefended pieces
+const DEFENDED_PIECE_RISK_MULTIPLIER = 0.1 // Risk multiplier for defended pieces (trade risk)
+const RISK_REDUCTION_BONUS_MULTIPLIER = 0.5 // Bonus multiplier for escaping danger
+
+// Scoring bonuses
+const CHECK_BONUS = 50 // Bonus for putting opponent in check
+const KING_ESCAPE_CHECK_BONUS = 100 // High bonus for king escaping check
+const KOI_EVOLUTION_BONUS = 20 // Bonus for evolving koi to dragon
+const ELF_AWAKENING_SCORE = 15 // Base score for elf awakening
+const VAMPIRE_PROTECTION_SCORE = 40 // Score for vampire protection ability
+const APPROACH_KING_BONUS = 2 // Bonus for moving closer to enemy king
+const TENGU_SECOND_MOVE_BONUS = 1 // Small bonus for tengu's second move
+const SPECIAL_MOVE_BONUS = 3 // Bonus for special moves without capture
+const SPECIAL_MOVE_CAPTURE_BONUS = 5 // Bonus for special moves with capture
+const WITCH_SWAP_BASE_SCORE = 5 // Base score for witch swap
+const KING_PROXIMITY_BONUS_BASE = 5 // Base for calculating proximity bonus
+const REVIVAL_VALUE_MULTIPLIER = 0.8 // Multiplier for revival value (revival is valuable but not full piece value)
+const ADJACENT_KING_BONUS = 50 // Large bonus for being adjacent to enemy king with special move
+
+// Distance thresholds
+const ELF_AWAKENING_KING_DISTANCE = 3 // Distance to enemy king to consider elf awakening
+const ELF_AWAKENING_MIN_NEARBY_ENEMIES = 2 // Minimum nearby enemies to consider elf awakening
+const ELF_AWAKENING_SCAN_RADIUS = 2 // Scan radius for nearby enemies
+const ADJACENT_KING_DISTANCE = 1 // Distance considered "adjacent" to king
+
+// Randomization
+const SCORE_RANDOMIZATION_FACTOR = 0.5 // Add random 0-0.5 to scores for variety
 
 type ScoredOption = { score: number; actions: GameAction[] }
 
@@ -111,7 +144,7 @@ function calculatePositionRisk(
   // Check for Dragon front row sweep vulnerability
   if (isVulnerableToDragonSweep(board, pos, player)) {
     // High-value pieces should avoid sweep range more
-    risk += Math.min(pieceValue * 0.5, 30)
+    risk += Math.min(pieceValue * DRAGON_SWEEP_RISK_MULTIPLIER, MAX_DRAGON_SWEEP_RISK)
   }
 
   // Check if opponent's pieces threaten this position
@@ -133,10 +166,10 @@ function calculatePositionRisk(
 
     // If undefended, high risk based on piece value
     if (!isDefended) {
-      risk += pieceValue * 0.3
+      risk += pieceValue * UNDEFENDED_PIECE_RISK_MULTIPLIER
     } else {
       // Even if defended, still some risk (opponent might trade)
-      risk += pieceValue * 0.1
+      risk += pieceValue * DEFENDED_PIECE_RISK_MULTIPLIER
     }
   }
 
@@ -181,7 +214,7 @@ function evaluateBoardMoves(
 
       // Check if this piece is currently in danger
       const currentRisk = calculatePositionRisk(board, pos, piece.type, cpuPlayer)
-      const isInDanger = currentRisk > 10 // Significant risk threshold
+      const isInDanger = currentRisk > SIGNIFICANT_RISK_THRESHOLD
 
       // Dragon: front row sweep
       if (piece.type === 'dragon') {
@@ -209,10 +242,10 @@ function evaluateBoardMoves(
 
           // Check if sweep puts opponent in check
           const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
-          const finalScore = sweepScore + (opponentInCheck ? 50 : 0)
+          const finalScore = sweepScore + (opponentInCheck ? CHECK_BONUS : 0)
 
           options.push({
-            score: finalScore + Math.random() * 0.5,
+            score: finalScore + Math.random() * SCORE_RANDOMIZATION_FACTOR,
             actions: [
               { type: 'CELL_CLICK', row: r, col: c },
               { type: 'DRAGON_FRONT_ROW' },
@@ -234,14 +267,14 @@ function evaluateBoardMoves(
 
         // High bonus for escaping check
         if (inCheck && piece.type === 'king') {
-          score += 100
+          score += KING_ESCAPE_CHECK_BONUS
         }
 
         // Check if this move puts opponent in check
         const boardAfter = simulateMove(board, pos, move)
         const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
         if (opponentInCheck) {
-          score += 50 // High bonus for checking opponent
+          score += CHECK_BONUS
         }
 
         // Penalty for moving into vulnerable positions (e.g., Dragon sweep range)
@@ -252,20 +285,20 @@ function evaluateBoardMoves(
         if (isInDanger) {
           const riskReduction = currentRisk - vulnerability
           if (riskReduction > 0) {
-            score += riskReduction * 0.5 // Reward moving to safety
+            score += riskReduction * RISK_REDUCTION_BONUS_MULTIPLIER
           }
         }
 
         // Koi evolves in promotion zone
         if (piece.type === 'koi') {
           const evolves = cpuPlayer === 1 ? move.row <= 1 : move.row >= 4
-          if (evolves) score += 20
+          if (evolves) score += KOI_EVOLUTION_BONUS
         }
         // Approach enemy king when not capturing
         if (enemyKing && !captured) {
           const curDist = kingDist(pos, enemyKing)
           const newDist = kingDist(move, enemyKing)
-          if (newDist < curDist) score += 2
+          if (newDist < curDist) score += APPROACH_KING_BONUS
         }
 
         const actions: GameAction[] = [
@@ -295,13 +328,13 @@ function evaluateBoardMoves(
               }
             }
             actions.push({ type: 'CELL_CLICK', row: best2.row, col: best2.col })
-            score += 1
+            score += TENGU_SECOND_MOVE_BONUS
           } else {
             actions.push({ type: 'SKIP_TENGU2' })
           }
         }
 
-        options.push({ score: score + 1 + Math.random() * 0.5, actions })
+        options.push({ score: score + 1 + Math.random() * SCORE_RANDOMIZATION_FACTOR, actions })
       }
 
       // Special moves (devil: knight, angel: king)
@@ -314,13 +347,13 @@ function evaluateBoardMoves(
           }
 
           const captured = board[move.row][move.col]
-          let score = captured ? PIECE_VALUE[captured.type] + 5 : 3
+          let score = captured ? PIECE_VALUE[captured.type] + SPECIAL_MOVE_CAPTURE_BONUS : SPECIAL_MOVE_BONUS
 
           // Check if this move puts opponent in check
           const boardAfter = simulateMove(board, pos, move)
           const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
           if (opponentInCheck) {
-            score += 50 // High bonus for checking opponent
+            score += CHECK_BONUS
           }
 
           // Penalty for moving into vulnerable positions
@@ -331,13 +364,13 @@ function evaluateBoardMoves(
           if (isInDanger) {
             const riskReduction = currentRisk - vulnerability
             if (riskReduction > 0) {
-              score += riskReduction * 0.5
+              score += riskReduction * RISK_REDUCTION_BONUS_MULTIPLIER
             }
           }
 
-          if (enemyKing && kingDist(move, enemyKing) <= 1) score += 50
+          if (enemyKing && kingDist(move, enemyKing) <= ADJACENT_KING_DISTANCE) score += ADJACENT_KING_BONUS
           options.push({
-            score: score + Math.random() * 0.5,
+            score: score + Math.random() * SCORE_RANDOMIZATION_FACTOR,
             actions: [
               { type: 'CELL_CLICK', row: r, col: c },
               { type: 'TOGGLE_SPECIAL' },
@@ -365,13 +398,13 @@ function evaluateBoardMoves(
 
           const forward = cpuPlayer === 1 ? target.row < r : target.row > r
           if (forward) {
-            let score = 5
+            let score = WITCH_SWAP_BASE_SCORE
             // Check if swap puts opponent in check
             const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
-            if (opponentInCheck) score += 50
+            if (opponentInCheck) score += CHECK_BONUS
 
             options.push({
-              score: score + Math.random() * 0.5,
+              score: score + Math.random() * SCORE_RANDOMIZATION_FACTOR,
               actions: [
                 { type: 'CELL_CLICK', row: r, col: c },
                 { type: 'ENTER_WITCH_SWAP' },
@@ -390,7 +423,7 @@ function evaluateBoardMoves(
           // Consider awakening when near enemy king or when there are multiple enemies in range
           let shouldAwakening = false
 
-          if (enemyKing && kingDist(pos, enemyKing) <= 3) {
+          if (enemyKing && kingDist(pos, enemyKing) <= ELF_AWAKENING_KING_DISTANCE) {
             // Close to enemy king - awakening gives queen movement for strong attacks
             shouldAwakening = true
           } else {
@@ -400,16 +433,16 @@ function evaluateBoardMoves(
               for (let ec = 0; ec < COLS; ec++) {
                 const enemy = board[er][ec]
                 if (enemy && enemy.player !== cpuPlayer) {
-                  if (kingDist(pos, { row: er, col: ec }) <= 2) nearbyEnemies++
+                  if (kingDist(pos, { row: er, col: ec }) <= ELF_AWAKENING_SCAN_RADIUS) nearbyEnemies++
                 }
               }
             }
-            if (nearbyEnemies >= 2) shouldAwakening = true
+            if (nearbyEnemies >= ELF_AWAKENING_MIN_NEARBY_ENEMIES) shouldAwakening = true
           }
 
           if (shouldAwakening) {
             options.push({
-              score: 15 + Math.random() * 0.5, // Good priority for awakening
+              score: ELF_AWAKENING_SCORE + Math.random() * SCORE_RANDOMIZATION_FACTOR,
               actions: [
                 { type: 'CELL_CLICK', row: r, col: c },
                 { type: 'ELF_AWAKEN' },
@@ -426,7 +459,7 @@ function evaluateBoardMoves(
         if (isUnderThreat) {
           // Activate protection shield
           options.push({
-            score: 40 + Math.random() * 0.5, // High priority to protect when threatened
+            score: VAMPIRE_PROTECTION_SCORE + Math.random() * SCORE_RANDOMIZATION_FACTOR,
             actions: [
               { type: 'CELL_CLICK', row: r, col: c },
               { type: 'VAMPIRE_PROTECT' },
@@ -480,20 +513,20 @@ function evaluateDrops(
         let score = 0
         if (piece.type === 'koi') {
           const evolves = cpuPlayer === 1 ? cell.row <= 1 : cell.row >= 4
-          if (evolves) score += 20
+          if (evolves) score += KOI_EVOLUTION_BONUS
         }
-        if (enemyKing) score += Math.max(0, 5 - kingDist(cell, enemyKing))
+        if (enemyKing) score += Math.max(0, KING_PROXIMITY_BONUS_BASE - kingDist(cell, enemyKing))
 
         // Bonus for drops that check opponent
         const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
-        if (opponentInCheck) score += 50
+        if (opponentInCheck) score += CHECK_BONUS
 
         // Penalty for dropping into vulnerable positions
         const vulnerability = calculateMoveRisk(boardAfter, cell, piece.type, cpuPlayer)
         score -= vulnerability
 
         options.push({
-          score: score + 0.5 + Math.random() * 0.5,
+          score: score + 0.5 + Math.random() * SCORE_RANDOMIZATION_FACTOR,
           actions: [
             { type: 'SELECT_DROP', piece },
             { type: 'CELL_CLICK', row: cell.row, col: cell.col },
@@ -534,19 +567,19 @@ function evaluateRevivals(
           continue
         }
 
-        let score = PIECE_VALUE[piece.type] * 0.8 // Revival is valuable (knight piece)
-        if (enemyKing) score += Math.max(0, 5 - kingDist(cell, enemyKing))
+        let score = PIECE_VALUE[piece.type] * REVIVAL_VALUE_MULTIPLIER
+        if (enemyKing) score += Math.max(0, KING_PROXIMITY_BONUS_BASE - kingDist(cell, enemyKing))
 
         // Bonus for revivals that check opponent
         const opponentInCheck = isInCheck(boardAfter, cpuPlayer === 1 ? 2 : 1)
-        if (opponentInCheck) score += 50
+        if (opponentInCheck) score += CHECK_BONUS
 
         // Penalty for reviving into vulnerable positions
         const vulnerability = calculateMoveRisk(boardAfter, cell, piece.type, cpuPlayer)
         score -= vulnerability
 
         options.push({
-          score: score + Math.random() * 0.5,
+          score: score + Math.random() * SCORE_RANDOMIZATION_FACTOR,
           actions: [
             { type: 'SELECT_REVIVE', piece },
             { type: 'CELL_CLICK', row: cell.row, col: cell.col },

@@ -4,6 +4,11 @@ import { getOrCreatePlayerToken } from '../lib/playerToken'
 import { createInitialGameState } from '../game/reducer'
 import type { Room } from '../game/types'
 
+// Matchmaking configuration constants
+const MATCHMAKING_TIMEOUT_MS = 10_000 // 10 seconds to find opponent before fallback to CPU
+const MATCHMAKING_CLEANUP_DELAY_MS = 5_000 // 5 second delay before cleaning up opponent's entry
+const ROOM_CODE_LENGTH = 4 // Length of generated room codes
+
 interface MatchmakingEntry {
   id: string
   player_token: string
@@ -15,7 +20,7 @@ interface MatchmakingEntry {
 
 function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-  return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  return Array.from({ length: ROOM_CODE_LENGTH }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
 export function useMatchmaking() {
@@ -116,7 +121,7 @@ export function useMatchmaking() {
             .from('matchmaking_queue')
             .delete()
             .eq('id', opponent.id)
-        }, 5000) // 5 second delay
+        }, MATCHMAKING_CLEANUP_DELAY_MS)
 
         console.log('🎮 Player 2 entering game immediately')
         setMatched(true)
@@ -206,12 +211,12 @@ export function useMatchmaking() {
       channelRef.current = channel
       console.log('💾 Channel reference stored')
 
-      // 10秒のタイムアウトを設定
+      // Set timeout for matchmaking
       searchTimeoutRef.current = setTimeout(async () => {
         setSearching(false)
         await cleanup()
         // matched が false のままなので、呼び出し側で CPU モードに切り替わる
-      }, 10000)
+      }, MATCHMAKING_TIMEOUT_MS)
 
       return null
     } catch (err) {
