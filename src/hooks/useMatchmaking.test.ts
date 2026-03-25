@@ -27,7 +27,7 @@ describeOrSkip('Online Matchmaking Integration Tests', () => {
     }
   })
 
-  it('オンラインマッチできること - Should successfully create a matched room', async () => {
+  it('should successfully create a matched room for online matchmaking', async () => {
     const player2Token = 'test-player-2-' + Date.now()
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()
 
@@ -54,7 +54,7 @@ describeOrSkip('Online Matchmaking Integration Tests', () => {
     }
   })
 
-  it('オンラインマッチで自分のプレイがDBに送ることができること - Should persist game state to DB', async () => {
+  it('should persist own game state to DB in online match', async () => {
     const playerToken = TEST_PLAYER_TOKEN
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()
 
@@ -102,7 +102,7 @@ describeOrSkip('Online Matchmaking Integration Tests', () => {
     }
   })
 
-  it('オンラインマッチで相手がプレイ後にデータ取得できること - Should receive opponent updates', async () => {
+  it('should receive opponent updates after they play in online match', async () => {
     const player1Token = TEST_PLAYER_TOKEN
     const player2Token = 'test-player-2-' + Date.now()
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()
@@ -159,7 +159,7 @@ describeOrSkip('Room Match Integration Tests', () => {
     }
   })
 
-  it('ルームマッチできること - Should create and join room successfully', async () => {
+  it('should create and join room successfully', async () => {
     const player1Token = TEST_PLAYER_TOKEN
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()
 
@@ -197,7 +197,7 @@ describeOrSkip('Room Match Integration Tests', () => {
     }
   })
 
-  it('ルームマッチで自分のプレイがDBに送ることができること - Should persist own moves to DB', async () => {
+  it('should persist own moves to DB in room match', async () => {
     const playerToken = TEST_PLAYER_TOKEN
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()
 
@@ -244,7 +244,7 @@ describeOrSkip('Room Match Integration Tests', () => {
     }
   })
 
-  it('ルームマッチで相手がプレイ後にデータ取得できること - Should fetch opponent moves from DB', async () => {
+  it('should fetch opponent moves from DB in room match', async () => {
     const player1Token = TEST_PLAYER_TOKEN
     const player2Token = 'test-player-2-' + Date.now()
     const roomCode = (Math.random().toString(36).substring(2, 6) + 'XXXX').substring(0, 4).toUpperCase()

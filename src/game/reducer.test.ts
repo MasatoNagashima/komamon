@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach } from 'bun:test'
 import { createInitialBoard, createInitialGameState, gameReducer } from './reducer'
 import type { GameState, Board } from './types'
 
-describe('ゲームロジック - Reducer', () => {
-  describe('初期状態の生成', () => {
-    it('6x5の盤面を生成する', () => {
+describe('Game Logic - Reducer', () => {
+  describe('Initial State Generation', () => {
+    it('should generate 6x5 board', () => {
       const board = createInitialBoard()
       expect(board).toHaveLength(6) // 6 rows
       expect(board[0]).toHaveLength(5) // 5 columns
     })
 
-    it('プレイヤー1が先手となる初期ゲーム状態を生成する', () => {
+    it('should generate initial game state with player 1 as first player', () => {
       const state = createInitialGameState()
       expect(state.turn).toBe(1)
       expect(state.phase).toBe('select')
@@ -18,7 +18,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.winner).toBe(null)
     })
 
-    it('両陣営に王を配置する', () => {
+    it('should place kings for both sides', () => {
       const board = createInitialBoard()
       // Player 2's king at row 0, col 2
       expect(board[0][2]?.type).toBe('king')
@@ -29,7 +29,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(board[5][2]?.player).toBe(1)
     })
 
-    it('両プレイヤーにコイを配置する', () => {
+    it('should place koi for both players', () => {
       const board = createInitialBoard()
 
       // Count koi for each player
@@ -50,21 +50,21 @@ describe('ゲームロジック - Reducer', () => {
       expect(p2Koi).toBe(3)
     })
 
-    it('持ち駒なしの状態で開始する', () => {
+    it('should start with no captured pieces', () => {
       const state = createInitialGameState()
       expect(state.captured[1]).toEqual([])
       expect(state.captured[2]).toEqual([])
     })
   })
 
-  describe('手番の切り替え', () => {
+  describe('Turn Switching', () => {
     let state: GameState
 
     beforeEach(() => {
       state = createInitialGameState()
     })
 
-    it('移動後にプレイヤー1からプレイヤー2に手番が切り替わる', () => {
+    it('should switch turn from player 1 to player 2 after move', () => {
       // Move a piece
       state.selectedPos = { row: 3, col: 0 } // Select player 1's koi
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
@@ -72,7 +72,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(1) // Still player 1 after selection
     })
 
-    it('手番終了後にフェーズが選択状態にリセットされる', () => {
+    it('should reset phase to select after turn ends', () => {
       state.phase = 'tengu2'
       // Create a simple move scenario
       const moved = gameReducer(state, { type: 'SKIP_TENGU2' })
@@ -80,26 +80,26 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('駒の選択', () => {
+  describe('Piece Selection', () => {
     let state: GameState
 
     beforeEach(() => {
       state = createInitialGameState()
     })
 
-    it('プレイヤーは自分の駒を選択できる', () => {
+    it('should allow player to select own piece', () => {
       // Player 1's turn, select player 1's koi at (3, 0)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
       expect(newState.selectedPos).toEqual({ row: 3, col: 0 })
     })
 
-    it('相手の駒は選択できない', () => {
+    it('should not allow selecting opponent piece', () => {
       // Player 1's turn, try to select player 2's piece at (0, 0)
       const newState = gameReducer(state, { type: 'CELL_CLICK', row: 0, col: 0 })
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('空のマスをクリックすると選択が解除される', () => {
+    it('should deselect when clicking empty cell', () => {
       // Select a piece first
       state.selectedPos = { row: 3, col: 0 }
       // Click empty space
@@ -107,7 +107,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('別の味方の駒をクリックすると選択が切り替わる', () => {
+    it('should switch selection when clicking another friendly piece', () => {
       // Select first piece
       let newState = gameReducer(state, { type: 'CELL_CLICK', row: 3, col: 0 })
       expect(newState.selectedPos).toEqual({ row: 3, col: 0 })
@@ -118,8 +118,8 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('駒の取得', () => {
-    it('取った駒が取ったプレイヤーの持ち駒に追加される', () => {
+  describe('Piece Capture', () => {
+    it('should add captured piece to capturing player hand', () => {
       // Create a simple scenario: player 1 can capture player 2's piece
       const board: Board = [
         [null, null, null, null, null],
@@ -152,7 +152,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koi')
     })
 
-    it('王が取られるとゲームが終了する', () => {
+    it('should end game when king is captured', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
@@ -184,8 +184,8 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('コイの進化', () => {
-    it('プレイヤー1のコイは0-1行目に到達すると進化する', () => {
+  describe('Koi Evolution', () => {
+    it('should evolve player 1 koi when reaching rows 0-1', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -216,7 +216,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[1][0]?.player).toBe(1)
     })
 
-    it('プレイヤー2のコイは4-5行目に到達すると進化する', () => {
+    it('should evolve player 2 koi when reaching rows 4-5', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -247,7 +247,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[4][0]?.player).toBe(2)
     })
 
-    it('龍は取られるとコイに戻る', () => {
+    it('should revert dragon to koi when captured', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -279,8 +279,8 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('特殊モード', () => {
-    it('未使用のデビルかエンジェルが選択されている時に特殊モードを切り替えられる', () => {
+  describe('Special Mode', () => {
+    it('should allow toggling special mode when unused devil or angel is selected', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -311,7 +311,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(toggledBack.specialMode).toBe(false)
     })
 
-    it('何も選択されていない時は特殊モードを切り替えられない', () => {
+    it('should not allow toggling special mode when nothing is selected', () => {
       const state = createInitialGameState()
       state.selectedPos = null
 
@@ -319,7 +319,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(toggled.specialMode).toBe(false)
     })
 
-    it('特殊移動後に駒がspecialUsedとしてマークされる', () => {
+    it('should mark piece as specialUsed after special move', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -351,8 +351,8 @@ describe('ゲームロジック - Reducer', () => {
     })
   })
 
-  describe('ゲーム終了状態', () => {
-    it('ゲーム終了後は移動できない', () => {
+  describe('Game Over State', () => {
+    it('should not allow moves after game over', () => {
       const state = createInitialGameState()
       state.over = true
       state.winner = 1
@@ -364,7 +364,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState).toEqual(state)
     })
 
-    it('ゲーム終了後もSYNC_STATEは許可される', () => {
+    it('should still allow SYNC_STATE after game over', () => {
       const state = createInitialGameState()
       state.over = true
 
@@ -378,7 +378,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('キャンセルアクション', () => {
-    it('選択フェーズにリセットされ選択がクリアされる', () => {
+    it('should reset to select phase and clear selection', () => {
       const state = createInitialGameState()
       state.phase = 'drop'
       state.selectedPos = { row: 3, col: 0 }
@@ -393,7 +393,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('天狗の移動と特殊能力', () => {
-    it('天狗は通常時に王と同じように8方向に移動できる', () => {
+    it('should allow tengu to move in 8 directions like king normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -427,7 +427,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[2][2]).toBeNull()
     })
 
-    it('天狗が駒を取った場合は2手目に進まず手番が終了する', () => {
+    it('should end turn without second move when tengu captures piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
@@ -462,7 +462,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koi')
     })
 
-    it('天狗の2手目は空のマスにのみ移動できる', () => {
+    it('should allow tengu second move only to empty cells', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -496,7 +496,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[2][3]).toBeNull()
     })
 
-    it('天狗の2手目では敵の駒があっても取ることができない', () => {
+    it('should not allow tengu to capture on second move even if enemy present', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -529,7 +529,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[3][4]?.type).toBe('koi') // Enemy koi still there
     })
 
-    it('天狗の2手目で天狗自身をクリックすると2手目をスキップできる', () => {
+    it('should allow skipping tengu second move by clicking tengu itself', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -562,7 +562,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.selectedPos).toBeNull()
     })
 
-    it('SKIP_TENGU2アクションで天狗の2手目をスキップできる', () => {
+    it('should allow skipping tengu second move with SKIP_TENGU2 action', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -592,7 +592,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('天狗で連続2手移動して敵陣深くに進入できる', () => {
+    it('should allow tengu to penetrate deep into enemy territory with double move', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -635,7 +635,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('持ち駒としての天狗', () => {
-    it('取られた天狗を持ち駒として使用できる', () => {
+    it('should allow using captured tengu as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -674,7 +674,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(dropState.captured[1]).toHaveLength(0) // Removed from captured
     })
 
-    it('持ち駒から配置した天狗も通常通り2手移動できる', () => {
+    it('should allow dropped tengu to make double move normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -716,7 +716,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('CPUプレイヤーの天狗使用', () => {
-    it('CPUは天狗の2手移動を計画して実行できる', () => {
+    it('should allow CPU to plan and execute tengu double move', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -756,7 +756,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.board[3][2]?.type).toBe('tengu')
     })
 
-    it('CPUは天狗の2手目をスキップすることもできる', () => {
+    it('should allow CPU to skip tengu second move', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -786,7 +786,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒の天狗を盤面に配置できる', () => {
+    it('should allow CPU to place captured tengu on board', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -825,7 +825,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('コイの移動と進化', () => {
-    it('コイは前方1マスのみ移動できる', () => {
+    it('should allow koi to move only 1 square forward', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -856,7 +856,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('コイは前方の敵を取ることができる', () => {
+    it('should allow koi to capture enemy ahead', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -887,7 +887,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('tengu')
     })
 
-    it('プレイヤー1のコイが敵陣（0-1行目）に到達すると即座に龍に進化する', () => {
+    it('should immediately evolve player 1 koi to dragon when reaching enemy territory (rows 0-1)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -917,7 +917,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[1][0]?.player).toBe(1)
     })
 
-    it('プレイヤー2のコイが敵陣（4-5行目）に到達すると即座に龍に進化する', () => {
+    it('should immediately evolve player 2 koi to dragon when reaching enemy territory (rows 4-5)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -949,7 +949,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('龍の移動と特殊能力', () => {
-    it('龍は金将の動きで6方向に移動できる', () => {
+    it('should allow dragon to move in 6 directions like gold general', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -979,7 +979,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[2][2]).toBeNull()
     })
 
-    it('龍は取られるとコイに戻る', () => {
+    it('should revert dragon to koi when captured', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1009,7 +1009,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koi') // Reverted to koi
     })
 
-    it('龍は前1列の敵を全て取る特殊能力を使用できる', () => {
+    it('should allow dragon to use special ability to capture all enemies in front row', () => {
       const board: Board = [
         [null, null, null, null, null],
         [{ type: 'devil', player: 2, specialUsed: false }, null, { type: 'king', player: 2, specialUsed: false }, null, { type: 'angel', player: 2, specialUsed: false }],
@@ -1051,7 +1051,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.winner).toBe(1)
     })
 
-    it('龍の前列攻撃で龍を取るとコイに戻る', () => {
+    it('should revert dragon to koi when captured by dragon front row attack', () => {
       const board: Board = [
         [null, null, null, null, null],
         [{ type: 'dragon', player: 2, specialUsed: false }, null, null, null, null],
@@ -1089,7 +1089,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('持ち駒としてのコイと龍', () => {
-    it('取られたコイを持ち駒として使用できる', () => {
+    it('should allow using captured koi as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1125,7 +1125,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(dropState.captured[1]).toHaveLength(0)
     })
 
-    it('取られた龍はコイとして持ち駒になる', () => {
+    it('should revert captured dragon to koi in hand', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1155,7 +1155,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1][0].type).toBe('koi') // Reverts to koi
     })
 
-    it('持ち駒のコイを配置後に進化ゾーンまで移動すると進化する', () => {
+    it('should evolve dropped koi when moved to evolution zone', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1187,7 +1187,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('CPUプレイヤーのコイと龍使用', () => {
-    it('CPUはコイを前方に移動できる', () => {
+    it('should allow CPU to move koi forward', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
@@ -1221,7 +1221,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは龍を移動できる', () => {
+    it('should allow CPU to move dragon', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1255,7 +1255,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは龍の前列一括攻撃を使用できる', () => {
+    it('should allow CPU to use dragon front row batch attack', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1291,7 +1291,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のコイを盤面に配置できる', () => {
+    it('should allow CPU to place captured koi on board', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1328,7 +1328,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のコイを配置した後、通常通り移動と進化ができる', () => {
+    it('should allow CPU to move and evolve dropped koi normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1362,7 +1362,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('王（キング）の移動と特性', () => {
-    it('王は8方向全てに1マスずつ移動できる', () => {
+    it('should allow king to move 1 square in all 8 directions', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1393,7 +1393,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('王は敵の駒を取ることができる', () => {
+    it('should allow king to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
@@ -1424,7 +1424,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('王が取られるとゲームが即座に終了する', () => {
+    it('should immediately end game when king is captured', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
@@ -1457,7 +1457,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[0][2]?.player).toBe(1)
     })
 
-    it('王が取られるとゲームが終了し勝敗が決定する', () => {
+    it('should end game and determine winner when king is captured', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, { type: 'tengu', player: 1, specialUsed: false }, null, null, null],
@@ -1491,7 +1491,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.board[0][2]?.player).toBe(1)
     })
 
-    it('王は味方の駒には移動できない', () => {
+    it('should not allow king to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'dragon', player: 1, specialUsed: false }, null, null, null],
@@ -1524,7 +1524,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(1) // Turn not changed
     })
 
-    it('王は保護されている敵には移動できない', () => {
+    it('should not allow king to move to protected enemy', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'tengu', player: 2, specialUsed: false, protection: 3 }, null, null, null],
@@ -1557,7 +1557,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(1)
     })
 
-    it('王は盤面の隅では3方向にのみ移動できる', () => {
+    it('should allow king to move only 3 directions at board corner', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
@@ -1589,7 +1589,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('CPUプレイヤーの王使用', () => {
-    it('CPUは王を移動できる', () => {
+    it('should allow CPU to move king', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -1624,7 +1624,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUは王で敵の駒を取ることができる', () => {
+    it('should allow CPU to capture enemy piece with king', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, { type: 'koi', player: 1, specialUsed: false }, null, null],
@@ -1658,7 +1658,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUが王で敵の王を取るとゲームに勝利する', () => {
+    it('should win game when CPU captures enemy king with king', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
@@ -1693,7 +1693,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.board[1][2]?.player).toBe(2)
     })
 
-    it('CPUは王を危険なマスに移動させない（味方の駒がブロックしている場合）', () => {
+    it('should not move CPU king to dangerous square (when friendly piece blocks)', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, { type: 'dragon', player: 2, specialUsed: false }, null, null],
@@ -1726,7 +1726,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('王による勝利条件が正しく機能する（プレイヤー1）', () => {
+    it('should correctly apply king capture win condition (player 1)', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, { type: 'devil', player: 1, specialUsed: false }, null, null, null],
@@ -1757,7 +1757,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.winner).toBe(1)
     })
 
-    it('王による勝利条件が正しく機能する（プレイヤー2）', () => {
+    it('should correctly apply king capture win condition (player 2)', () => {
       const board: Board = [
         [null, { type: 'angel', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
@@ -1788,7 +1788,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.winner).toBe(2)
     })
 
-    it('ゲーム終了後は王を移動できない', () => {
+    it('should not allow moving king after game over', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -1822,7 +1822,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('デビルの移動と特殊能力', () => {
-    it('デビルは通常時に王の動きで移動できる', () => {
+    it('should allow devil to move like king normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1852,7 +1852,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('デビルは特殊モードでナイトの動きができる', () => {
+    it('should allow devil to move like knight in special mode', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1887,7 +1887,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2)
     })
 
-    it('デビルは特殊能力を使用後は再度使用できない', () => {
+    it('should not allow devil to use special ability again after use', () => {
       const board: Board = [
         [null, { type: 'devil', player: 1, specialUsed: true }, null, null, null],
         [null, null, null, null, null],
@@ -1923,7 +1923,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('エンジェルの移動と特殊能力', () => {
-    it('エンジェルは通常時にナイトの動きで移動できる', () => {
+    it('should allow angel to move like knight normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1953,7 +1953,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('エンジェルは特殊モードで王の動きができる', () => {
+    it('should allow angel to move like king in special mode', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -1988,7 +1988,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2)
     })
 
-    it('エンジェルは特殊能力を使用後は再度使用できない', () => {
+    it('should not allow angel to use special ability again after use', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'angel', player: 1, specialUsed: true }, null, null, null],
@@ -2024,7 +2024,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('ウィッチの移動とスワップ能力', () => {
-    it('ウィッチは王の動きで移動できる', () => {
+    it('should allow witch to move like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2053,7 +2053,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('ウィッチは味方の駒と位置を入れ替えることができる', () => {
+    it('should allow witch to swap positions with friendly piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2088,7 +2088,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2)
     })
 
-    it('ウィッチスワップ中に他のマスをクリックするとキャンセルされる', () => {
+    it('should cancel witch swap when clicking other cell during swap', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2121,7 +2121,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('吸血鬼の移動と防御能力', () => {
-    it('吸血鬼は王の動きで移動できる', () => {
+    it('should allow vampire to move like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2150,7 +2150,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('吸血鬼は防御シールドを発動できる（2ターン保護）', () => {
+    it('should allow vampire to activate defense shield (2 turn protection)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2182,7 +2182,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.selectedPos).toBeNull()
     })
 
-    it('吸血鬼は特殊能力を既に使用している場合は防御できない', () => {
+    it('should not allow vampire to defend if special ability already used', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2213,7 +2213,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('ゴーストの移動と復活能力', () => {
-    it('ゴーストはナイトの動きで移動できる', () => {
+    it('should allow ghost to move like knight', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2243,7 +2243,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('ゴーストは取られると元の持ち主の復活池に入る', () => {
+    it('should add ghost to original owner revival pool when captured', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2274,7 +2274,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1]).toHaveLength(0) // Not in captured, in revivals
     })
 
-    it('復活池のゴーストを盤面に配置できる', () => {
+    it('should allow placing ghost from revival pool on board', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2312,7 +2312,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('スケルトンの移動と復活能力', () => {
-    it('スケルトンは王の動きで移動できる', () => {
+    it('should allow skeleton to move like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2341,7 +2341,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('スケルトンは取られると元の持ち主の復活池に入る', () => {
+    it('should add skeleton to original owner revival pool when captured', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2372,7 +2372,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.captured[1]).toHaveLength(0)
     })
 
-    it('復活池のスケルトンを盤面に配置できる', () => {
+    it('should allow placing skeleton from revival pool on board', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2410,7 +2410,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('エルフの移動と覚醒能力', () => {
-    it('エルフは王の動きで移動できる', () => {
+    it('should allow elf to move like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2439,7 +2439,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('エルフは覚醒してハイエルフになれる', () => {
+    it('should allow elf to awaken into high-elf', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2470,7 +2470,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2) // Turn ends
     })
 
-    it('エルフは特殊能力を既に使用している場合は覚醒できない', () => {
+    it('should not allow elf awakening if special ability already used', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2499,7 +2499,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState).toEqual(state) // State unchanged
     })
 
-    it('ハイエルフはクイーンの動きで複数マス移動できる', () => {
+    it('should allow high-elf to move multiple squares like queen', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2529,7 +2529,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(newState.turn).toBe(2)
     })
 
-    it('ハイエルフは取られるとエルフに戻る', () => {
+    it('should revert high-elf to elf when captured', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2561,7 +2561,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('持ち駒としてのモンスター使用', () => {
-    it('取られたデビルを持ち駒として使用できる', () => {
+    it('should allow using captured devil as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2594,7 +2594,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[1]).toHaveLength(0)
     })
 
-    it('取られたエンジェルを持ち駒として使用できる', () => {
+    it('should allow using captured angel as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2626,7 +2626,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[2]).toHaveLength(0)
     })
 
-    it('取られたウィッチを持ち駒として使用できる', () => {
+    it('should allow using captured witch as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2657,7 +2657,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[3][3]?.player).toBe(1)
     })
 
-    it('取られた吸血鬼を持ち駒として使用できる', () => {
+    it('should allow using captured vampire as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2688,7 +2688,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.board[1][1]?.player).toBe(2)
     })
 
-    it('取られたエルフを持ち駒として使用できる', () => {
+    it('should allow using captured elf as hand piece', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2721,7 +2721,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('CPUプレイヤーのモンスター使用', () => {
-    it('CPUはデビルを移動できる', () => {
+    it('should allow CPU to move devil', () => {
       const board: Board = [
         [null, null, { type: 'devil', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -2751,7 +2751,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはデビルの特殊能力（ナイト移動）を使用できる', () => {
+    it('should allow CPU to use devil special ability (knight move)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2787,7 +2787,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはデビルの特殊能力を使用後に再度有効化できない', () => {
+    it('should not allow CPU to reactivate devil special ability after use', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2821,7 +2821,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2)
     })
 
-    it('CPUはエンジェルを移動できる', () => {
+    it('should allow CPU to move angel', () => {
       const board: Board = [
         [null, null, { type: 'angel', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -2852,7 +2852,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはエンジェルの特殊能力（王移動）を使用できる', () => {
+    it('should allow CPU to use angel special ability (king move)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2884,7 +2884,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUはエンジェルの特殊能力を使用後に再度有効化できない', () => {
+    it('should not allow CPU to reactivate angel special ability after use', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -2918,7 +2918,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(2)
     })
 
-    it('CPUはウィッチを移動できる', () => {
+    it('should allow CPU to move witch', () => {
       const board: Board = [
         [null, null, { type: 'witch', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -2948,7 +2948,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはウィッチのスワップ能力を使用できる', () => {
+    it('should allow CPU to use witch swap ability', () => {
       const board: Board = [
         [null, null, { type: 'witch', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -2980,7 +2980,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUは吸血鬼を移動できる', () => {
+    it('should allow CPU to move vampire', () => {
       const board: Board = [
         [null, null, { type: 'vampire', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -3010,7 +3010,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはエルフを移動できる', () => {
+    it('should allow CPU to move elf', () => {
       const board: Board = [
         [null, null, { type: 'elf', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -3040,7 +3040,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(cpuState.turn).toBe(1)
     })
 
-    it('CPUはエルフを覚醒させることができる', () => {
+    it('should allow CPU to awaken elf', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -3070,7 +3070,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.turn).toBe(1)
     })
 
-    it('CPUは持ち駒のモンスターを盤面に配置できる', () => {
+    it('should allow CPU to place captured monsters on board', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -3102,7 +3102,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.captured[2]).toHaveLength(0)
     })
 
-    it('CPUは復活池のゴースト/スケルトンを配置できる', () => {
+    it('should allow CPU to place ghost/skeleton from revival pool', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -3137,7 +3137,7 @@ describe('ゲームロジック - Reducer', () => {
   })
 
   describe('投了（RESIGN）', () => {
-    it('プレイヤーが投了するとゲームが終了し相手が勝者になる', () => {
+    it('should end game and make opponent winner when player resigns', () => {
       let state = createInitialGameState()
 
       // Player 1 resigns
@@ -3147,7 +3147,7 @@ describe('ゲームロジック - Reducer', () => {
       expect(state.winner).toBe(2) // Player 2 wins
     })
 
-    it('プレイヤー2が投了するとプレイヤー1が勝者になる', () => {
+    it('should make player 1 winner when player 2 resigns', () => {
       let state = createInitialGameState()
       state.turn = 2
 

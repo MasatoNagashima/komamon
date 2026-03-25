@@ -2,9 +2,9 @@ import { describe, it, expect } from 'bun:test'
 import { getCpuActions } from './cpu'
 import type { Board, GameState } from './types'
 
-describe('CPUプレイヤーの思考', () => {
-  describe('王手の認識と回避', () => {
-    it('CPUは自分の王が王手されている時に逃げる手を選ぶ', () => {
+describe('CPU Player Logic', () => {
+  describe('Check Recognition and Evasion', () => {
+    it('should choose escape move when CPU king is in check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -39,7 +39,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは王を危険なマスに移動させない', () => {
+    it('should not move king to dangerous squares', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -73,7 +73,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[0].type).toBeDefined()
     })
 
-    it('CPUは王手をかける手を優先する', () => {
+    it('should prioritize moves that put opponent king in check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -108,7 +108,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは王を取れる時は必ず取る', () => {
+    it('should always capture king when possible', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, { type: 'tengu', player: 2, specialUsed: false }, null, null],
@@ -147,8 +147,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('吸血鬼の防御能力使用', () => {
-    it('CPUは脅威下の吸血鬼に防御シールドを発動する', () => {
+  describe('Vampire Protection Ability', () => {
+    it('should activate protection shield for vampire under threat', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -182,7 +182,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(hasProtectAction || hasMoveAction).toBe(true)
     })
 
-    it('CPUは吸血鬼のスキル発動後に同じターンで別の駒を動かせる', () => {
+    it('should be able to move other pieces in same turn after vampire skill activation', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -215,8 +215,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('駒の打ち込みと王手', () => {
-    it('CPUは持ち駒を使える', () => {
+  describe('Piece Dropping and Check', () => {
+    it('should be able to use captured pieces', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -249,7 +249,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(hasDropAction).toBe(true)
     })
 
-    it('CPUはコイを持ち駒として使える', () => {
+    it('should be able to use koi as captured piece', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -289,7 +289,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは持ち駒を打って王手をかける', () => {
+    it('should drop captured piece to put opponent king in check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -321,7 +321,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[0].type).toBe('SELECT_DROP')
     })
 
-    it('CPUは自分の王が王手される打ち込みはしない', () => {
+    it('should not drop piece that would put own king in check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -354,8 +354,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('天狗の2手移動と王手回避', () => {
-    it('CPUは天狗の2手目で王手を避ける', () => {
+  describe('Tengu Double Move and Check Evasion', () => {
+    it('should avoid check on tengu second move', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -386,8 +386,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('複雑な局面での判断', () => {
-    it('CPUは王手を避けつつ攻撃的な手を選ぶ', () => {
+  describe('Complex Position Decisions', () => {
+    it('should choose aggressive moves while avoiding check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -417,7 +417,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUは複数の駒がある場合に最善手を選ぶ', () => {
+    it('should choose best move when multiple pieces are available', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -449,8 +449,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('特殊能力と王手', () => {
-    it('CPUはデビルの特殊能力で王手をかける', () => {
+  describe('Special Abilities and Check', () => {
+    it('should use devil special ability to put king in check', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -480,7 +480,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUは龍の前列攻撃で複数の敵を取る', () => {
+    it('should use dragon front row attack to capture multiple enemies', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -513,8 +513,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('駒の価値判断', () => {
-    it('CPUは価値の高い駒を取ることを優先する', () => {
+  describe('Piece Value Assessment', () => {
+    it('should prioritize capturing high-value pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 1, specialUsed: false }, null, { type: 'devil', player: 1, specialUsed: false }, null],
@@ -549,7 +549,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUはコイの進化を優先する', () => {
+    it('should prioritize koi evolution', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -585,8 +585,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('特殊能力による脅威の認識', () => {
-    it('CPUは龍の前列攻撃範囲に駒を置かない（または低評価する）', () => {
+  describe('Threat Recognition by Special Abilities', () => {
+    it('should not place pieces in dragon front row attack range (or rate it low)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -622,7 +622,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは相手の龍の前列攻撃範囲から駒を避難させる', () => {
+    it('should evacuate pieces from opponent dragon front row attack range', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -653,7 +653,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[0].type).toBe('CELL_CLICK')
     })
 
-    it('CPUは価値の高い駒を龍の前列攻撃範囲に移動させない', () => {
+    it('should not move high-value pieces into dragon front row attack range', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -691,7 +691,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUは自分の龍を前列攻撃範囲内の敵に向けて配置する', () => {
+    it('should position own dragon to target enemies in front row attack range', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -722,7 +722,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはゴースト/スケルトンを取っても復活されることを理解している', () => {
+    it('should understand ghost/skeleton will revive after capture', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'ghost', player: 1, specialUsed: false }, null, null],
@@ -753,7 +753,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUは既に復活能力を使用したゴースト/スケルトンは通常通り取る', () => {
+    it('should capture ghost/skeleton normally if revival ability already used', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'ghost', player: 1, specialUsed: false, revivalUsed: true }, null, null],
@@ -783,7 +783,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions.length).toBeGreaterThan(0)
     })
 
-    it('CPUはエンジェルの特殊能力（王の動き）で王が取られる脅威を認識する', () => {
+    it('should recognize threat of king capture by angel special ability (king move)', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, { type: 'angel', player: 1, specialUsed: false }, null],
@@ -826,7 +826,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUはデビルの特殊能力（ナイトの動き）で王が取られる脅威を認識する', () => {
+    it('should recognize threat of king capture by devil special ability (knight move)', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -869,8 +869,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('詰み（チェックメイト）の認識', () => {
-    it('CPUは詰みの状態で投了する', () => {
+  describe('Checkmate Recognition', () => {
+    it('should resign when in checkmate', () => {
       // King in check with no escape
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
@@ -902,7 +902,7 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[0].type).toBe('RESIGN')
     })
 
-    it('CPUは王手されていても逃げ道があれば投了しない', () => {
+    it('should not resign when in check if escape moves exist', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -934,8 +934,8 @@ describe('CPUプレイヤーの思考', () => {
     })
   })
 
-  describe('デビル/エンジェルの特殊能力制限', () => {
-    it('CPUはデビルの特殊能力を1回しか使えない', () => {
+  describe('Devil/Angel Special Ability Limitations', () => {
+    it('should only be able to use devil special ability once', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
@@ -987,7 +987,7 @@ describe('CPUプレイヤーの思考', () => {
       }
     })
 
-    it('CPUはエンジェルの特殊能力を1回しか使えない', () => {
+    it('should only be able to use angel special ability once', () => {
       const board: Board = [
         [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
         [null, null, null, null, null],
