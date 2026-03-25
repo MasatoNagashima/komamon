@@ -164,22 +164,15 @@ function simulateMove(board: Board, from: Position, to: Position): Board {
   return b
 }
 
-function pickBest(options: ScoredOption[]): GameAction[] {
-  if (options.length === 0) return []
-  let best = options[0]
-  for (const opt of options) {
-    if (opt.score > best.score) best = opt
-  }
-  return best.actions
-}
-
-export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameAction[] {
+// Evaluate all board piece moves including special abilities
+function evaluateBoardMoves(
+  cpuPlayer: PlayerNum,
+  board: Board,
+  enemyKing: Position | null,
+  inCheck: boolean,
+): ScoredOption[] {
   const options: ScoredOption[] = []
-  const board = state.board
-  const enemyKing = findEnemyKing(board, cpuPlayer)
-  const inCheck = isInCheck(board, cpuPlayer)
 
-  // ── Board piece moves ────────────────────────────────────────────────────
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const piece = board[r][c]
@@ -444,8 +437,19 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
     }
   }
 
-  // ── Drop captured pieces ─────────────────────────────────────────────────
+  return options
+}
+
+// Evaluate dropping captured pieces onto the board
+function evaluateDrops(
+  state: GameState,
+  cpuPlayer: PlayerNum,
+  board: Board,
+  enemyKing: Position | null,
+): ScoredOption[] {
+  const options: ScoredOption[] = []
   const capturedPieces = state.captured[cpuPlayer]
+
   if (capturedPieces.length > 0) {
     const emptyCells: Position[] = []
     for (let r = 0; r < ROWS; r++) {
@@ -499,8 +503,19 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
     }
   }
 
-  // ── Revive Ghost pieces ─────────────────────────────────────────────────
+  return options
+}
+
+// Evaluate reviving Ghost/Skeleton pieces
+function evaluateRevivals(
+  state: GameState,
+  cpuPlayer: PlayerNum,
+  board: Board,
+  enemyKing: Position | null,
+): ScoredOption[] {
+  const options: ScoredOption[] = []
   const revivalPieces = state.revivals[cpuPlayer]
+
   if (revivalPieces.length > 0) {
     const emptyCells: Position[] = []
     for (let r = 0; r < ROWS; r++) {
@@ -541,7 +556,32 @@ export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameActio
     }
   }
 
-  const bestActions = pickBest(options)
+  return options
+}
+
+// Select the best option from scored options
+function selectBestOption(options: ScoredOption[]): GameAction[] {
+  if (options.length === 0) return []
+  let best = options[0]
+  for (const opt of options) {
+    if (opt.score > best.score) best = opt
+  }
+  return best.actions
+}
+
+export function getCpuActions(state: GameState, cpuPlayer: PlayerNum): GameAction[] {
+  const board = state.board
+  const enemyKing = findEnemyKing(board, cpuPlayer)
+  const inCheck = isInCheck(board, cpuPlayer)
+
+  // Collect all possible moves
+  const options: ScoredOption[] = [
+    ...evaluateBoardMoves(cpuPlayer, board, enemyKing, inCheck),
+    ...evaluateDrops(state, cpuPlayer, board, enemyKing),
+    ...evaluateRevivals(state, cpuPlayer, board, enemyKing),
+  ]
+
+  const bestActions = selectBestOption(options)
 
   // If no legal moves and in check, CPU is in checkmate - resign
   if (bestActions.length === 0 && inCheck) {
