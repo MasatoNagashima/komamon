@@ -46,10 +46,10 @@ export function App() {
     await startMatchmaking()
   }
 
-  // マッチング完了時の処理
+  // Handle matchmaking completion
   useEffect(() => {
     if (matched && matchedRoom && view === 'matchmaking') {
-      // マッチング成功 - ルームに参加（room match と同じフローを使用）
+      // Matchmaking success - join the room (using same flow as room match)
       // Use the same code path as room match by fetching room through joinRoomById
       joinRoomById(matchedRoom.id).then((room) => {
         if (room) {
@@ -59,7 +59,7 @@ export function App() {
         }
       })
     } else if (!searching && !matched && view === 'matchmaking') {
-      // タイムアウト（10秒経過）- CPU 対戦へ
+      // Timeout (10 seconds elapsed) - fallback to CPU game
       setView('cpu-game')
     }
   }, [matched, matchedRoom, searching, view, joinRoomById])
