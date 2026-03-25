@@ -1,29 +1,29 @@
 import { describe, it, expect } from 'bun:test'
 import { ROWS, COLS, KING_DIRS, KNIGHT_MOVES, GOLD_DIRS_P1, GOLD_DIRS_P2, PIECE_INFO } from './constants'
 
-describe('ゲーム定数', () => {
-  describe('盤面サイズ', () => {
-    it('正しい盤面サイズを持つ', () => {
+describe('Game Constants', () => {
+  describe('Board Size', () => {
+    it('should have correct board dimensions', () => {
       expect(ROWS).toBe(6)
       expect(COLS).toBe(5)
     })
   })
 
-  describe('移動方向', () => {
-    it('王は8方向に移動できる', () => {
+  describe('Movement Directions', () => {
+    it('should allow king to move in 8 directions', () => {
       expect(KING_DIRS).toHaveLength(8)
     })
 
-    it('ナイトは8つの移動候補を持つ', () => {
+    it('should have 8 knight move options', () => {
       expect(KNIGHT_MOVES).toHaveLength(8)
     })
 
-    it('金将は6方向に移動できる', () => {
+    it('should allow gold general to move in 6 directions', () => {
       expect(GOLD_DIRS_P1).toHaveLength(6)
       expect(GOLD_DIRS_P2).toHaveLength(6)
     })
 
-    it('金将は先手と後手で前方向が逆になる', () => {
+    it('should have opposite forward directions for player 1 and player 2 gold generals', () => {
       // P1 moves up (negative row)
       const p1Forward = GOLD_DIRS_P1.filter(([dr]) => dr === -1)
       expect(p1Forward.length).toBeGreaterThan(0)
@@ -34,8 +34,8 @@ describe('ゲーム定数', () => {
     })
   })
 
-  describe('駒情報', () => {
-    it('全ての駒タイプの情報を持つ', () => {
+  describe('Piece Information', () => {
+    it('should have information for all piece types', () => {
       const requiredPieces = [
         'king',
         'devil',
@@ -58,20 +58,20 @@ describe('ゲーム定数', () => {
       })
     })
 
-    it('王の名前はキングである', () => {
+    it('should have king named as キング', () => {
       expect(PIECE_INFO.king.name).toBe('キング')
       expect(PIECE_INFO.king.nameP2).toBe('キング')
     })
 
-    it('各駒は一意なアイコンを持つ', () => {
+    it('should have unique icons for each piece', () => {
       const icons = Object.values(PIECE_INFO).map(info => info.icon)
       const uniqueIcons = new Set(icons)
       expect(uniqueIcons.size).toBe(icons.length)
     })
   })
 
-  describe('移動パターン', () => {
-    it('王の移動方向には周囲8マスが全て含まれる', () => {
+  describe('Movement Patterns', () => {
+    it('should include all 8 surrounding squares in king directions', () => {
       const expected = [
         [-1, -1], [-1, 0], [-1, 1],
         [0, -1], [0, 1],
@@ -84,7 +84,7 @@ describe('ゲーム定数', () => {
       })
     })
 
-    it('ナイトの移動はL字型である（2+1または1+2）', () => {
+    it('should have L-shaped knight moves (2+1 or 1+2)', () => {
       KNIGHT_MOVES.forEach(([dr, dc]) => {
         const absRow = Math.abs(dr)
         const absCol = Math.abs(dc)

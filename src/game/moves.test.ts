@@ -2,15 +2,15 @@ import { describe, it, expect } from 'bun:test'
 import { inBounds, isFriend, isEnemy, isProtected, kingMoves, getValidMoves } from './moves'
 import type { Board } from './types'
 
-describe('移動ユーティリティ関数', () => {
+describe('Move Utility Functions', () => {
   describe('inBounds', () => {
-    it('有効な位置に対してtrueを返す', () => {
+    it('should return true for valid positions', () => {
       expect(inBounds(0, 0)).toBe(true)
       expect(inBounds(2, 2)).toBe(true)
       expect(inBounds(5, 4)).toBe(true) // Board is 6x5
     })
 
-    it('範囲外の位置に対してfalseを返す', () => {
+    it('should return false for out of bounds positions', () => {
       expect(inBounds(-1, 0)).toBe(false)
       expect(inBounds(0, -1)).toBe(false)
       expect(inBounds(6, 0)).toBe(false) // Row 6 is out of bounds (0-5)
@@ -28,17 +28,17 @@ describe('移動ユーティリティ関数', () => {
       [null, null, null, null, { type: 'king', player: 2, specialUsed: false }],
     ]
 
-    it('駒がプレイヤーのものである場合trueを返す', () => {
+    it('should return true when piece belongs to player', () => {
       expect(isFriend(board, 0, 0, 1)).toBe(true)
       expect(isFriend(board, 5, 4, 2)).toBe(true)
     })
 
-    it('駒が相手プレイヤーのものである場合falseを返す', () => {
+    it('should return false when piece belongs to opponent', () => {
       expect(isFriend(board, 0, 0, 2)).toBe(false)
       expect(isFriend(board, 5, 4, 1)).toBe(false)
     })
 
-    it('空のマスに対してfalseを返す', () => {
+    it('should return false for empty cells', () => {
       expect(isFriend(board, 1, 1, 1)).toBe(false)
     })
   })
@@ -53,22 +53,22 @@ describe('移動ユーティリティ関数', () => {
       [null, null, null, null, { type: 'king', player: 2, specialUsed: false }],
     ]
 
-    it('駒が相手プレイヤーのものである場合trueを返す', () => {
+    it('should return true when piece belongs to opponent', () => {
       expect(isEnemy(board, 0, 0, 2)).toBe(true)
       expect(isEnemy(board, 5, 4, 1)).toBe(true)
     })
 
-    it('駒が自分のものである場合falseを返す', () => {
+    it('should return false when piece belongs to player', () => {
       expect(isEnemy(board, 0, 0, 1)).toBe(false)
     })
 
-    it('空のマスに対してfalseを返す', () => {
+    it('should return false for empty cells', () => {
       expect(isEnemy(board, 1, 1, 1)).toBe(false)
     })
   })
 
   describe('isProtected', () => {
-    it('保護されている駒に対してtrueを返す', () => {
+    it('should return true for protected pieces', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false, protection: 1 }, null, null, null, null],
         [null, null, null, null, null],
@@ -80,7 +80,7 @@ describe('移動ユーティリティ関数', () => {
       expect(isProtected(board, 0, 0)).toBe(true)
     })
 
-    it('保護されていない駒に対してfalseを返す', () => {
+    it('should return false for unprotected pieces', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
@@ -91,7 +91,7 @@ describe('移動ユーティリティ関数', () => {
       expect(isProtected(board, 0, 0)).toBe(false)
     })
 
-    it('空のマスに対してfalseを返す', () => {
+    it('should return false for empty cells', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -104,7 +104,7 @@ describe('移動ユーティリティ関数', () => {
   })
 
   describe('kingMoves', () => {
-    it('空の盤面中央にいる王は8方向全てに移動できる', () => {
+    it('should allow king in center of empty board to move in all 8 directions', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -117,7 +117,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('味方の駒には移動できない', () => {
+    it('should not allow moving to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'dragon', player: 1, specialUsed: false }, null, null, null],
@@ -130,7 +130,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('敵の駒を取ることができる', () => {
+    it('should allow capturing enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'dragon', player: 2, specialUsed: false }, null, null, null],
@@ -144,7 +144,7 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('保護されている駒には移動できない', () => {
+    it('should not allow moving to protected pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'dragon', player: 2, specialUsed: false, protection: 1 }, null, null, null],
@@ -158,8 +158,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('天狗の移動', () => {
-    it('空の盤面中央にいる天狗は8方向全てに移動できる', () => {
+  describe('Tengu Movement', () => {
+    it('should allow tengu in center of empty board to move in all 8 directions', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -172,7 +172,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('天狗は味方の駒には移動できない', () => {
+    it('should not allow tengu to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 1, specialUsed: false }, null, null, null],
@@ -186,7 +186,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('天狗は敵の駒を取ることができる', () => {
+    it('should allow tengu to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
@@ -201,7 +201,7 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('天狗は保護されている駒には移動できない', () => {
+    it('should not allow tengu to move to protected pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false, protection: 1 }, null, null, null],
@@ -215,7 +215,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('天狗の2手目（noCapture指定）では取れる駒があっても取れない', () => {
+    it('should not allow tengu to capture on second move (noCapture specified)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
@@ -235,7 +235,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('天狗の2手目は空のマスにのみ移動できる', () => {
+    it('should allow tengu second move only to empty cells', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -253,7 +253,7 @@ describe('移動ユーティリティ関数', () => {
       })
     })
 
-    it('天狗は盤面端では移動可能マスが少なくなる', () => {
+    it('should have fewer valid moves when tengu is at board edge', () => {
       const board: Board = [
         [null, null, null, null, { type: 'tengu', player: 1, specialUsed: false }],
         [null, null, null, null, null],
@@ -268,8 +268,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('コイの移動', () => {
-    it('プレイヤー1のコイは前方（上方向）1マスのみ移動できる', () => {
+  describe('Koi Movement', () => {
+    it('should allow player 1 koi to move only 1 square forward (upward)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -284,7 +284,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].col).toBe(0)
     })
 
-    it('プレイヤー2のコイは前方（下方向）1マスのみ移動できる', () => {
+    it('should allow player 2 koi to move only 1 square forward (downward)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -299,7 +299,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].col).toBe(0)
     })
 
-    it('コイは前方に味方の駒がある場合は移動できない', () => {
+    it('should not allow koi to move when friendly piece is ahead', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -312,7 +312,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(0)
     })
 
-    it('コイは前方の敵を取ることができる', () => {
+    it('should allow koi to capture enemy ahead', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -326,7 +326,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves[0].capture).toBe(true)
     })
 
-    it('コイは保護されている敵には移動できない', () => {
+    it('should not allow koi to move to protected enemy', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -339,7 +339,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(0)
     })
 
-    it('コイは盤面端に到達すると移動できない', () => {
+    it('should not allow koi to move when it reaches board edge', () => {
       const board: Board = [
         [{ type: 'koi', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
@@ -358,8 +358,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('龍の移動', () => {
-    it('龍は金将のように6方向に移動できる（プレイヤー1）', () => {
+  describe('Dragon Movement', () => {
+    it('should allow dragon to move in 6 directions like gold general (player 1)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -373,7 +373,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(6)
     })
 
-    it('龍は味方の駒には移動できない', () => {
+    it('should not allow dragon to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
@@ -387,7 +387,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('龍は敵の駒を取ることができる', () => {
+    it('should allow dragon to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
@@ -402,7 +402,7 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('龍は保護されている駒には移動できない', () => {
+    it('should not allow dragon to move to protected pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'devil', player: 2, specialUsed: false, protection: 1 }, null, null, null],
@@ -416,7 +416,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('プレイヤー1の龍は後方斜めには移動できない', () => {
+    it('should not allow player 1 dragon to move diagonally backward', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -433,7 +433,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasBackRight).toBe(false)
     })
 
-    it('プレイヤー2の龍は後方斜めには移動できない', () => {
+    it('should not allow player 2 dragon to move diagonally backward', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -451,8 +451,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('王（キング）の移動', () => {
-    it('王は8方向全てに1マスずつ移動できる', () => {
+  describe('King Movement', () => {
+    it('should allow king to move 1 square in all 8 directions', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -476,7 +476,7 @@ describe('移動ユーティリティ関数', () => {
       })
     })
 
-    it('王は味方の駒には移動できない', () => {
+    it('should not allow king to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 1, specialUsed: false }, { type: 'devil', player: 1, specialUsed: false }, null, null],
@@ -495,7 +495,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves.length).toBeGreaterThan(0)
     })
 
-    it('王は敵の駒を取ることができる', () => {
+    it('should allow king to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
@@ -510,7 +510,7 @@ describe('移動ユーティリティ関数', () => {
       expect(captureMove?.capture).toBe(true)
     })
 
-    it('王は保護されている敵には移動できない', () => {
+    it('should not allow king to move to protected enemy', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 2, specialUsed: false, protection: 2 }, null, null, null],
@@ -524,7 +524,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('王は盤面端では移動可能マスが少なくなる', () => {
+    it('should have fewer valid moves when king is at board edge', () => {
       const board: Board = [
         [{ type: 'king', player: 1, specialUsed: false }, null, null, null, null],
         [null, null, null, null, null],
@@ -538,7 +538,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(3)
     })
 
-    it('プレイヤー1の王とプレイヤー2の王は同じ移動パターンを持つ', () => {
+    it('should have same movement pattern for both player 1 and player 2 kings', () => {
       const boardP1: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -562,8 +562,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('デビルの移動', () => {
-    it('デビルは通常時に王と同じ8方向に移動できる', () => {
+  describe('Devil Movement', () => {
+    it('should allow devil to move in 8 directions like king normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -576,7 +576,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('デビルは特殊能力使用時にナイトの動きができる', () => {
+    it('should allow devil to move like knight when using special ability', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -598,7 +598,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('デビルは特殊能力を既に使用している場合はナイト移動できない', () => {
+    it('should not allow devil knight move if special ability already used', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -616,8 +616,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('エンジェルの移動', () => {
-    it('エンジェルは通常時にナイトの動きができる', () => {
+  describe('Angel Movement', () => {
+    it('should allow angel to move like knight normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -634,7 +634,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('エンジェルは特殊能力使用時に王の動きができる', () => {
+    it('should allow angel to move like king when using special ability', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -656,7 +656,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasAdjacentMove).toBe(true)
     })
 
-    it('エンジェルは特殊能力を既に使用している場合は王移動できない', () => {
+    it('should not allow angel king move if special ability already used', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -674,8 +674,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ウィッチの移動', () => {
-    it('ウィッチは王と同じ8方向に移動できる', () => {
+  describe('Witch Movement', () => {
+    it('should allow witch to move in 8 directions like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -688,7 +688,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('ウィッチは味方の駒には移動できない', () => {
+    it('should not allow witch to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'koi', player: 1, specialUsed: false }, null, null, null],
@@ -702,7 +702,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ウィッチは敵の駒を取ることができる', () => {
+    it('should allow witch to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'dragon', player: 2, specialUsed: false }, null, null, null],
@@ -718,8 +718,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('吸血鬼の移動', () => {
-    it('吸血鬼は王と同じ8方向に移動できる', () => {
+  describe('Vampire Movement', () => {
+    it('should allow vampire to move in 8 directions like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -732,7 +732,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('吸血鬼は味方の駒には移動できない', () => {
+    it('should not allow vampire to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'tengu', player: 1, specialUsed: false }, null, null, null],
@@ -746,7 +746,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('吸血鬼は敵の駒を取ることができる', () => {
+    it('should allow vampire to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'devil', player: 2, specialUsed: false }, null, null, null],
@@ -762,8 +762,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('ゴーストの移動', () => {
-    it('ゴーストはナイトの動きができる', () => {
+  describe('Ghost Movement', () => {
+    it('should allow ghost to move like knight', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -780,7 +780,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasKnightMove).toBe(true)
     })
 
-    it('ゴーストは味方の駒には移動できない', () => {
+    it('should not allow ghost to move to friendly pieces', () => {
       const board: Board = [
         [null, { type: 'king', player: 1, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
@@ -794,7 +794,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ゴーストは敵の駒を取ることができる', () => {
+    it('should allow ghost to capture enemy pieces', () => {
       const board: Board = [
         [null, { type: 'koi', player: 2, specialUsed: false }, null, null, null],
         [null, null, null, null, null],
@@ -810,8 +810,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('スケルトンの移動', () => {
-    it('スケルトンは王と同じ8方向に移動できる', () => {
+  describe('Skeleton Movement', () => {
+    it('should allow skeleton to move in 8 directions like king', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -824,7 +824,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('スケルトンは味方の駒には移動できない', () => {
+    it('should not allow skeleton to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'witch', player: 1, specialUsed: false }, null, null, null],
@@ -838,7 +838,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('スケルトンは敵の駒を取ることができる', () => {
+    it('should allow skeleton to capture enemy pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'tengu', player: 2, specialUsed: false }, null, null, null],
@@ -854,8 +854,8 @@ describe('移動ユーティリティ関数', () => {
     })
   })
 
-  describe('エルフの移動', () => {
-    it('エルフは通常時に王と同じ8方向に移動できる', () => {
+  describe('Elf Movement', () => {
+    it('should allow elf to move in 8 directions like king normally', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -868,7 +868,7 @@ describe('移動ユーティリティ関数', () => {
       expect(moves).toHaveLength(8)
     })
 
-    it('エルフは味方の駒には移動できない', () => {
+    it('should not allow elf to move to friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, { type: 'vampire', player: 1, specialUsed: false }, null, null, null],
@@ -882,7 +882,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMove).toBe(false)
     })
 
-    it('ハイエルフはクイーンの動きができる（直線上を複数マス移動可能）', () => {
+    it('should allow high-elf to move like queen (multiple squares in straight lines)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, null, null, null],
@@ -901,7 +901,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasLongMove).toBe(true)
     })
 
-    it('ハイエルフは味方の駒で進路が遮られる', () => {
+    it('should block high-elf path by friendly pieces', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'koi', player: 1, specialUsed: false }, null, null],
@@ -919,7 +919,7 @@ describe('移動ユーティリティ関数', () => {
       expect(hasMoveToKoi).toBe(false)
     })
 
-    it('ハイエルフは敵の駒で進路が遮られる（取ることはできる）', () => {
+    it('should block high-elf path by enemy pieces (but can capture)', () => {
       const board: Board = [
         [null, null, null, null, null],
         [null, null, { type: 'koi', player: 2, specialUsed: false }, null, null],
