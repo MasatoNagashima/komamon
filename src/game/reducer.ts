@@ -166,6 +166,237 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   return { ...state, board, captured: newCaptured, revivals: newRevivals, over, winner }
 }
 
+// ─── Action Handlers ─────────────────────────────────────────────────────────
+
+function handleSyncState(action: Extract<GameAction, { type: 'SYNC_STATE' }>): GameState {
+  return { ...action.payload }
+}
+
+function handleCellClick(state: GameState, action: Extract<GameAction, { type: 'CELL_CLICK' }>): GameState {
+  const { row, col } = action
+
+  // ── tengu2 phase ──────────────────────────────────────────────────────
+  if (state.phase === 'tengu2' && state.selectedPos) {
+    // Second move: noCapture moves only
+    const moves = getValidMoves(state.board, state.selectedPos, { noCapture: true })
+    const move = moves.find(m => m.row === row && m.col === col)
+    if (move) {
+      const next = applyMove(state, state.selectedPos, { row, col })
+      return endTurn(next)
+    }
+    // Click Tengu itself = skip second move
+    if (row === state.selectedPos.row && col === state.selectedPos.col) {
+      return endTurn(state)
+    }
+    return state
+  }
+
+  // ── witch-swap phase ──────────────────────────────────────────────────
+  if (state.phase === 'witch-swap' && state.selectedPos) {
+    const witchPos = state.selectedPos
+    const targets = getFriendlyPositions(state.board, state.turn, witchPos)
+    const isTarget = targets.some(t => t.row === row && t.col === col)
+    if (isTarget) {
+      const board = cloneBoard(state.board)
+      const a = board[witchPos.row][witchPos.col]
+      const b = board[row][col]
+      board[witchPos.row][witchPos.col] = b
+      board[row][col] = a
+      return endTurn({ ...state, board })
+    }
+    // Cancel swap on any other click
+    return { ...state, phase: 'select', selectedPos: null }
+  }
+
+  // ── drop phase ─────────────────────────────────────────────────────────
+  if (state.phase === 'drop' && state.dropPiece) {
+    const cell = state.board[row]?.[col]
+    if (cell) {
+      // Occupied cell — cancel drop
+      return { ...state, phase: 'select', selectedPos: null, dropPiece: null }
+    }
+    const board = cloneBoard(state.board)
+    const dropping: Piece = { ...state.dropPiece, player: state.turn, specialUsed: false }
+    board[row][col] = dropping
+    const capturedList = [...state.captured[state.turn]]
+    const idx = capturedList.findIndex(p => p.type === state.dropPiece!.type)
+    if (idx !== -1) capturedList.splice(idx, 1)
+    const newCaptured = { ...state.captured, [state.turn]: capturedList } as GameState['captured']
+    return endTurn({ ...state, board, captured: newCaptured })
+  }
+
+  // ── ghost-revive phase (Ghost/Skeleton revival) ───────────────────────
+  if (state.phase === 'ghost-revive' && state.revivePiece) {
+    const cell = state.board[row]?.[col]
+    if (cell) {
+      // Occupied cell — cancel revival
+      return { ...state, phase: 'select', selectedPos: null, revivePiece: null }
+    }
+    const board = cloneBoard(state.board)
+    const reviving: Piece = { ...state.revivePiece, specialUsed: false, protection: 0 }
+    board[row][col] = reviving
+    const revivalList = [...state.revivals[state.turn]]
+    const idx = revivalList.findIndex(p => p.type === state.revivePiece!.type)
+    if (idx !== -1) revivalList.splice(idx, 1)
+    const newRevivals = { ...state.revivals, [state.turn]: revivalList } as GameState['revivals']
+    return endTurn({ ...state, board, revivals: newRevivals })
+  }
+
+  // ── select phase ───────────────────────────────────────────────────────
+  const piece = state.board[row]?.[col]
+
+  if (state.selectedPos) {
+    // Something is selected — check for move
+    // Recalculate moves from selected position with current specialMode
+    const sel = state.selectedPos
+    const moves = getValidMoves(state.board, sel, { useSpecial: state.specialMode })
+    const move = moves.find(m => m.row === row && m.col === col)
+
+    if (move) {
+      const movedPiece = state.board[sel.row][sel.col]!
+      const targetCell = state.board[row][col]
+      const next = applyMove(state, sel, { row, col })
+      if (next.over) return endTurn(next)
+
+      // Tengu enters second-move phase only if no capture was made
+      if (movedPiece.type === 'tengu' && !targetCell) {
+        return {
+          ...next,
+          phase: 'tengu2',
+          selectedPos: { row, col },
+          specialMode: false,
+        }
+      }
+      return endTurn(next)
+    }
+
+    // Click another friendly piece → re-select
+    if (piece?.player === state.turn) {
+      return { ...state, selectedPos: { row, col }, specialMode: false }
+    }
+    // Click elsewhere → deselect
+    return { ...state, selectedPos: null, specialMode: false }
+  }
+
+  // Nothing selected — try to select
+  if (piece?.player === state.turn) {
+    return { ...state, selectedPos: { row, col }, specialMode: false }
+  }
+  return state
+}
+
+function handleToggleSpecial(state: GameState): GameState {
+  if (state.phase !== 'select' || !state.selectedPos) return state
+  const piece = state.board[state.selectedPos.row]?.[state.selectedPos.col]
+  const canToggleSpecial =
+    !!piece &&
+    (piece.type === 'devil' || piece.type === 'angel') &&
+    !piece.specialUsed
+
+  if (!canToggleSpecial) return state
+  return { ...state, specialMode: !state.specialMode }
+}
+
+function handleEnterWitchSwap(state: GameState): GameState {
+  if (!state.selectedPos) return state
+  return { ...state, phase: 'witch-swap' }
+}
+
+function handleDragonFrontRow(state: GameState): GameState {
+  if (!state.selectedPos) return state
+  const { row } = state.selectedPos
+  const player = state.turn
+  const frontRow = player === 1 ? row - 1 : row + 1
+  if (!inBounds(frontRow, 0)) return state
+
+  const board = cloneBoard(state.board)
+  const newCaptured = {
+    ...state.captured,
+    [player]: [...state.captured[player]],
+  } as GameState['captured']
+  const newRevivals = {
+    ...state.revivals,
+  } as GameState['revivals']
+  let over = false
+  let winner: PlayerNum | null = null
+
+  for (let c = 0; c < COLS; c++) {
+    const target = board[frontRow][c]
+    if (target && target.player !== player) {
+      let stored = target.type === 'dragon'
+        ? { ...target, type: 'koi' as const }
+        : target.type === 'high-elf'
+          ? { ...target, type: 'elf' as const }
+          : target
+
+      // Handle Ghost/Skeleton revival
+      if ((stored.type === 'ghost' || stored.type === 'skeleton') && !stored.revivalUsed) {
+        newRevivals[target.player] = [
+          ...state.revivals[target.player],
+          { ...stored, revivalUsed: true },
+        ]
+      } else {
+        newCaptured[player].push(stored)
+      }
+
+      if (target.type === 'king') { over = true; winner = player }
+      board[frontRow][c] = null
+    }
+  }
+  return endTurn({ ...state, board, captured: newCaptured, revivals: newRevivals, over, winner })
+}
+
+function handleSkipTengu2(state: GameState): GameState {
+  return endTurn(state)
+}
+
+function handleSelectDrop(state: GameState, action: Extract<GameAction, { type: 'SELECT_DROP' }>): GameState {
+  return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
+}
+
+function handleSelectRevive(state: GameState, action: Extract<GameAction, { type: 'SELECT_REVIVE' }>): GameState {
+  return { ...state, phase: 'ghost-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
+}
+
+function handleVampireProtect(state: GameState): GameState {
+  if (!state.selectedPos) return state
+  const piece = state.board[state.selectedPos.row][state.selectedPos.col]
+  if (!piece || piece.type !== 'vampire' || piece.specialUsed) return state
+
+  const board = cloneBoard(state.board)
+  board[state.selectedPos.row][state.selectedPos.col] = {
+    ...piece,
+    specialUsed: true,
+    protection: 2,
+  }
+  // Don't end turn - protection activates without consuming a turn
+  return { ...state, board, selectedPos: null, specialMode: false }
+}
+
+function handleElfAwaken(state: GameState): GameState {
+  if (!state.selectedPos) return state
+  const piece = state.board[state.selectedPos.row][state.selectedPos.col]
+  if (!piece || piece.type !== 'elf' || piece.specialUsed) return state
+
+  const board = cloneBoard(state.board)
+  board[state.selectedPos.row][state.selectedPos.col] = {
+    ...piece,
+    type: 'high-elf',
+    specialUsed: true, // Can only awaken once
+  }
+  return endTurn({ ...state, board })
+}
+
+function handleResign(state: GameState): GameState {
+  // Current player resigns, opponent wins
+  const winner = state.turn === 1 ? 2 : 1
+  return { ...state, over: true, winner: winner as PlayerNum }
+}
+
+function handleCancel(state: GameState): GameState {
+  return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null, revivePiece: null }
+}
+
 // ─── Reducer ─────────────────────────────────────────────────────────────────
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -174,228 +405,29 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
   switch (action.type) {
     case 'SYNC_STATE':
-      return { ...action.payload }
-
-    case 'CELL_CLICK': {
-      const { row, col } = action
-
-      // ── tengu2 phase ──────────────────────────────────────────────────────
-      if (state.phase === 'tengu2' && state.selectedPos) {
-        // Second move: noCapture moves only
-        const moves = getValidMoves(state.board, state.selectedPos, { noCapture: true })
-        const move = moves.find(m => m.row === row && m.col === col)
-        if (move) {
-          const next = applyMove(state, state.selectedPos, { row, col })
-          return endTurn(next)
-        }
-        // Click Tengu itself = skip second move
-        if (row === state.selectedPos.row && col === state.selectedPos.col) {
-          return endTurn(state)
-        }
-        return state
-      }
-
-      // ── witch-swap phase ──────────────────────────────────────────────────
-      if (state.phase === 'witch-swap' && state.selectedPos) {
-        const witchPos = state.selectedPos
-        const targets = getFriendlyPositions(state.board, state.turn, witchPos)
-        const isTarget = targets.some(t => t.row === row && t.col === col)
-        if (isTarget) {
-          const board = cloneBoard(state.board)
-          const a = board[witchPos.row][witchPos.col]
-          const b = board[row][col]
-          board[witchPos.row][witchPos.col] = b
-          board[row][col] = a
-          return endTurn({ ...state, board })
-        }
-        // Cancel swap on any other click
-        return { ...state, phase: 'select', selectedPos: null }
-      }
-
-      // ── drop phase ─────────────────────────────────────────────────────────
-      if (state.phase === 'drop' && state.dropPiece) {
-        const cell = state.board[row]?.[col]
-        if (cell) {
-          // Occupied cell — cancel drop
-          return { ...state, phase: 'select', selectedPos: null, dropPiece: null }
-        }
-        const board = cloneBoard(state.board)
-        const dropping: Piece = { ...state.dropPiece, player: state.turn, specialUsed: false }
-        board[row][col] = dropping
-        const capturedList = [...state.captured[state.turn]]
-        const idx = capturedList.findIndex(p => p.type === state.dropPiece!.type)
-        if (idx !== -1) capturedList.splice(idx, 1)
-        const newCaptured = { ...state.captured, [state.turn]: capturedList } as GameState['captured']
-        return endTurn({ ...state, board, captured: newCaptured })
-      }
-
-      // ── ghost-revive phase (Ghost/Skeleton revival) ───────────────────────
-      if (state.phase === 'ghost-revive' && state.revivePiece) {
-        const cell = state.board[row]?.[col]
-        if (cell) {
-          // Occupied cell — cancel revival
-          return { ...state, phase: 'select', selectedPos: null, revivePiece: null }
-        }
-        const board = cloneBoard(state.board)
-        const reviving: Piece = { ...state.revivePiece, specialUsed: false, protection: 0 }
-        board[row][col] = reviving
-        const revivalList = [...state.revivals[state.turn]]
-        const idx = revivalList.findIndex(p => p.type === state.revivePiece!.type)
-        if (idx !== -1) revivalList.splice(idx, 1)
-        const newRevivals = { ...state.revivals, [state.turn]: revivalList } as GameState['revivals']
-        return endTurn({ ...state, board, revivals: newRevivals })
-      }
-
-      // ── select phase ───────────────────────────────────────────────────────
-      const piece = state.board[row]?.[col]
-
-      if (state.selectedPos) {
-        // Something is selected — check for move
-        // Recalculate moves from selected position with current specialMode
-        const sel = state.selectedPos
-        const moves = getValidMoves(state.board, sel, { useSpecial: state.specialMode })
-        const move = moves.find(m => m.row === row && m.col === col)
-
-        if (move) {
-          const movedPiece = state.board[sel.row][sel.col]!
-          const targetCell = state.board[row][col]
-          const next = applyMove(state, sel, { row, col })
-          if (next.over) return endTurn(next)
-
-          // Tengu enters second-move phase only if no capture was made
-          if (movedPiece.type === 'tengu' && !targetCell) {
-            return {
-              ...next,
-              phase: 'tengu2',
-              selectedPos: { row, col },
-              specialMode: false,
-            }
-          }
-          return endTurn(next)
-        }
-
-        // Click another friendly piece → re-select
-        if (piece?.player === state.turn) {
-          return { ...state, selectedPos: { row, col }, specialMode: false }
-        }
-        // Click elsewhere → deselect
-        return { ...state, selectedPos: null, specialMode: false }
-      }
-
-      // Nothing selected — try to select
-      if (piece?.player === state.turn) {
-        return { ...state, selectedPos: { row, col }, specialMode: false }
-      }
-      return state
-    }
-
-    case 'TOGGLE_SPECIAL': {
-      if (state.phase !== 'select' || !state.selectedPos) return state
-      const piece = state.board[state.selectedPos.row]?.[state.selectedPos.col]
-      const canToggleSpecial =
-        !!piece &&
-        (piece.type === 'devil' || piece.type === 'angel') &&
-        !piece.specialUsed
-
-      if (!canToggleSpecial) return state
-      return { ...state, specialMode: !state.specialMode }
-    }
-
+      return handleSyncState(action)
+    case 'CELL_CLICK':
+      return handleCellClick(state, action)
+    case 'TOGGLE_SPECIAL':
+      return handleToggleSpecial(state)
     case 'ENTER_WITCH_SWAP':
-      if (!state.selectedPos) return state
-      return { ...state, phase: 'witch-swap' }
-
-    case 'DRAGON_FRONT_ROW': {
-      if (!state.selectedPos) return state
-      const { row } = state.selectedPos
-      const player = state.turn
-      const frontRow = player === 1 ? row - 1 : row + 1
-      if (!inBounds(frontRow, 0)) return state
-
-      const board = cloneBoard(state.board)
-      const newCaptured = {
-        ...state.captured,
-        [player]: [...state.captured[player]],
-      } as GameState['captured']
-      const newRevivals = {
-        ...state.revivals,
-      } as GameState['revivals']
-      let over = false
-      let winner: PlayerNum | null = null
-
-      for (let c = 0; c < COLS; c++) {
-        const target = board[frontRow][c]
-        if (target && target.player !== player) {
-          let stored = target.type === 'dragon'
-            ? { ...target, type: 'koi' as const }
-            : target.type === 'high-elf'
-              ? { ...target, type: 'elf' as const }
-              : target
-
-          // Handle Ghost/Skeleton revival
-          if ((stored.type === 'ghost' || stored.type === 'skeleton') && !stored.revivalUsed) {
-            newRevivals[target.player] = [
-              ...state.revivals[target.player],
-              { ...stored, revivalUsed: true },
-            ]
-          } else {
-            newCaptured[player].push(stored)
-          }
-
-          if (target.type === 'king') { over = true; winner = player }
-          board[frontRow][c] = null
-        }
-      }
-      return endTurn({ ...state, board, captured: newCaptured, revivals: newRevivals, over, winner })
-    }
-
+      return handleEnterWitchSwap(state)
+    case 'DRAGON_FRONT_ROW':
+      return handleDragonFrontRow(state)
     case 'SKIP_TENGU2':
-      return endTurn(state)
-
+      return handleSkipTengu2(state)
     case 'SELECT_DROP':
-      return { ...state, phase: 'drop', dropPiece: action.piece, selectedPos: null, specialMode: false }
-
+      return handleSelectDrop(state, action)
     case 'SELECT_REVIVE':
-      return { ...state, phase: 'ghost-revive', revivePiece: action.piece, selectedPos: null, specialMode: false }
-
-    case 'VAMPIRE_PROTECT': {
-      if (!state.selectedPos) return state
-      const piece = state.board[state.selectedPos.row][state.selectedPos.col]
-      if (!piece || piece.type !== 'vampire' || piece.specialUsed) return state
-
-      const board = cloneBoard(state.board)
-      board[state.selectedPos.row][state.selectedPos.col] = {
-        ...piece,
-        specialUsed: true,
-        protection: 2,
-      }
-      // Don't end turn - protection activates without consuming a turn
-      return { ...state, board, selectedPos: null, specialMode: false }
-    }
-
-    case 'ELF_AWAKEN': {
-      if (!state.selectedPos) return state
-      const piece = state.board[state.selectedPos.row][state.selectedPos.col]
-      if (!piece || piece.type !== 'elf' || piece.specialUsed) return state
-
-      const board = cloneBoard(state.board)
-      board[state.selectedPos.row][state.selectedPos.col] = {
-        ...piece,
-        type: 'high-elf',
-        specialUsed: true, // Can only awaken once
-      }
-      return endTurn({ ...state, board })
-    }
-
-    case 'RESIGN': {
-      // Current player resigns, opponent wins
-      const winner = state.turn === 1 ? 2 : 1
-      return { ...state, over: true, winner: winner as PlayerNum }
-    }
-
+      return handleSelectRevive(state, action)
+    case 'VAMPIRE_PROTECT':
+      return handleVampireProtect(state)
+    case 'ELF_AWAKEN':
+      return handleElfAwaken(state)
+    case 'RESIGN':
+      return handleResign(state)
     case 'CANCEL':
-      return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null, revivePiece: null }
-
+      return handleCancel(state)
     default:
       return state
   }
