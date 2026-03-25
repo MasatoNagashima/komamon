@@ -1,5 +1,7 @@
 // Setup for integration tests that require browser APIs like localStorage
 
+import { PLAYER_TOKEN_KEY } from '../lib/playerToken'
+
 // Provide dummy Supabase credentials if not set (for CI environments)
 // This prevents import errors, tests will be skipped if credentials are missing
 if (!process.env.VITE_SUPABASE_URL) {
@@ -15,7 +17,7 @@ const TEST_PLAYER_TOKEN = 'test-integration-player-' + Math.random().toString(36
 // Mock localStorage for test environment
 global.localStorage = {
   getItem: (key: string) => {
-    if (key === 'komamon_player_token') {
+    if (key === PLAYER_TOKEN_KEY) {
       return TEST_PLAYER_TOKEN
     }
     return null
