@@ -14,6 +14,16 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
   const lastUpdatedAt = useRef(room.updated_at)
   const pollingRef = useRef<number | null>(null)
 
+  // Store callbacks in refs to avoid stale closures without triggering re-subscriptions
+  const dispatchRef = useRef(dispatch)
+  const onRoomUpdateRef = useRef(onRoomUpdate)
+
+  // Keep refs up to date
+  useEffect(() => {
+    dispatchRef.current = dispatch
+    onRoomUpdateRef.current = onRoomUpdate
+  })
+
   useEffect(() => {
     // Make channel name unique per client to avoid conflicts
     const playerToken = getOrCreatePlayerToken()
@@ -25,8 +35,8 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
       }
 
       lastUpdatedAt.current = updated.updated_at
-      onRoomUpdate(updated)
-      dispatch({ type: 'SYNC_STATE', payload: updated.game_state as GameState })
+      onRoomUpdateRef.current(updated)
+      dispatchRef.current({ type: 'SYNC_STATE', payload: updated.game_state as GameState })
     }
 
     const clearPolling = () => {
@@ -88,10 +98,6 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
       clearPolling()
       supabase.removeChannel(channel)
     }
-  // Only re-subscribe when room.id changes (i.e. joining a different room).
-  // dispatch (from useReducer) and onRoomUpdate are intentionally excluded:
-  // including them would cause unnecessary re-subscriptions on every render.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.id])
 
   // Update lastUpdatedAt when we persist (called externally)
