@@ -96,8 +96,10 @@ export function useMatchmaking() {
           .single()
 
         if (roomErr || !room) {
-          console.error('❌ Room creation failed:', roomErr)
-          throw new Error('ルームの作成に失敗しました')
+          console.error('Room creation failed:', roomErr)
+          setError('ルームの作成に失敗しました')
+          setSearching(false)
+          return null
         }
         console.log('✅ Room created:', room.id)
 
@@ -109,7 +111,7 @@ export function useMatchmaking() {
           .eq('id', opponent.id)
 
         if (updateErr) {
-          console.error('❌ Failed to update opponent entry:', updateErr)
+          console.error('Failed to update opponent entry:', updateErr)
         } else {
           console.log('✅ Opponent entry updated successfully')
         }
@@ -141,7 +143,10 @@ export function useMatchmaking() {
         .single()
 
       if (entryErr || !entry) {
-        throw new Error('マッチングキューへの登録に失敗しました')
+        console.error('Failed to register in matchmaking queue:', entryErr)
+        setError('マッチングキューへの登録に失敗しました')
+        setSearching(false)
+        return null
       }
 
       myEntryIdRef.current = entry.id
@@ -190,7 +195,7 @@ export function useMatchmaking() {
                 setSearching(false)
                 await cleanup()
               } else {
-                console.error('❌ Failed to fetch room:', roomError)
+                console.error('Failed to fetch room:', roomError)
               }
             } else {
               console.log('⏭️ Skipping - not a match or no room_id')
@@ -202,7 +207,7 @@ export function useMatchmaking() {
           if (status === 'SUBSCRIBED') {
             console.log('✅ Subscription active! Listening for updates on entry:', entry.id)
           } else if (status === 'CHANNEL_ERROR') {
-            console.error('❌ Subscription error!')
+            console.error('Matchmaking subscription error')
           } else if (status === 'CLOSED') {
             console.log('🔌 Subscription closed')
           }

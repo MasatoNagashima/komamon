@@ -55,7 +55,7 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
           .single()
 
         if (error || !data) {
-          console.error('❌ Polling fallback failed to fetch room:', error)
+          console.error('Polling fallback failed to fetch room:', room.id, error)
           return
         }
 
@@ -82,8 +82,8 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
       .subscribe((status, err) => {
         console.log('📡 Game sync subscription status:', status)
         if (status === 'CHANNEL_ERROR') {
-          console.error('❌ Subscription error! Check Realtime settings in Supabase Dashboard')
-          if (err) console.error('❌ Subscription details:', err)
+          console.error('Game sync subscription error. Check Realtime settings in Supabase Dashboard')
+          if (err) console.error('Subscription error details:', err)
           startPollingFallback()
         } else if (status === 'SUBSCRIBED') {
           console.log('✅ Successfully subscribed to room updates')
