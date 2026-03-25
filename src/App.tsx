@@ -47,24 +47,18 @@ export function App() {
 
   // マッチング完了時の処理
   useEffect(() => {
-    console.log('Matchmaking state:', { matched, matchedRoom: !!matchedRoom, searching, view })
-
     if (matched && matchedRoom && view === 'matchmaking') {
       // マッチング成功 - ルームに参加（room match と同じフローを使用）
-      console.log('Match found! Joining room:', matchedRoom.id)
-
       // Use the same code path as room match by fetching room through joinRoomById
       joinRoomById(matchedRoom.id).then((room) => {
         if (room) {
           const token = localStorage.getItem('komamon_player_token') ?? ''
           const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
-          console.log('Player role:', asPlayer, 'in room:', room.code)
           handleRoomReady(room, asPlayer)
         }
       })
     } else if (!searching && !matched && view === 'matchmaking') {
       // タイムアウト（10秒経過）- CPU 対戦へ
-      console.log('Matchmaking timeout, going to CPU game')
       setView('cpu-game')
     }
   }, [matched, matchedRoom, searching, view, joinRoomById])

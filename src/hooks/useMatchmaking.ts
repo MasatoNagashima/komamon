@@ -78,11 +78,9 @@ export function useMatchmaking() {
       if (opponents && opponents.length > 0) {
         // 相手が見つかった - ルームを作成してマッチング成立
         const opponent = opponents[0] as MatchmakingEntry
-        console.log('🎯 Found opponent:', opponent.id)
 
         // ルームを作成 (current player is always player1 for RLS policy)
         const code = generateRoomCode()
-        console.log('🏗️ Creating room with code:', code)
         const { data: room, error: roomErr } = await supabase
           .from('rooms')
           .insert({
@@ -101,10 +99,8 @@ export function useMatchmaking() {
           setSearching(false)
           return null
         }
-        console.log('✅ Room created:', room.id)
 
         // 相手のマッチングエントリを更新
-        console.log('📤 Updating opponent entry:', opponent.id, '→ matched with room:', room.id)
         const { error: updateErr } = await supabase
           .from('matchmaking_queue')
           .update({ status: 'matched', room_id: room.id })
@@ -112,20 +108,16 @@ export function useMatchmaking() {
 
         if (updateErr) {
           console.error('Failed to update opponent entry:', updateErr)
-        } else {
-          console.log('✅ Opponent entry updated successfully')
         }
 
         // Clean up opponent's entry after a short delay to ensure they received the update
         setTimeout(async () => {
-          console.log('🧹 Cleaning up opponent matchmaking entry:', opponent.id)
           await supabase
             .from('matchmaking_queue')
             .delete()
             .eq('id', opponent.id)
         }, MATCHMAKING_CLEANUP_DELAY_MS)
 
-        console.log('🎮 Player 2 entering game immediately')
         setMatched(true)
         setMatchedRoom(room as Room)
         setSearching(false)
@@ -150,8 +142,6 @@ export function useMatchmaking() {
       }
 
       myEntryIdRef.current = entry.id
-      console.log('📌 Created matchmaking entry:', entry.id)
-      console.log('👂 Setting up Realtime subscription...')
 
       // Realtime で相手からのマッチングを待つ
       const channel = supabase
@@ -165,19 +155,14 @@ export function useMatchmaking() {
             filter: `id=eq.${entry.id}`,
           },
           async (payload) => {
-            console.log('🔔 Matchmaking UPDATE received:', payload)
             const updated = payload.new as MatchmakingEntry
-            console.log('📝 Updated entry:', updated)
-            console.log('✅ Status check:', updated.status === 'matched', 'Room ID:', updated.room_id)
 
             if (updated.status === 'matched' && updated.room_id) {
-              console.log('🎉 Match confirmed! Fetching room...')
               // マッチング成立！
               // Clear timeout first to prevent CPU fallback
               if (searchTimeoutRef.current) {
                 clearTimeout(searchTimeoutRef.current)
                 searchTimeoutRef.current = null
-                console.log('⏰ Timeout cleared')
               }
 
               const { data: room, error: roomError } = await supabase
@@ -186,10 +171,7 @@ export function useMatchmaking() {
                 .eq('id', updated.room_id)
                 .single()
 
-              console.log('🏠 Room fetch result:', { room: !!room, error: roomError })
-
               if (room) {
-                console.log('✨ Setting matched state with room:', room.code)
                 setMatched(true)
                 setMatchedRoom(room as Room)
                 setSearching(false)
@@ -197,24 +179,16 @@ export function useMatchmaking() {
               } else {
                 console.error('Failed to fetch room:', roomError)
               }
-            } else {
-              console.log('⏭️ Skipping - not a match or no room_id')
             }
           }
         )
         .subscribe((status) => {
-          console.log('📡 Matchmaking subscription status:', status)
-          if (status === 'SUBSCRIBED') {
-            console.log('✅ Subscription active! Listening for updates on entry:', entry.id)
-          } else if (status === 'CHANNEL_ERROR') {
+          if (status === 'CHANNEL_ERROR') {
             console.error('Matchmaking subscription error')
-          } else if (status === 'CLOSED') {
-            console.log('🔌 Subscription closed')
           }
         })
 
       channelRef.current = channel
-      console.log('💾 Channel reference stored')
 
       // Set timeout for matchmaking
       searchTimeoutRef.current = setTimeout(async () => {
