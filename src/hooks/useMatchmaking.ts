@@ -59,13 +59,13 @@ export function useMatchmaking() {
     setMatchedRoom(null)
 
     try {
-      // 既存のエントリをクリーンアップ
+      // Clean up existing entries
       await supabase
         .from('matchmaking_queue')
         .delete()
         .eq('player_token', playerToken)
 
-      // マッチング可能な相手を探す
+      // Search for available opponents
       const { data: opponents } = await supabase
         .from('matchmaking_queue')
         .select('*')
@@ -76,10 +76,10 @@ export function useMatchmaking() {
         .limit(1)
 
       if (opponents && opponents.length > 0) {
-        // 相手が見つかった - ルームを作成してマッチング成立
+        // Found opponent - create room and complete matching
         const opponent = opponents[0] as MatchmakingEntry
 
-        // ルームを作成 (current player is always player1 for RLS policy)
+        // Create room (current player is always player1 for RLS policy)
         const code = generateRoomCode()
         const { data: room, error: roomErr } = await supabase
           .from('rooms')
@@ -95,12 +95,12 @@ export function useMatchmaking() {
 
         if (roomErr || !room) {
           console.error('Room creation failed:', roomErr)
-          setError('ルームの作成に失敗しました')
+          setError('Failed to create room')
           setSearching(false)
           return null
         }
 
-        // 相手のマッチングエントリを更新
+        // Update opponent's matchmaking entry
         const { error: updateErr } = await supabase
           .from('matchmaking_queue')
           .update({ status: 'matched', room_id: room.id })
@@ -124,7 +124,7 @@ export function useMatchmaking() {
         return room as Room
       }
 
-      // 相手が見つからない - キューに追加して待機
+      // No opponent found - add to queue and wait
       const { data: entry, error: entryErr } = await supabase
         .from('matchmaking_queue')
         .insert({
@@ -136,14 +136,14 @@ export function useMatchmaking() {
 
       if (entryErr || !entry) {
         console.error('Failed to register in matchmaking queue:', entryErr)
-        setError('マッチングキューへの登録に失敗しました')
+        setError('Failed to register in matchmaking queue')
         setSearching(false)
         return null
       }
 
       myEntryIdRef.current = entry.id
 
-      // Realtime で相手からのマッチングを待つ
+      // Wait for opponent match via Realtime
       const channel = supabase
         .channel(`matchmaking-${entry.id}`)
         .on(
@@ -158,7 +158,7 @@ export function useMatchmaking() {
             const updated = payload.new as MatchmakingEntry
 
             if (updated.status === 'matched' && updated.room_id) {
-              // マッチング成立！
+              // Matching successful!
               // Clear timeout first to prevent CPU fallback
               if (searchTimeoutRef.current) {
                 clearTimeout(searchTimeoutRef.current)
@@ -194,12 +194,12 @@ export function useMatchmaking() {
       searchTimeoutRef.current = setTimeout(async () => {
         setSearching(false)
         await cleanup()
-        // matched が false のままなので、呼び出し側で CPU モードに切り替わる
+        // matched remains false, so caller will fallback to CPU mode
       }, MATCHMAKING_TIMEOUT_MS)
 
       return null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'マッチングに失敗しました')
+      setError(err instanceof Error ? err.message : 'Matchmaking failed')
       setSearching(false)
       await cleanup()
       return null
