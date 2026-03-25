@@ -933,4 +933,110 @@ describe('CPUプレイヤーの思考', () => {
       expect(actions[0].type).not.toBe('RESIGN')
     })
   })
+
+  describe('デビル/エンジェルの特殊能力制限', () => {
+    it('CPUはデビルの特殊能力を1回しか使えない', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+      ]
+
+      // Devil at row 2, col 2
+      board[2][2] = { type: 'devil', player: 2, specialUsed: false }
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // First turn - CPU can use special ability
+      const actions1 = getCpuActions(state, 2)
+      expect(actions1.length).toBeGreaterThan(0)
+
+      // Check if CPU wants to use special ability (TOGGLE_SPECIAL action)
+      const hasToggleSpecial = actions1.some(action => action.type === 'TOGGLE_SPECIAL')
+
+      if (hasToggleSpecial) {
+        // CPU wants to use special ability - mark it as used
+        board[2][2] = { type: 'devil', player: 2, specialUsed: true }
+
+        const state2: GameState = {
+          ...state,
+          board,
+        }
+
+        // Second turn - CPU should NOT be able to use special ability again
+        const actions2 = getCpuActions(state2, 2)
+
+        // Check that CPU does not try to use special ability
+        const hasToggleSpecial2 = actions2.some(action => action.type === 'TOGGLE_SPECIAL')
+        expect(hasToggleSpecial2).toBe(false)
+      }
+    })
+
+    it('CPUはエンジェルの特殊能力を1回しか使えない', () => {
+      const board: Board = [
+        [null, null, { type: 'king', player: 2, specialUsed: false }, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, null, null, null],
+        [null, null, { type: 'king', player: 1, specialUsed: false }, null, null],
+      ]
+
+      // Angel at row 2, col 2
+      board[2][2] = { type: 'angel', player: 2, specialUsed: false }
+
+      const state: GameState = {
+        board,
+        turn: 2,
+        phase: 'select',
+        specialMode: false,
+        selectedPos: null,
+        captured: { 1: [], 2: [] },
+        dropPiece: null,
+        revivals: { 1: [], 2: [] },
+        revivePiece: null,
+        over: false,
+        winner: null,
+      }
+
+      // First turn - CPU can use special ability
+      const actions1 = getCpuActions(state, 2)
+      expect(actions1.length).toBeGreaterThan(0)
+
+      // Check if CPU wants to use special ability (TOGGLE_SPECIAL action)
+      const hasToggleSpecial = actions1.some(action => action.type === 'TOGGLE_SPECIAL')
+
+      if (hasToggleSpecial) {
+        // CPU wants to use special ability - mark it as used
+        board[2][2] = { type: 'angel', player: 2, specialUsed: true }
+
+        const state2: GameState = {
+          ...state,
+          board,
+        }
+
+        // Second turn - CPU should NOT be able to use special ability again
+        const actions2 = getCpuActions(state2, 2)
+
+        // Check that CPU does not try to use special ability
+        const hasToggleSpecial2 = actions2.some(action => action.type === 'TOGGLE_SPECIAL')
+        expect(hasToggleSpecial2).toBe(false)
+      }
+    })
+  })
 })
