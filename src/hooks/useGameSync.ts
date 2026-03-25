@@ -10,12 +10,10 @@ interface UseGameSyncOptions {
 }
 
 export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions) {
-  // Track last known updated_at to avoid processing our own echoed updates
   const lastUpdatedAt = useRef(room.updated_at)
   const pollingRef = useRef<number | null>(null)
 
   useEffect(() => {
-    // Make channel name unique per client to avoid conflicts
     const playerToken = getOrCreatePlayerToken()
     const channelName = `game-${room.id}-${playerToken.slice(0, 8)}`
 
@@ -88,13 +86,9 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
       clearPolling()
       supabase.removeChannel(channel)
     }
-  // Only re-subscribe when room.id changes (i.e. joining a different room).
-  // dispatch (from useReducer) and onRoomUpdate are intentionally excluded:
-  // including them would cause unnecessary re-subscriptions on every render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.id])
 
-  // Update lastUpdatedAt when we persist (called externally)
   function markPersisted(updatedAt: string) {
     lastUpdatedAt.current = updatedAt
   }

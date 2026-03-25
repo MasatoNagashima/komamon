@@ -25,9 +25,7 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
   const uiState = deriveUIState(gameState)
   const isMyTurn = gameState.turn === myPlayer
 
-  // Wrap dispatch: after every action, check if turn ended and persist
   async function handleAction(action: GameAction) {
-    // Only the current player dispatches game-changing actions
     if (!isMyTurn && action.type !== 'SYNC_STATE') {
       return
     }
@@ -61,7 +59,6 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
     <div className="game-layout">
       <StatusBar gameState={gameState} myPlayer={myPlayer} />
 
-      {/* Opponent's captured pieces (top) */}
       <CapturedArea
         pieces={gameState.captured[opponentPlayer]}
         label="相手(キング)の取得駒:"
@@ -77,7 +74,6 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
         disabled={!isMyTurn || gameState.over}
       />
 
-      {/* My captured pieces (bottom) — clickable to drop */}
       <CapturedArea
         pieces={gameState.captured[myPlayer]}
         label="自分(キング)の取得駒:"
@@ -88,7 +84,6 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
           : undefined}
       />
 
-      {/* My revival pieces — clickable to revive */}
       {gameState.revivals[myPlayer].length > 0 && (
         <CapturedArea
           pieces={gameState.revivals[myPlayer]}

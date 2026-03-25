@@ -36,7 +36,6 @@ export function App() {
     if (!activeRoom) return
     const newState = createInitialGameState()
     await persistGameState(activeRoom.id, newState)
-    // Reset to lobby
     setActiveRoom(null)
     setView('lobby')
   }
@@ -46,11 +45,8 @@ export function App() {
     await startMatchmaking()
   }
 
-  // Handle matchmaking completion
   useEffect(() => {
     if (matched && matchedRoom && view === 'matchmaking') {
-      // Matchmaking success - join the room (using same flow as room match)
-      // Use the same code path as room match by fetching room through joinRoomById
       joinRoomById(matchedRoom.id).then((room) => {
         if (room) {
           const token = localStorage.getItem(PLAYER_TOKEN_KEY) ?? ''
@@ -59,7 +55,6 @@ export function App() {
         }
       })
     } else if (!searching && !matched && view === 'matchmaking') {
-      // Timeout (10 seconds elapsed) - fallback to CPU game
       setView('cpu-game')
     }
   }, [matched, matchedRoom, searching, view, joinRoomById])
@@ -112,7 +107,6 @@ export function App() {
       onCpuGame={() => setView('cpu-game')}
       onOnlineBattle={handleOnlineBattle}
       onRoomReady={(room) => {
-        // Determine player number based on token match
         const token = localStorage.getItem(PLAYER_TOKEN_KEY) ?? ''
         const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
         handleRoomReady(room, asPlayer)

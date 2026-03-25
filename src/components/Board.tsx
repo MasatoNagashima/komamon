@@ -14,7 +14,6 @@ interface Props {
 export function Board({ gameState, uiState, myPlayer, onCellClick, onPieceInfoClick, disabled }: Props) {
   const rows = Array.from({ length: ROWS }, (_, i) => i)
   const cols = Array.from({ length: COLS }, (_, i) => i)
-  // Player 2 sees a 180° rotated board so their pieces appear at the bottom
   if (myPlayer === 2) {
     rows.reverse()
     cols.reverse()

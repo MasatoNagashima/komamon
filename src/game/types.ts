@@ -23,7 +23,7 @@ export interface Piece {
 }
 
 export type BoardCell = Piece | null
-export type Board = BoardCell[][] // [row 0..5][col 0..4]
+export type Board = BoardCell[][]
 
 export interface Position {
   row: number
@@ -42,7 +42,6 @@ export interface MoveOption extends Position {
 // 'ghost-revive': ghost/skeleton revival placement phase
 export type GamePhase = 'select' | 'tengu2' | 'witch-swap' | 'drop' | 'ghost-revive'
 
-// Full game state — persisted to Supabase on every turn boundary
 export interface GameState {
   board: Board
   turn: PlayerNum
@@ -77,7 +76,6 @@ export type GameAction =
   | { type: 'RESIGN' }
   | { type: 'CANCEL' }
 
-// Supabase rooms table row
 export interface Room {
   id: string
   code: string

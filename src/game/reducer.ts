@@ -2,13 +2,10 @@ import { ROWS, COLS } from './constants'
 import { getValidMoves, getFriendlyPositions, inBounds } from './moves'
 import type { Board, BoardCell, GameAction, GameState, MoveOption, Piece, PlayerNum, Position, UIState } from './types'
 
-// ─── Board init ──────────────────────────────────────────────────────────────
-
 function makePiece(type: Piece['type'], player: PlayerNum): Piece {
   return { type, player, specialUsed: false, protection: 0, revivalUsed: false }
 }
 
-// Shuffle array using Fisher-Yates algorithm
 function shuffle<T>(array: T[]): T[] {
   const shuffled = [...array]
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -18,30 +15,22 @@ function shuffle<T>(array: T[]): T[] {
   return shuffled
 }
 
-// Create a random back row: [r1, r2, king, r3, r4]
-// r1-r4 are randomly selected from available pieces
 function createRandomBackRow(): Piece['type'][] {
   const availablePieces: Piece['type'][] = ['tengu', 'devil', 'angel', 'witch', 'vampire', 'ghost', 'skeleton', 'elf']
   const shuffled = shuffle(availablePieces)
-
-  // Position 2 is always 'king', other positions get the shuffled pieces
   return [shuffled[0], shuffled[1], 'king', shuffled[2], shuffled[3]]
 }
 
 export function createInitialBoard(): Board {
   const b: Board = Array.from({ length: ROWS }, () => Array(COLS).fill(null))
-
-  // Generate random back rows
   const p2BackRow = createRandomBackRow()
   const p1BackRow = createRandomBackRow()
 
-  // P2 (top, rows 0-1)
   p2BackRow.forEach((t, c) => { b[0][c] = makePiece(t, 2) })
   b[1][2] = makePiece('koi', 2)
   b[2][0] = makePiece('koi', 2)
   b[2][4] = makePiece('koi', 2)
 
-  // P1 (bottom, rows 3-5)
   b[3][0] = makePiece('koi', 1)
   b[3][4] = makePiece('koi', 1)
   b[4][2] = makePiece('koi', 1)
@@ -70,14 +59,11 @@ export function createInitialUIState(): UIState {
   return { selected: null, moves: [] }
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
 export function cloneBoard(board: Board): Board {
   return board.map(row => row.map(cell => (cell ? { ...cell } : null)))
 }
 
 function endTurn(state: GameState): GameState {
-  // Decrement protection counters
   const board = cloneBoard(state.board)
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -105,12 +91,10 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   const piece = board[from.row][from.col]!
   const captured: BoardCell = board[to.row][to.col]
 
-  // Cannot capture protected pieces
   if (captured && captured.protection && captured.protection > 0) {
     return state
   }
 
-  // Dragon reverts to koi, High Elf reverts to elf when captured (like shogi promotion revert)
   let capturedPiece = captured
     ? (captured.type === 'dragon'
         ? { ...captured, type: 'koi' as const }
@@ -119,22 +103,19 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
           : captured)
     : null
 
-  // Handle Ghost/Skeleton revival: if captured and revival not used, goes to original owner's revival pool
   let newCaptured = { ...state.captured }
   let newRevivals = { ...state.revivals }
 
   if (capturedPiece) {
     if ((capturedPiece.type === 'ghost' || capturedPiece.type === 'skeleton') && !capturedPiece.revivalUsed) {
-      // Ghost/Skeleton goes to original owner's revival pool
       newRevivals = {
         ...state.revivals,
         [capturedPiece.player]: [
           ...state.revivals[capturedPiece.player],
-          { ...capturedPiece, revivalUsed: true }, // Mark as used so it can only revive once
+          { ...capturedPiece, revivalUsed: true },
         ],
       } as GameState['revivals']
     } else {
-      // Normal capture: goes to capturing player's hand
       newCaptured = {
         ...state.captured,
         [state.turn]: [
@@ -152,12 +133,10 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
     winner = state.turn
   }
 
-  // Apply special used flag when special move was active
   const movedPiece: Piece = state.specialMode ? { ...piece, specialUsed: true } : { ...piece }
   board[to.row][to.col] = movedPiece
   board[from.row][from.col] = null
 
-  // Koi evolution: P1 reaches rows 0-1, P2 reaches rows 4-5
   if (movedPiece.type === 'koi') {
     const evolves = movedPiece.player === 1 ? to.row <= 1 : to.row >= 4
     if (evolves) board[to.row][to.col] = { ...movedPiece, type: 'dragon' }
@@ -166,8 +145,6 @@ function applyMove(state: GameState, from: Position, to: Position): GameState {
   return { ...state, board, captured: newCaptured, revivals: newRevivals, over, winner }
 }
 
-// ─── Action Handlers ─────────────────────────────────────────────────────────
-
 function handleSyncState(action: Extract<GameAction, { type: 'SYNC_STATE' }>): GameState {
   return { ...action.payload }
 }
@@ -175,23 +152,19 @@ function handleSyncState(action: Extract<GameAction, { type: 'SYNC_STATE' }>): G
 function handleCellClick(state: GameState, action: Extract<GameAction, { type: 'CELL_CLICK' }>): GameState {
   const { row, col } = action
 
-  // ── tengu2 phase ──────────────────────────────────────────────────────
   if (state.phase === 'tengu2' && state.selectedPos) {
-    // Second move: noCapture moves only
     const moves = getValidMoves(state.board, state.selectedPos, { noCapture: true })
     const move = moves.find(m => m.row === row && m.col === col)
     if (move) {
       const next = applyMove(state, state.selectedPos, { row, col })
       return endTurn(next)
     }
-    // Click Tengu itself = skip second move
     if (row === state.selectedPos.row && col === state.selectedPos.col) {
       return endTurn(state)
     }
     return state
   }
 
-  // ── witch-swap phase ──────────────────────────────────────────────────
   if (state.phase === 'witch-swap' && state.selectedPos) {
     const witchPos = state.selectedPos
     const targets = getFriendlyPositions(state.board, state.turn, witchPos)
@@ -204,15 +177,12 @@ function handleCellClick(state: GameState, action: Extract<GameAction, { type: '
       board[row][col] = a
       return endTurn({ ...state, board })
     }
-    // Cancel swap on any other click
     return { ...state, phase: 'select', selectedPos: null }
   }
 
-  // ── drop phase ─────────────────────────────────────────────────────────
   if (state.phase === 'drop' && state.dropPiece) {
     const cell = state.board[row]?.[col]
     if (cell) {
-      // Occupied cell — cancel drop
       return { ...state, phase: 'select', selectedPos: null, dropPiece: null }
     }
     const board = cloneBoard(state.board)
@@ -225,11 +195,9 @@ function handleCellClick(state: GameState, action: Extract<GameAction, { type: '
     return endTurn({ ...state, board, captured: newCaptured })
   }
 
-  // ── ghost-revive phase (Ghost/Skeleton revival) ───────────────────────
   if (state.phase === 'ghost-revive' && state.revivePiece) {
     const cell = state.board[row]?.[col]
     if (cell) {
-      // Occupied cell — cancel revival
       return { ...state, phase: 'select', selectedPos: null, revivePiece: null }
     }
     const board = cloneBoard(state.board)
@@ -242,12 +210,9 @@ function handleCellClick(state: GameState, action: Extract<GameAction, { type: '
     return endTurn({ ...state, board, revivals: newRevivals })
   }
 
-  // ── select phase ───────────────────────────────────────────────────────
   const piece = state.board[row]?.[col]
 
   if (state.selectedPos) {
-    // Something is selected — check for move
-    // Recalculate moves from selected position with current specialMode
     const sel = state.selectedPos
     const moves = getValidMoves(state.board, sel, { useSpecial: state.specialMode })
     const move = moves.find(m => m.row === row && m.col === col)
@@ -258,7 +223,6 @@ function handleCellClick(state: GameState, action: Extract<GameAction, { type: '
       const next = applyMove(state, sel, { row, col })
       if (next.over) return endTurn(next)
 
-      // Tengu enters second-move phase only if no capture was made
       if (movedPiece.type === 'tengu' && !targetCell) {
         return {
           ...next,
@@ -270,15 +234,12 @@ function handleCellClick(state: GameState, action: Extract<GameAction, { type: '
       return endTurn(next)
     }
 
-    // Click another friendly piece → re-select
     if (piece?.player === state.turn) {
       return { ...state, selectedPos: { row, col }, specialMode: false }
     }
-    // Click elsewhere → deselect
     return { ...state, selectedPos: null, specialMode: false }
   }
 
-  // Nothing selected — try to select
   if (piece?.player === state.turn) {
     return { ...state, selectedPos: { row, col }, specialMode: false }
   }
@@ -329,7 +290,6 @@ function handleDragonFrontRow(state: GameState): GameState {
           ? { ...target, type: 'elf' as const }
           : target
 
-      // Handle Ghost/Skeleton revival
       if ((stored.type === 'ghost' || stored.type === 'skeleton') && !stored.revivalUsed) {
         newRevivals[target.player] = [
           ...state.revivals[target.player],
@@ -369,7 +329,6 @@ function handleVampireProtect(state: GameState): GameState {
     specialUsed: true,
     protection: 2,
   }
-  // Don't end turn - protection activates without consuming a turn
   return { ...state, board, selectedPos: null, specialMode: false }
 }
 
@@ -388,7 +347,6 @@ function handleElfAwaken(state: GameState): GameState {
 }
 
 function handleResign(state: GameState): GameState {
-  // Current player resigns, opponent wins
   const winner = state.turn === 1 ? 2 : 1
   return { ...state, over: true, winner: winner as PlayerNum }
 }
@@ -397,10 +355,8 @@ function handleCancel(state: GameState): GameState {
   return { ...state, phase: 'select', selectedPos: null, specialMode: false, dropPiece: null, revivePiece: null }
 }
 
-// ─── Reducer ─────────────────────────────────────────────────────────────────
-
 export function gameReducer(state: GameState, action: GameAction): GameState {
-  // Allow SYNC_STATE even when game is over (to receive final state from opponent)
+  // Allow SYNC_STATE when game is over for final state sync
   if (state.over && action.type !== 'SYNC_STATE') return state
 
   switch (action.type) {
@@ -433,10 +389,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-// ─── Derived UI state ─────────────────────────────────────────────────────────
-
 export function deriveUIState(state: GameState): UIState {
-  // Drop phase: highlight all empty cells as valid drop targets
   if (state.phase === 'drop') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {
@@ -447,7 +400,6 @@ export function deriveUIState(state: GameState): UIState {
     return { selected: null, moves }
   }
 
-  // Ghost/Skeleton revival phase: highlight all empty cells as valid revival targets
   if (state.phase === 'ghost-revive') {
     const moves: MoveOption[] = []
     for (let r = 0; r < ROWS; r++) {
@@ -472,7 +424,6 @@ export function deriveUIState(state: GameState): UIState {
     return { selected, moves }
   }
 
-  // Normal select phase
   const moves = getValidMoves(state.board, selected, { useSpecial: state.specialMode })
   return { selected, moves }
 }

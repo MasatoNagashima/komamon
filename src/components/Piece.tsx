@@ -12,7 +12,6 @@ export function Piece({ piece, myPlayer, onInfoClick }: Props) {
   const name = piece.type === 'king' && piece.player === 2 ? info.nameP2 : info.name
   const isProtected = piece.protection && piece.protection > 0
 
-  // Rotate opponent's pieces 180° so they face the correct direction
   const shouldRotate = piece.player !== myPlayer
   const className = `piece p${piece.player} ${isProtected ? 'protected' : ''} ${shouldRotate ? 'rotated' : ''}`
 

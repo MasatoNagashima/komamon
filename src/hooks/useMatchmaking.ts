@@ -4,10 +4,9 @@ import { getOrCreatePlayerToken } from '../lib/playerToken'
 import { createInitialGameState } from '../game/reducer'
 import type { Room } from '../game/types'
 
-// Matchmaking configuration constants
-const MATCHMAKING_TIMEOUT_MS = 10_000 // 10 seconds to find opponent before fallback to CPU
-const MATCHMAKING_CLEANUP_DELAY_MS = 5_000 // 5 second delay before cleaning up opponent's entry
-const ROOM_CODE_LENGTH = 4 // Length of generated room codes
+const MATCHMAKING_TIMEOUT_MS = 10_000
+const MATCHMAKING_CLEANUP_DELAY_MS = 5_000
+const ROOM_CODE_LENGTH = 4
 
 interface MatchmakingEntry {
   id: string
@@ -59,13 +58,11 @@ export function useMatchmaking() {
     setMatchedRoom(null)
 
     try {
-      // Clean up existing entries
       await supabase
         .from('matchmaking_queue')
         .delete()
         .eq('player_token', playerToken)
 
-      // Search for available opponents
       const { data: opponents } = await supabase
         .from('matchmaking_queue')
         .select('*')
@@ -76,10 +73,8 @@ export function useMatchmaking() {
         .limit(1)
 
       if (opponents && opponents.length > 0) {
-        // Found opponent - create room and complete matching
         const opponent = opponents[0] as MatchmakingEntry
 
-        // Create room (current player is always player1 for RLS policy)
         const code = generateRoomCode()
         const { data: room, error: roomErr } = await supabase
           .from('rooms')
@@ -100,7 +95,6 @@ export function useMatchmaking() {
           return null
         }
 
-        // Update opponent's matchmaking entry
         const { error: updateErr } = await supabase
           .from('matchmaking_queue')
           .update({ status: 'matched', room_id: room.id })
@@ -110,7 +104,6 @@ export function useMatchmaking() {
           console.error('Failed to update opponent entry:', updateErr)
         }
 
-        // Clean up opponent's entry after a short delay to ensure they received the update
         setTimeout(async () => {
           await supabase
             .from('matchmaking_queue')
@@ -124,7 +117,6 @@ export function useMatchmaking() {
         return room as Room
       }
 
-      // No opponent found - add to queue and wait
       const { data: entry, error: entryErr } = await supabase
         .from('matchmaking_queue')
         .insert({
@@ -143,7 +135,6 @@ export function useMatchmaking() {
 
       myEntryIdRef.current = entry.id
 
-      // Wait for opponent match via Realtime
       const channel = supabase
         .channel(`matchmaking-${entry.id}`)
         .on(
@@ -158,8 +149,6 @@ export function useMatchmaking() {
             const updated = payload.new as MatchmakingEntry
 
             if (updated.status === 'matched' && updated.room_id) {
-              // Matching successful!
-              // Clear timeout first to prevent CPU fallback
               if (searchTimeoutRef.current) {
                 clearTimeout(searchTimeoutRef.current)
                 searchTimeoutRef.current = null
@@ -190,11 +179,9 @@ export function useMatchmaking() {
 
       channelRef.current = channel
 
-      // Set timeout for matchmaking
       searchTimeoutRef.current = setTimeout(async () => {
         setSearching(false)
         await cleanup()
-        // matched remains false, so caller will fallback to CPU mode
       }, MATCHMAKING_TIMEOUT_MS)
 
       return null

@@ -13,7 +13,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
 
   if (over || !isMyTurn) return null
 
-  // ── tengu2 phase ──────────────────────────────────────────────────────────
   if (phase === 'tengu2') {
     return (
       <div className="action-panel">
@@ -24,7 +23,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // ── witch-swap phase ──────────────────────────────────────────────────────
   if (phase === 'witch-swap') {
     return (
       <div className="action-panel">
@@ -35,7 +33,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // ── no piece selected ──────────────────────────────────────────────────────
   if (!selectedPos) return null
 
   const piece = board[selectedPos.row][selectedPos.col]
@@ -43,7 +40,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
 
   const buttons: React.ReactNode[] = []
 
-  // Devil: toggle knight move
   if (piece.type === 'devil' && !piece.specialUsed) {
     buttons.push(
       <button
@@ -56,7 +52,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Angel: toggle king move
   if (piece.type === 'angel' && !piece.specialUsed) {
     buttons.push(
       <button
@@ -69,7 +64,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Witch: swap mode
   if (piece.type === 'witch') {
     buttons.push(
       <button key="witch" className="btn-special" onClick={() => dispatch({ type: 'ENTER_WITCH_SWAP' })}>
@@ -78,7 +72,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Vampire: protection mode
   if (piece.type === 'vampire' && !piece.specialUsed) {
     buttons.push(
       <button key="vampire" className="btn-special" onClick={() => dispatch({ type: 'VAMPIRE_PROTECT' })}>
@@ -87,7 +80,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Elf: awakening
   if (piece.type === 'elf' && !piece.specialUsed) {
     buttons.push(
       <button key="elf" className="btn-special" onClick={() => dispatch({ type: 'ELF_AWAKEN' })}>
@@ -96,7 +88,6 @@ export function ActionPanel({ gameState, myPlayer, dispatch }: Props) {
     )
   }
 
-  // Dragon: front row capture
   if (piece.type === 'dragon') {
     const targets = getFrontRowTargets(board, selectedPos, myPlayer)
     if (targets.length > 0) {

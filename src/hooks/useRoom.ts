@@ -5,7 +5,7 @@ import { createInitialGameState } from '../game/reducer'
 import type { GameState, PlayerNum, Room } from '../game/types'
 
 function generateRoomCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // no I/O to avoid confusion
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
@@ -40,7 +40,6 @@ export function useRoom(): UseRoomReturn {
     setError(null)
 
     try {
-      // Retry up to 3 times for code collision
       for (let attempt = 0; attempt < 3; attempt++) {
         const code = generateRoomCode()
         const { data, error: err } = await supabase
@@ -60,7 +59,6 @@ export function useRoom(): UseRoomReturn {
           return data as Room
         }
 
-        // Unique constraint violation on code — try again
         if (err?.code !== '23505') {
           console.error('Failed to create room:', err)
           setError('ルームの作成に失敗しました')
@@ -102,14 +100,12 @@ export function useRoom(): UseRoomReturn {
       const row = existing as Room
 
       if (row.player1_token === playerToken) {
-        // Rejoining own room as P1 (e.g., after refresh)
         setRoom(row)
         setLoading(false)
         return row
       }
 
       if (row.player2_token === playerToken) {
-        // Rejoining as P2
         setRoom(row)
         setLoading(false)
         return row
