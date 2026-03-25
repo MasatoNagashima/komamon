@@ -16,9 +16,9 @@ function getMovementDirs(pieceType: PieceType, player: PlayerNum, specialMode: b
     case 'king':
       return KING_DIRS.map(([dr, dc]) => [dr, dc])
     case 'devil':
-      return specialMode ? KING_DIRS.map(([dr, dc]) => [dr, dc]) : KNIGHT_MOVES.map(([dr, dc]) => [dr, dc])
-    case 'angel':
       return specialMode ? KNIGHT_MOVES.map(([dr, dc]) => [dr, dc]) : KING_DIRS.map(([dr, dc]) => [dr, dc])
+    case 'angel':
+      return specialMode ? KING_DIRS.map(([dr, dc]) => [dr, dc]) : KNIGHT_MOVES.map(([dr, dc]) => [dr, dc])
     case 'tengu':
     case 'witch':
     case 'vampire':
