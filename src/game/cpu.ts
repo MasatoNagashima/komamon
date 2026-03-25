@@ -1,5 +1,6 @@
 import { ROWS, COLS } from './constants'
 import { getValidMoves, getFriendlyPositions, getFrontRowTargets, inBounds } from './moves'
+import { cloneBoard } from './reducer'
 import type { Board, GameAction, GameState, PieceType, PlayerNum, Position } from './types'
 
 // Piece values for AI evaluation
@@ -191,7 +192,7 @@ function kingDist(a: Position, b: Position): number {
 }
 
 function simulateMove(board: Board, from: Position, to: Position): Board {
-  const b = board.map(row => row.map(cell => (cell ? { ...cell } : null)))
+  const b = cloneBoard(board)
   b[to.row][to.col] = b[from.row][from.col]
   b[from.row][from.col] = null
   return b
@@ -222,7 +223,7 @@ function evaluateBoardMoves(
         if (targets.length > 0) {
           // Simulate the sweep to check if king would be in check
           const fr = cpuPlayer === 1 ? r - 1 : r + 1
-          const boardAfter = board.map(row => row.map(cell => (cell ? { ...cell } : null)))
+          const boardAfter = cloneBoard(board)
           for (let c = 0; c < COLS; c++) {
             const target = boardAfter[fr][c]
             if (target && target.player !== cpuPlayer) {
@@ -385,7 +386,7 @@ function evaluateBoardMoves(
         const friendlies = getFriendlyPositions(board, cpuPlayer, pos)
         for (const target of friendlies) {
           // Simulate swap to check if king would be in check
-          const boardAfter = board.map(row => row.map(cell => (cell ? { ...cell } : null)))
+          const boardAfter = cloneBoard(board)
           const a = boardAfter[r][c]
           const b = boardAfter[target.row][target.col]
           boardAfter[r][c] = b
@@ -502,7 +503,7 @@ function evaluateDrops(
         }
 
         // Simulate drop to check if it would leave king in check
-        const boardAfter = board.map(row => row.map(c => (c ? { ...c } : null)))
+        const boardAfter = cloneBoard(board)
         boardAfter[cell.row][cell.col] = { ...piece, player: cpuPlayer, specialUsed: false }
 
         // Skip if drop leaves king in check
@@ -559,7 +560,7 @@ function evaluateRevivals(
     for (const piece of revivalPieces) {
       for (const cell of emptyCells) {
         // Simulate revival to check if it would leave king in check
-        const boardAfter = board.map(row => row.map(c => (c ? { ...c } : null)))
+        const boardAfter = cloneBoard(board)
         boardAfter[cell.row][cell.col] = { ...piece, specialUsed: false, protection: 0 }
 
         // Skip if revival leaves king in check

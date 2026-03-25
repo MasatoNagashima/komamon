@@ -72,7 +72,7 @@ export function createInitialUIState(): UIState {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function cloneBoard(board: Board): Board {
+export function cloneBoard(board: Board): Board {
   return board.map(row => row.map(cell => (cell ? { ...cell } : null)))
 }
 
