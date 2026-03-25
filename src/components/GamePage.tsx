@@ -29,7 +29,6 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
   async function handleAction(action: GameAction) {
     // Only the current player dispatches game-changing actions
     if (!isMyTurn && action.type !== 'SYNC_STATE') {
-      console.log('⏭️ Skipping action - not my turn')
       return
     }
 
@@ -41,16 +40,12 @@ export function GamePage({ room, myPlayer, onRematch, persistGameState, onRoomUp
     const gameJustOver = !prevState.over && nextState.over
     const enteredTengu2 = prevState.phase !== 'tengu2' && nextState.phase === 'tengu2'
 
-    console.log('🎯 Action:', action.type, 'Turn ended:', turnEnded, 'Game over:', gameJustOver)
-
     if (turnEnded || gameJustOver || enteredTengu2) {
-      console.log('💾 Persisting game state...')
       const updatedAt = await persistGameState(room.id, nextState)
       if (updatedAt) {
-        console.log('✅ Game state persisted, updated_at:', updatedAt)
         markPersisted(updatedAt)
       } else {
-        console.error('❌ Failed to persist game state')
+        console.error('Failed to persist game state')
       }
     }
   }

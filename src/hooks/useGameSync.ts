@@ -15,22 +15,15 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
   const pollingRef = useRef<number | null>(null)
 
   useEffect(() => {
-    console.log('🎮 Setting up game sync for room:', room.id)
-
     // Make channel name unique per client to avoid conflicts
     const playerToken = getOrCreatePlayerToken()
     const channelName = `game-${room.id}-${playerToken.slice(0, 8)}`
-    console.log('📺 Channel name:', channelName)
 
-    const syncFromRoom = (updated: Room, source: 'realtime' | 'polling') => {
-      console.log(`📝 ${source} room update! updated_at:`, updated.updated_at, 'last:', lastUpdatedAt.current)
-
+    const syncFromRoom = (updated: Room) => {
       if (updated.updated_at === lastUpdatedAt.current) {
-        console.log(`🔄 Skipping ${source} update - already applied`)
         return
       }
 
-      console.log(`✅ Syncing game state from opponent via ${source}`)
       lastUpdatedAt.current = updated.updated_at
       onRoomUpdate(updated)
       dispatch({ type: 'SYNC_STATE', payload: updated.game_state as GameState })
@@ -46,7 +39,7 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
     const startPollingFallback = () => {
       if (pollingRef.current) return
 
-      console.warn('⚠️ Realtime unavailable, starting polling fallback')
+      console.warn('Realtime unavailable, starting polling fallback')
       pollingRef.current = window.setInterval(async () => {
         const { data, error } = await supabase
           .from('rooms')
@@ -59,7 +52,7 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
           return
         }
 
-        syncFromRoom(data as Room, 'polling')
+        syncFromRoom(data as Room)
       }, 1000)
     }
 
@@ -75,27 +68,23 @@ export function useGameSync({ room, dispatch, onRoomUpdate }: UseGameSyncOptions
         },
         (payload) => {
           const updated = payload.new as Room
-          console.log('🔔 Room UPDATE received:', updated.id)
-          syncFromRoom(updated, 'realtime')
+          syncFromRoom(updated)
         },
       )
       .subscribe((status, err) => {
-        console.log('📡 Game sync subscription status:', status)
         if (status === 'CHANNEL_ERROR') {
           console.error('Game sync subscription error. Check Realtime settings in Supabase Dashboard')
           if (err) console.error('Subscription error details:', err)
           startPollingFallback()
         } else if (status === 'SUBSCRIBED') {
-          console.log('✅ Successfully subscribed to room updates')
           clearPolling()
         } else if (status === 'TIMED_OUT' || status === 'CLOSED') {
-          console.warn('⚠️ Realtime channel not active, using polling fallback')
+          console.warn('Realtime channel not active, using polling fallback')
           startPollingFallback()
         }
       })
 
     return () => {
-      console.log('🔌 Cleaning up game sync')
       clearPolling()
       supabase.removeChannel(channel)
     }
