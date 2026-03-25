@@ -7,6 +7,7 @@ import { MatchmakingPage } from './components/MatchmakingPage'
 import { useRoom } from './hooks/useRoom'
 import { useMatchmaking } from './hooks/useMatchmaking'
 import { createInitialGameState } from './game/reducer'
+import { PLAYER_TOKEN_KEY } from './lib/playerToken'
 import type { PlayerNum, Room } from './game/types'
 
 type AppView = 'lobby' | 'waiting' | 'game' | 'cpu-game' | 'matchmaking'
@@ -52,7 +53,7 @@ export function App() {
       // Use the same code path as room match by fetching room through joinRoomById
       joinRoomById(matchedRoom.id).then((room) => {
         if (room) {
-          const token = localStorage.getItem('komamon_player_token') ?? ''
+          const token = localStorage.getItem(PLAYER_TOKEN_KEY) ?? ''
           const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
           handleRoomReady(room, asPlayer)
         }
@@ -112,7 +113,7 @@ export function App() {
       onOnlineBattle={handleOnlineBattle}
       onRoomReady={(room) => {
         // Determine player number based on token match
-        const token = localStorage.getItem('komamon_player_token') ?? ''
+        const token = localStorage.getItem(PLAYER_TOKEN_KEY) ?? ''
         const asPlayer: PlayerNum = room.player1_token === token ? 1 : 2
         handleRoomReady(room, asPlayer)
       }}
